@@ -1,5 +1,5 @@
 // アイプリQR：電波がなくても開けるように、画面と道具をスマホに保存しておく
-const SHELL = 'aipri-shell-v1';
+const SHELL = 'aipri-shell-v2';
 const IMGS = 'aipri-img-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
