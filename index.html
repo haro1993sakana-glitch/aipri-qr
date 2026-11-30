@@ -1623,13 +1623,15 @@ function openAdd(ctx){
       if($('aunlink'))$('aunlink').onclick=()=>{keep();o.link='';cq=norm(o.coord||'');draw()};
       $('acc').onclick=closeSheet;
       $('aok').onclick=async()=>{if((!o.qrs.length&&!o.thumb)||busy||reading)return;keep();busy=true;draw();
+        let saved=0;
+        try{
+        const t=tgt();
         let recs=o.qrs.length?o.qrs.map(q=>({qr:q.qr,part:q.part||'そのほか'})):[{qr:'',part:'カード'}];
         if(isMy()){const tot={},n={};recs.forEach(r=>tot[r.part]=(tot[r.part]||0)+1);recs=recs.map(r=>r.part!=='カード'&&tot[r.part]>1||r.part==='アイテム'?{...r,part:r.part+(n[r.part]=(n[r.part]||0)+1)}:r);if(!o.coord.trim())o.coord=nextMyName();o.group='マイコーデ';o.chara=''}
         // どこにもつなげずに名前もないときは、1回で入れたQRを1つのまとまりにする（日時の名前をつける）
         else if(!item&&!t&&!o.coord.trim()&&!o.name.trim()&&recs.length>1){const d=new Date();o.coord='ついか '+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
         const base=(o.name.trim()||o.coord.trim()),coordName=o.coord.trim()||base;
-        const usedLinks=new Set();let saved=0;const t=tgt();
-        try{
+        const usedLinks=new Set();
           for(let k=0;k<recs.length;k++){const r=recs[k];
             let link=o.link;
             if(item)link=item.id;
@@ -1641,7 +1643,7 @@ function openAdd(ctx){
             S.added=[...(S.added||[]),{id,...pay,photo:'',created:Date.now()}];
           }
           build();closeSheet();toast(recs.length>1?`QRを${saved}こ保存しました`:'保存しました');refresh();
-        }catch(err){busy=false;if(saved){build();refresh()}draw();toast(saved?`${saved}こまで保存できました。のこりは電波を確認して、もう一度ためしてください`:'保存できませんでした。電波を確認して、もう一度ためしてください')}};
+        }catch(err){console.error(err);busy=false;if(saved){build();refresh()}draw();toast(saved?`${saved}こまで保存できました。のこりは電波を確認して、もう一度ためしてください`:'保存できませんでした。電波を確認して、もう一度ためしてください')}};
     })};
   draw();
 }
@@ -1668,7 +1670,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-11-30g';
+const APP_VER='2026-11-30h';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
