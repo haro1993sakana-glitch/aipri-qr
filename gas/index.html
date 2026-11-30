@@ -820,7 +820,7 @@ const MANUAL=`<div class="manual">
 <details><summary>マイコーデ（じぶんで組み合わせたコーデ）</summary><div class="body"><ol>
 <li>上の「マイコーデ」タブ →「マイコーデをついかする」をおします（追加画面の「じぶんで組み合わせた『マイコーデ』として保存」でもOK）。</li>
 <li>コーデの絵とQRがならんだ画像をえらぶと、QRを何こでも全部読みとります。</li>
-<li>QRは画像の左上から順に「アイテム1・2…」になります。バースなどのフレンドコードのQRは「フレンドコード」をえらびます。</li>
+<li>QRごとに「アクセ」「トップス」「ボトムス」「シューズ」などをえらびます。同じ種類が2つあれば「アクセ1・アクセ2」になります。えらばなければ「アイテム1・2…」になります。</li><li>バースなどのフレンドコードのQRは「フレンドコード」をえらびます。</li>
 <li>名前を入れて保存すると、画像のまわりにQRがならんだ画面で見られます。</li>
 </ol></div></details>
 <details><summary>ミラクルカード・グミ・限定カード</summary><div class="body"><ol>
@@ -1340,7 +1340,7 @@ function openAdd(ctx){
     const chs=CHARA_BY[o.series]||[];
     const cands=!c&&cq.trim()?COORDS.filter(x=>(x.name+x.chara+(x.key.indexOf(':')<0?x.key:'')).includes(cq.trim())).slice(0,30):[];
     const linked=!c&&o.link&&COORD_BY[o.link];
-    const t=tgt(),opts=isMy()?['アイテム','カード']:partOpts(t);
+    const t=tgt(),opts=isMy()?['アクセ','トップス','ボトムス','シューズ','ワンピ','カード','アイテム']:partOpts(t);
     const left=o.qrs.filter(q=>!q.part).length;
     const keepY=$('scrim').classList.contains('open')&&$('afile')?$('sheet').scrollTop:0;
     sheet(`<h3>${item?`「${esc(item.name||item.part||'')}」のQRをつける`:c?`「${esc(c.name)}」にQRをつける`:'QR・カードをついかする'}</h3>
@@ -1358,7 +1358,7 @@ function openAdd(ctx){
       ${needCh()?`<label class="chk"><input type="checkbox" id="ach2" ${o.ch?'checked':''}>フレンドコードのカードに「チャンス」マークがある</label>`:''}
       ${!c&&!item&&!linked?`<div class="mytog"><button class="opt" id="amy" aria-pressed="${isMy()}">${isMy()?ic('check')+'マイコーデとして保存する':'じぶんで組み合わせた「マイコーデ」として保存'}</button></div>`:''}
       ${isMy()&&!c?`<h4>マイコーデの名前</h4><input class="field" type="text" id="aco" value="${esc(o.coord)}" placeholder="例：ゆずりの黒ドレス">
-        <p class="hint">QRは画像の左上から順に「アイテム1・2…」として、画像といっしょに保存します。フレンドコードのQRは「フレンドコード」をえらんでください。</p>`:''}
+        <p class="hint">QRごとに「アクセ」「トップス」などをえらべます（同じ種類が2つあれば「アクセ1・アクセ2」になります）。えらばなければ「アイテム1・2…」で保存します。フレンドコードのQRは「フレンドコード」をえらんでください。</p>`:''}
       ${isMy()?'':c||item?'':linked?`<h4>つなげるコーデ</h4><div class="addbox linked">${picTag(linked,'')||'<span></span>'}<div><b>${esc(linked.name)}</b><p class="hint" style="margin:2px 0 0">${esc(linked.series)} ${esc(linked.group)}・${esc(linked.chara)}</p></div><button class="x" id="aunlink">かえる</button></div>`
         :`<h4>どのコーデのQR？</h4><input class="field" type="search" id="acq" placeholder="コーデ名・キャラ・カード番号で探す" value="${esc(cq)}" autocomplete="off">
         ${cands.length?`<div class="clist">${cands.map(x=>`<button class="citem" data-id="${esc(x.key)}" aria-pressed="${o.link===x.key}">${picTag(x,'')||'<span></span>'}<span>${esc(x.name)}<br><small style="color:var(--mute)">${esc(x.series)} ${esc(x.group)}・${esc(x.chara)}</small></span></button>`).join('')}</div>`
@@ -1411,7 +1411,7 @@ function openAdd(ctx){
       $('acc').onclick=closeSheet;
       $('aok').onclick=async()=>{if((!o.qrs.length&&!o.thumb)||busy||reading)return;keep();busy=true;draw();
         let recs=o.qrs.length?o.qrs.map(q=>({qr:q.qr,part:q.part||'そのほか'})):[{qr:'',part:'カード'}];
-        if(isMy()){let n=0;recs=recs.map(r=>r.part==='アイテム'?{...r,part:'アイテム'+(++n)}:r);if(!o.coord.trim())o.coord='マイコーデ '+new Date().toLocaleDateString('ja-JP');o.group='マイコーデ';o.chara=''}
+        if(isMy()){const tot={},n={};recs.forEach(r=>tot[r.part]=(tot[r.part]||0)+1);recs=recs.map(r=>r.part!=='カード'&&tot[r.part]>1||r.part==='アイテム'?{...r,part:r.part+(n[r.part]=(n[r.part]||0)+1)}:r);if(!o.coord.trim())o.coord='マイコーデ '+new Date().toLocaleDateString('ja-JP');o.group='マイコーデ';o.chara=''}
         const base=(o.name.trim()||o.coord.trim()),coordName=o.coord.trim()||base;
         const usedLinks=new Set();let saved=0;const t=tgt();
         try{
