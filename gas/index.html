@@ -921,7 +921,7 @@ function groupRank(g){let m;g=String(g||'');
   if((m=g.match(/^(\d+)だん$/)))return 100+ +m[1];
   if((m=g.match(/^第(\d+)章$/)))return 100+ +m[1];
   if((m=g.match(/^リング(\d+)だん$/)))return 200+ +m[1];
-  if((m=g.match(/^スタジオ第(\d+)/)))return 200+ +m[1];
+  if((m=g.match(/^スタジオ第(\d+)(?:・(\d+))?章$/)))return 200+(m[2]?+m[2]+0.5:+m[1]);
   if((m=g.match(/^おねがい(?:アイプリ)?\s*(\d+)だん$/)))return 300+ +m[1];
   if((m=g.match(/^グミ vol\.(\d+)/)))return 400+ +m[1];
   if(/グミ/.test(g))return 450;
@@ -938,6 +938,7 @@ function groupRank(g){let m;g=String(g||'');
   return 900;
 }
 function officialGroups(){
+  COORDS=COORDS.filter(c=>c.key||c.name);
   COORDS.forEach((c,i)=>{c._i=i;const g=officialGroup(c);if(g)c.group=g});
   const serAt={};COORDS.forEach(c=>{if(!(c.series in serAt))serAt[c.series]=c._i});
   COORDS.sort((a,b)=>(serAt[a.series]-serAt[b.series])||(groupRank(a.group)-groupRank(b.group))||(a._i-b._i));
@@ -1667,7 +1668,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-11-30f';
+const APP_VER='2026-11-30g';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
