@@ -371,6 +371,170 @@
   #zoom .zs button:disabled{opacity:.3}
   .vacts{display:grid;grid-template-columns:52px 1fr 1.25fr;gap:8px;margin-top:14px}
   .vacts button{border:0;border-radius:var(--r-md);padding:14px 0;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+
+  /* ---------- v4: ゆめかわテーマ（アイコンの水玉・レース・パステル虹色にそろえる） ---------- */
+  :root{
+    --paper:#FFF4F8;      /* いちごミルク */
+    --dots:#FFD9E8;       /* 水玉 */
+    --sleeve:#FFFFFF;
+    --ink:#4B2C46;        /* プラム */
+    --ink2:#6E4A68;
+    --mute:#A3839C;
+    --rule:#F7DDE9;
+    --accent:#EC4A93;     /* キャンディピンク */
+    --accent2:#FF8CC0;
+    --sky:#5BC0EB; --lemon:#FFE07A; --lav:#C7B2FF; --mint:#8EE3C8;
+    --done:#2BB58E;
+    --holo:conic-gradient(from 200deg,#ff9ccc,#ffe07a,#8ee3c8,#7cc9f2,#c7b2ff,#ff9ccc);
+    --rainbow:linear-gradient(90deg,#ff9ccc,#ffd27a,#8ee3c8,#7cc9f2,#c7b2ff);
+    --shadow:0 8px 18px -12px rgba(236,74,147,.55),0 0 0 1px var(--rule);
+    --r-sm:12px; --r-md:18px; --r-lg:28px;
+  }
+  html,body{background-color:var(--paper)}
+  body{background-image:radial-gradient(var(--dots) 1.7px,transparent 2px);background-size:18px 18px;background-attachment:fixed}
+
+  /* ヘッダー：白いレースのふち */
+  header{background:#fff;border-bottom:0;padding-bottom:12px;box-shadow:0 1px 0 rgba(255,255,255,.6)}
+  header::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 3px,var(--dots) 2px,transparent 2.6px) 0 0/22px 12px repeat-x,
+      radial-gradient(circle at 50% 0,#fff 10.5px,transparent 11.5px) 0 0/22px 12px repeat-x;
+    filter:drop-shadow(0 3px 3px rgba(236,74,147,.12))}
+  .logo{gap:10px;font-size:22px;letter-spacing:.02em;color:var(--ink)}
+  .logo .appicon{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;
+    box-shadow:0 0 0 3px #fff,0 0 0 5px #FFD1E5,0 6px 12px -6px rgba(236,74,147,.6)}
+  .logo .word{display:flex;flex-direction:column;line-height:1.05}
+  .logo .word small{font-size:10px;font-weight:700;color:var(--mute);letter-spacing:.08em;margin-top:3px}
+  .logo .word b{font-weight:900;background:linear-gradient(90deg,#E8418D,#B067E0 55%,#3FA9E6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .prog{gap:5px}
+  .prog b{font-size:11px;color:var(--mute)}
+  .prog b em{color:var(--accent);font-size:13px}
+  .bar{width:104px;height:7px;background:#FBE6EF;box-shadow:inset 0 0 0 1px #F6D3E2}
+  .bar i{background:var(--rainbow)}
+  .note{background:#FFF6D8;color:#8a5a00;border-radius:14px}
+
+  /* シリーズのタブ */
+  .seg{display:flex;gap:6px;overflow-x:auto;background:none;padding:2px 16px 4px;margin:12px -16px 0;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:none;padding:8px 14px;font-size:13px;color:var(--ink2);background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 6px 12px -6px rgba(236,74,147,.8)}
+
+  /* だんのタブ */
+  .tabsrow{gap:7px;margin-top:10px}
+  .btab{border:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule);padding:8px 12px 7px}
+  .btab span{color:var(--ink)}
+  .btab .mini{height:4px;background:#FBE6EF}
+  .btab .mini i{background:var(--rainbow)}
+  .btab[aria-pressed="true"]{background:linear-gradient(135deg,#FFF0F7,#F3ECFF);box-shadow:inset 0 0 0 2px var(--accent2);color:var(--ink)}
+  .btab[aria-pressed="true"] span{color:var(--accent)}
+  .btab[aria-pressed="true"] small{color:var(--ink2)}
+  .btab[aria-pressed="true"] .mini{background:#fff}
+
+  /* さがす・しぼる */
+  body.mini header .brand,body.mini header .search.wide-s,body.mini header .tools,body.mini header .note{display:none}
+  body.mini header .seg{margin-top:0}
+  body.mini header{padding-top:calc(env(safe-area-inset-top) + 8px)}
+  .search.wide-s{display:flex;margin-top:12px;height:44px}
+  .tools{margin-top:8px}
+  .tools .fbtn{flex:1;justify-content:center;height:38px;font-size:12.5px;gap:5px}
+  .tools .fbtn svg.i{width:17px;height:17px}
+  .ownbtn[aria-pressed="true"]{background:var(--done)!important;color:#fff!important;box-shadow:none!important}
+  .search{border:0;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--rule);background:#FFF9FC;padding:0 14px}
+  .search:focus-within{box-shadow:inset 0 0 0 2px var(--accent2);background:#fff}
+  .search input::placeholder{color:#C9AFC2}
+  .fbtn{border:0;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--rule);background:#fff;color:var(--ink2);padding:0 14px}
+  .fbtn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent2);color:var(--accent)}
+  .af{background:#fff;box-shadow:inset 0 0 0 1.5px #FFC6DF}
+  .editbar{background:#E3F8F0;color:#11795A;border-radius:14px}
+
+  /* 一覧 */
+  main{padding-top:24px}
+  .grid{gap:12px 10px}
+  .gh{font-size:15px;color:var(--ink);margin-top:14px;align-items:center}
+  .gh::before{content:"";width:6px;height:16px;border-radius:3px;background:var(--rainbow);flex:none;align-self:center}
+  .card{gap:7px}
+  .sleeve{border-radius:var(--r-md);box-shadow:var(--shadow)}
+  .sleeve::before{background:radial-gradient(120% 70% at 50% 100%,color-mix(in srgb,var(--c,var(--c-そのほか)) 16%,transparent),transparent 70%)}
+  .card:active .sleeve{transform:scale(.97)}
+  .sleeve{transition:transform .12s ease}
+  .nm{color:var(--ink);font-size:11.5px}
+  .heart{color:var(--accent);box-shadow:0 2px 6px rgba(236,74,147,.3)}
+  .bd{border-radius:999px;padding:3px 6px;box-shadow:0 0 0 1px var(--rule)}
+  .qrn{border-radius:999px;padding:3px 6px;box-shadow:0 0 0 1px var(--rule)}
+  .own{box-shadow:0 0 0 2px #fff,0 3px 6px -2px rgba(43,181,142,.6)}
+  .empty b{color:var(--ink)}
+
+  /* 下のメニュー：うかぶカプセル */
+  nav.bottom{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);border-top:0;border-radius:28px;
+    background:rgba(255,255,255,.9);box-shadow:0 12px 30px -12px rgba(236,74,147,.45),0 0 0 1px var(--rule);padding:6px}
+  nav.bottom button{border-radius:22px;padding:7px 0 6px;color:var(--mute);transition:background .15s}
+  nav.bottom button[aria-current="page"]{color:var(--accent);background:#FFEAF3}
+  nav.bottom button[aria-current="page"] svg.i{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+  main{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+  .toast{background:var(--ink);bottom:calc(env(safe-area-inset-bottom) + 96px);box-shadow:0 10px 20px -10px rgba(75,44,70,.6)}
+
+  /* ボタン */
+  .wide{border-radius:999px;background:var(--ink2);box-shadow:0 8px 16px -10px rgba(75,44,70,.7)}
+  .wide.pink{background:linear-gradient(135deg,#F45C9E,#E43F8A);box-shadow:0 10px 18px -10px rgba(236,74,147,.9)}
+  .wide.ghostadd,.ghostpick{box-shadow:none}
+  .ghost{border-radius:999px}
+  .row button{border-radius:999px}
+  .row .ok{background:linear-gradient(135deg,#F45C9E,#E43F8A)}
+  .opt{border:0;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink2)}
+  .opt[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 6px 12px -8px rgba(236,74,147,.9)}
+  .quick button[aria-pressed="true"]{background:var(--accent)}
+  .inline button{background:var(--accent);border-radius:999px}
+  .play{background:linear-gradient(135deg,#F45C9E,#B067E0);border-radius:999px}
+  .gh .all{background:var(--done)}
+  .field{border:0;box-shadow:inset 0 0 0 1.5px var(--rule);background:#FFF9FC;border-radius:14px}
+  .field:focus{box-shadow:inset 0 0 0 2px var(--accent2);background:#fff}
+
+  /* コーデの画面 */
+  #view{background-color:var(--paper);background-image:radial-gradient(var(--dots) 1.7px,transparent 2px);background-size:18px 18px}
+  #view .vtop{background:rgba(255,244,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:0 -16px;padding:4px 16px 10px}
+  .back{border-radius:999px;box-shadow:0 0 0 1.5px var(--rule),0 6px 12px -8px rgba(236,74,147,.5)}
+  .chead .cimg,.board .bimg{border-radius:20px;box-shadow:var(--shadow)}
+  .ctitle{font-size:19px}
+  .vchip{background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+  .vchip.ch{background:#FFE58A;box-shadow:none}
+  .qbox{border-radius:20px;box-shadow:0 10px 18px -12px rgba(176,103,224,.7)}
+  .qbox .in{border-radius:15px}
+  .qbox.cardq{background:linear-gradient(135deg,#FFE07A,#FF9CCC)}
+  .qbox.miss{background:repeating-linear-gradient(45deg,#FBE3EE 0 8px,#FFF1F7 8px 16px)}
+  .b-fav,.b-list,.b-done,.ownrow button,.icon-btn{box-shadow:inset 0 0 0 1.5px var(--rule)!important;border-radius:999px!important}
+  .b-fav[aria-pressed="true"]{background:#FFEAF3}
+  .vacts button{border-radius:999px}
+  .ownrow button{border-radius:14px!important}
+  .ownrow .tog[aria-pressed="true"]{background:var(--done);box-shadow:none!important}
+  .tag{background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+  #zoom{background:rgba(255,244,248,.97)}
+  #zoom .zs button{border-radius:999px}
+  .holo{box-shadow:0 14px 34px -14px rgba(176,103,224,.75)}
+
+  /* シート */
+  .scrim{background:rgba(75,44,70,.28)}
+  .sheet{border-radius:28px 28px 0 0;box-shadow:0 -10px 30px -12px rgba(236,74,147,.35)}
+  .grab{background:#F6CFE0}
+  .sheet h3{font-size:18px}
+  .chk{background:#FFF7DC}
+  .qpick{background:#FFF7FB;border-radius:18px}
+  .citem,.prt,.addbox,.ocrnote{background:#FFF7FB}
+
+  /* つかいかた・リスト */
+  .manual details,.lrow{box-shadow:var(--shadow);border-radius:20px}
+  .manual summary::after{content:"＋";width:26px;height:26px;border-radius:50%;background:#FFEAF3;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  .manual details[open] summary::after{content:"−"}
+
+  /* よみこみ中 */
+  .loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:64px 24px;color:var(--mute);font-size:14px;font-weight:700;text-align:center}
+  .loading img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #fff,0 0 0 7px #FFD1E5,0 12px 24px -10px rgba(236,74,147,.6);animation:bob 1.6s ease-in-out infinite}
+  .loading .dots3{display:flex;gap:6px}
+  .loading .dots3 i{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:blink 1.2s infinite}
+  .loading .dots3 i:nth-child(2){animation-delay:.2s;background:var(--lav)}
+  .loading .dots3 i:nth-child(3){animation-delay:.4s;background:var(--sky)}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  @keyframes blink{50%{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){.loading img,.loading .dots3 i{animation:none}}
 </style>
 </head>
 <body>
@@ -396,13 +560,13 @@
 
 <header>
   <div class="brand">
-    <div class="logo"><span class="gem" aria-hidden="true"></span>アイプリQR</div>
+    <div class="logo"><img class="appicon" src="icon-180.png" alt="" onerror="this.outerHTML='<span class=&quot;gem&quot; aria-hidden=&quot;true&quot;></span>'"><span class="word"><b>アイプリQR</b><small>わたしのQRコレクション</small></span></div>
     <div class="prog" id="prog"></div>
   </div>
   <div class="note" id="note" role="status"></div>
   <div id="hd"></div>
 </header>
-<main><div id="list" class="empty">よみこみ中…</div></main>
+<main><div id="list"><div class="loading"><img src="icon-180.png" alt="" onerror="this.remove()"><span class="dots3"><i></i><i></i><i></i></span><div>よみこみ中…</div></div></div></main>
 <nav class="bottom" id="tabs" aria-label="メニュー">
   <button data-t="coords" aria-current="page"><svg class="i"><use href="#i-cards"/></svg>コーデ</button>
   <button data-t="fav"><svg class="i"><use href="#i-heart"/></svg>お気に入り</button>
@@ -609,8 +773,8 @@ async function loadData(given){
   const useCore=cores.length>0&&cores.every(Boolean);
   const files=all.filter(f=>{const x=srcOfFile(f.name);if(!x)return false;if(x==='meta')return true;if(x==='core')return useCore&&cores.includes(f);return !useCore});
   let n=0;
-  const prog=()=>{n++;if(!ITEMS.length)$('list').innerHTML=`<div class="empty"><b>よみこみ中… ${n} / ${files.length}</b>${useCore?'':'はじめての時は少し時間がかかります。'}</div>`};
-  if(!ITEMS.length)$('list').innerHTML=`<div class="empty"><b>よみこみ中…</b>${useCore?'':'はじめての時は少し時間がかかります。'}</div>`;
+  const prog=()=>{n++;if(!ITEMS.length)$('list').innerHTML=`<div class="loading"><img src="icon-180.png" alt="" onerror="this.remove()"><span class="dots3"><i></i><i></i><i></i></span><div>よみこみ中… ${n} / ${files.length}<br><small style="font-weight:500">${useCore?'':'はじめての時は少し時間がかかります'}</small></div></div>`};
+  if(!ITEMS.length)$('list').innerHTML=`<div class="loading"><img src="icon-180.png" alt="" onerror="this.remove()"><span class="dots3"><i></i><i></i><i></i></span><div>よみこみ中…<br><small style="font-weight:500">${useCore?'':'はじめての時は少し時間がかかります'}</small></div></div>`;
   const parts=await Promise.all(files.map(f=>loadPart(f,prog)));
   parts.forEach(p=>{if(!p.meta)return;
     if(p.meta.startsWith('meta_himitsu')){META.h=p.d.cards||{};META.hImg=p.d.img||{};META.extra=p.d.extra||[];(p.d.chanceCoords||[]).forEach(c=>META.chance.add(norm(c)))}
@@ -954,11 +1118,12 @@ function renderHeader(){
   const keepX=$('chips')&&U._chipSer===U.ser?$('chips').scrollLeft:0;U._chipSer=U.ser;
   hd.innerHTML=`<div class="seg" id="seg">${SERIES.map(s=>`<button data-k="${s.key}" aria-pressed="${s.key===U.ser}">${s.label}</button>`).join('')}</div>
     ${pool.length?chipRow(chips):''}
-    <div class="tools"><label class="search">${ic('search')}<input id="q" type="search" placeholder="コーデ名・キャラ・色・タグ" value="${esc(U.q)}" autocomplete="off" aria-label="さがす"></label>
-      <button class="fbtn" id="fbtn">${ic('filter')}${nFilters()?`<span class="n">${nFilters()}</span>`:'しぼる'}</button>
-      <button class="fbtn" id="sbtn" aria-pressed="${!!U.sort}" aria-label="ならべかえ">${ic('sort')}</button>
-      ${pool.some(c=>c.ownIds.length)?`<button class="fbtn ownbtn" id="ownbtn" aria-pressed="${U.editing}">${ic('own')}もってる</button>`:''}</div>
-    ${U.editing?'<div class="editbar">タップで「もってる・もってない」を切りかえ中です。だんごとに「ぜんぶもってる」も使えます。終わったら右上の「もってる」をもう一度おしてください。</div>':''}
+    <label class="search wide-s">${ic('search')}<input id="q" type="search" placeholder="コーデ名・キャラ・色・タグでさがす" value="${esc(U.q)}" autocomplete="off" aria-label="さがす"></label>
+    <div class="tools">
+      <button class="fbtn" id="fbtn" aria-pressed="${!!nFilters()}">${ic('filter')}しぼる${nFilters()?`<span class="n">${nFilters()}</span>`:''}</button>
+      <button class="fbtn" id="sbtn" aria-pressed="${!!U.sort}">${ic('sort')}ならべかえ</button>
+      ${pool.some(c=>c.ownIds.length)?`<button class="fbtn ownbtn" id="ownbtn" aria-pressed="${U.editing}">${ic('own')}${U.editing?'編集おわり':'もってる'}</button>`:''}</div>
+    ${U.editing?'<div class="editbar">タップで「もってる・もってない」を切りかえ中です。だんごとに「ぜんぶもってる」も使えます。終わったら「編集おわり」をおしてください。</div>':''}
     ${af.length?`<div class="afs">${af.map(([k,v,l])=>`<button class="af" data-k="${k}" data-v="${esc(v)}">${k==='chara'?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(l)}${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</button>`).join('')}</div>`:''}`;
   if($('chips')){const el=$('chips');el.scrollLeft=keepX;const on=el.querySelector('[aria-pressed="true"]');
     if(on){const r=on.getBoundingClientRect(),w=el.getBoundingClientRect();if(r.left<w.left||r.right>w.right)el.scrollLeft+=(r.left<w.left?r.left-w.left-16:r.right-w.right+16)}
@@ -1452,8 +1617,13 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;U.tab=b.da
 $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);return}const t=e.target.closest('.card');if(!t)return;const c=shown[+t.dataset.i];if(!c)return;
   if(U.editing&&U.tab==='coords'){if(!c.ownIds.length){toast('このコーデには「もってる」がありません');return}setOwned(c,!owned(c));return}
   openView(+t.dataset.i)};
+// 下にスクロールしたら、上の部分を小さくする（タブだけのこす）。もどったら元にもどす
+(()=>{let mini=false,tick=false;const hd=document.querySelector('header');
+  addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;const y=scrollY;
+    if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
+    else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-11-30d';
+const APP_VER='2026-11-30e';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
