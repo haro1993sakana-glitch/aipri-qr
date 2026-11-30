@@ -1,5 +1,5 @@
 // アイプリQR：電波がなくても開けるように、画面と道具をスマホに保存しておく
-const SHELL = 'aipri-shell-v3';
+const SHELL = 'aipri-shell-v4';
 const IMGS = 'aipri-img-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
@@ -16,8 +16,19 @@ self.addEventListener('activate', e => {
 // すぐ出して、うしろで新しいものに入れかえる（次に開いたときに新しくなる）
 function staleWhileRevalidate(req, cacheName, key) {
   return caches.open(cacheName).then(c => c.match(key || req).then(hit => {
-    const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(key || req, r.clone()); return r; }).catch(() => hit);
+    const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(key || req, r.clone()); return r; }).catch(() => hit);
     return hit || net;
+  }));
+}
+function networkFirst(req, key, ms) {
+  return caches.open(SHELL).then(c => new Promise(resolve => {
+    let done = false;
+    const fallback = () => c.match(key).then(hit => { if (!done) { done = true; resolve(hit || fetch(req)); } });
+    const t = setTimeout(fallback, ms);
+    fetch(req, { cache: 'no-store' }).then(r => {
+      if (r && r.ok) c.put(key, r.clone());
+      if (!done) { done = true; clearTimeout(t); resolve(r); }
+    }).catch(() => { clearTimeout(t); fallback(); });
   }));
 }
 let trimTimer = null;
@@ -34,7 +45,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // GAS の API はさわらない
   if (/script\.google(usercontent)?\.com$/.test(url.hostname)) return;
-  if (req.mode === 'navigate') { e.respondWith(staleWhileRevalidate(req, SHELL, './index.html')); return; }
+  // 画面そのものは、まず新しいものを取りにいく（3秒で来なければ、保存しておいた画面を出す）。電波がなくても開ける
+  if (req.mode === 'navigate') { e.respondWith(networkFirst(req, './index.html', 3000)); return; }
   if (url.origin === location.origin || /cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(url.hostname)) {
     e.respondWith(staleWhileRevalidate(req, SHELL)); return;
   }
