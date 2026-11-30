@@ -896,7 +896,51 @@ function build(){
   // 公式サイトに絵がないカード（シークレット・パラレル・グミなど）は、中古カード店の画像で
   COORDS.forEach(c=>{if(c.img||c.cardImg)return;const u=META.hImg[c.key]||META.oImg[c.key];if(u)c.img=u});
   applyLooks();
+  officialGroups();
   learnCharas();
+}
+// 公式サイトと同じ名前・同じ順番にそろえる（グミ・ミルフィーは vol ごと、プリマジは章ごと）
+const PM_CH={P01:'第1章',P02:'第2章',P03:'第3章',P04:'第4章',P05:'第5章',P06:'第6章',
+  '2P01':'スタジオ第1章','2P02':'スタジオ第2章','2P03':'スタジオ第3章','2P04':'スタジオ第4章','2P05':'スタジオ第5章','2P06':'スタジオ第6章','2P07':'スタジオ第7章','2P08':'スタジオ第8章',
+  '3P01':'スタジオ第9章','3P02':'スタジオ第10章'};
+const TOY_VOL=[[14,21,'ミルフィー vol.1'],[31,38,'ミルフィー vol.2'],[42,49,'ミルフィー vol.3'],[68,75,'ミルフィーR vol.1'],[82,89,'ミルフィーR vol.2'],[92,99,'ミルフィーR vol.3']];
+const OTOY_VOL=[[6,13,'ミルフィー vol.1'],[20,27,'ミルフィー vol.2']];
+function officialGroup(c){
+  const id=String(c.ownIds&&c.ownIds[0]||(c.cardQrs[0]&&c.cardQrs[0].id)||c.key||'').toUpperCase();let m;
+  if(c.series==='ワッチャプリマジ'){
+    if(c.key.startsWith('PMC:OF|')&&/^第\d+章$|^スタジオ/.test(c.group)){const ch=c.key.split('|')[1];if(PM_CH[ch])return PM_CH[ch]}
+    if((m=c.group.match(/^スタジオ(\d+)・(\d+)$/)))return 'スタジオ第'+m[1]+'・'+m[2]+'章';
+    return null}
+  if(/グミ/.test(c.group)){if((m=id.match(/^O?G(\d+)-/)))return 'グミ vol.'+m[1];return null}
+  if(/ミルフィー/.test(c.group)&&c.series!=='アイプリバース'){
+    const tbl=/^OTOY-/.test(id)?OTOY_VOL:/^TOY-/.test(id)?TOY_VOL:null;
+    if(tbl&&(m=id.match(/-(\d+)/))){const n=+m[1];const hit=tbl.find(([a,b])=>n>=a&&n<=b);if(hit)return hit[2]}}
+  return null;
+}
+function groupRank(g){let m;g=String(g||'');
+  if((m=g.match(/^(\d+)だん$/)))return 100+ +m[1];
+  if((m=g.match(/^第(\d+)章$/)))return 100+ +m[1];
+  if((m=g.match(/^リング(\d+)だん$/)))return 200+ +m[1];
+  if((m=g.match(/^スタジオ第(\d+)/)))return 200+ +m[1];
+  if((m=g.match(/^おねがい(?:アイプリ)?\s*(\d+)だん$/)))return 300+ +m[1];
+  if((m=g.match(/^グミ vol\.(\d+)/)))return 400+ +m[1];
+  if(/グミ/.test(g))return 450;
+  if((m=g.match(/^ミルフィーR vol\.(\d+)/)))return 520+ +m[1];
+  if((m=g.match(/^ミルフィー vol\.(\d+)/)))return 500+ +m[1];
+  if(/ミルフィー/.test(g))return 550;
+  if(/メモリアル/.test(g))return 600;
+  if(/カードパック/.test(g))return 610;
+  if(/スペシャル/.test(g))return 650;
+  if(/プロモ/.test(g))return 700;
+  if(/Tシャツ/.test(g))return 710;
+  if(/シークレット/.test(g))return 750;
+  if(/ミラクル|イベント/.test(g))return 760;
+  return 900;
+}
+function officialGroups(){
+  COORDS.forEach((c,i)=>{c._i=i;const g=officialGroup(c);if(g)c.group=g});
+  const serAt={};COORDS.forEach(c=>{if(!(c.series in serAt))serAt[c.series]=c._i});
+  COORDS.sort((a,b)=>(serAt[a.series]-serAt[b.series])||(groupRank(a.group)-groupRank(b.group))||(a._i-b._i));
 }
 // 公式の着画：アイプリバースはアイテム番号、プリマジはコーデ名でつなぐ
 function applyLooks(){
@@ -1623,7 +1667,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-11-30e';
+const APP_VER='2026-11-30f';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
