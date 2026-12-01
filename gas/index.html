@@ -121,7 +121,7 @@
   .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 
   /* ---------- bottom bar ---------- */
-  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);
     background:color-mix(in srgb,var(--sleeve) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-top:1px solid var(--rule);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
   nav.bottom button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;
@@ -525,6 +525,46 @@
   .manual summary::after{content:"＋";width:26px;height:26px;border-radius:50%;background:#FFEAF3;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
   .manual details[open] summary::after{content:"−"}
 
+  /* セーブカード */
+  .svlead{font-size:13px;color:var(--mute);margin:-6px 2px 14px;line-height:1.7}
+  .svgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .sv{position:relative;background:#fff;border-radius:24px;box-shadow:var(--shadow)}
+  .svopen{width:100%;border:0;background:none;padding:20px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink);border-radius:24px;transition:transform .12s ease}
+  .svopen:active{transform:scale(.97)}
+  .svopen b{font-size:16px;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}
+  .svopen small{font-size:12px;color:var(--accent);font-weight:700;display:flex;align-items:center;gap:3px}
+  .svopen small svg.i{width:15px;height:15px}
+  .sved{position:absolute;right:8px;top:8px;width:34px;height:34px;border:0;border-radius:50%;background:#FFF4F9;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+  .sved svg.i{width:17px;height:17px}
+  .svic{width:92px;height:92px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#fff;
+    box-shadow:0 0 0 4px #fff,0 0 0 7px #FFD1E5,0 12px 22px -12px rgba(236,74,147,.7)}
+  .svic img{width:100%;height:100%;object-fit:cover;display:block}
+  #zoom.svmode{gap:16px}
+  #zoom.svmode .holo img{width:min(86vw,58vh,460px)}
+  .svzh{display:flex;align-items:center;gap:14px}
+  .svzh .svic{width:58px;height:58px;font-size:24px;box-shadow:0 0 0 3px #fff,0 0 0 5px #FFD1E5}
+  .svzh b{display:block;font-size:21px;font-weight:900;line-height:1.2}
+  .svzh small{font-size:12px;color:var(--mute);font-weight:700}
+  .svtip{margin:0;font-size:12px;color:var(--mute);text-align:center;line-height:1.6}
+  .svpick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:100%}
+  .svpick button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mute);padding:2px;max-width:72px}
+  .svpick button span:last-child{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .svpick .svic{width:46px;height:46px;font-size:19px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rule);opacity:.75}
+  .svpick button[aria-pressed="true"]{color:var(--accent)}
+  .svpick button[aria-pressed="true"] .svic{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--accent)}
+  .svform{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 6px}
+  .svform .svic{width:120px;height:120px;font-size:46px}
+  .svform .wide{margin-top:0}
+  .crop{position:relative;width:240px;height:240px;border-radius:50%;overflow:hidden;touch-action:none;background:#fff;cursor:grab;
+    box-shadow:0 0 0 4px #fff,0 0 0 7px #FFD1E5,0 12px 22px -12px rgba(236,74,147,.7)}
+  .crop img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+  .svform input[type=range]{width:240px;accent-color:var(--accent)}
+  .svok{display:flex;align-items:center;justify-content:center;gap:6px;background:#E6F8F0;color:#1E8A66;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;margin-bottom:6px}
+  .svok svg.i{width:17px;height:17px}
+  .svmsg{background:#FFF1F5;color:#B4245E;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.6;margin:12px 0 0}
+  .svdel{width:100%;border:0;background:none;color:#C9264C;font-size:13px;font-weight:700;padding:16px 0 4px;display:flex;align-items:center;justify-content:center;gap:4px}
+  .svdel svg.i{width:16px;height:16px}
+
   /* よみこみ中 */
   .loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:64px 24px;color:var(--mute);font-size:14px;font-weight:700;text-align:center}
   .loading img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #fff,0 0 0 7px #FFD1E5,0 12px 24px -10px rgba(236,74,147,.6);animation:bob 1.6s ease-in-out infinite}
@@ -555,6 +595,7 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 20h1M20 14v1"/></symbol>
   <symbol id="i-own" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
 </svg>
 
@@ -570,6 +611,7 @@
 <nav class="bottom" id="tabs" aria-label="メニュー">
   <button data-t="coords" aria-current="page"><svg class="i"><use href="#i-cards"/></svg>コーデ</button>
   <button data-t="fav"><svg class="i"><use href="#i-heart"/></svg>お気に入り</button>
+  <button data-t="save"><svg class="i"><use href="#i-qr"/></svg>セーブ</button>
   <button data-t="lists"><svg class="i"><use href="#i-list"/></svg>リスト</button>
   <button data-t="help"><svg class="i"><use href="#i-help"/></svg>つかいかた</button>
 </nav>
@@ -804,6 +846,7 @@ function build(){
   const addedFor={},addedFree=[];
   const cardOnly=[];
   (S.added||[]).forEach(a=>{
+    if(a.series===SAVE_SER)return;
     if(!a.qr){if(a.thumb)cardOnly.push(a);return}
     const tgt=a.link&&ITEM_BY[a.link];
     if(tgt&&!tgt.q){tgt.qa=a.qr;tgt.addId=a.id;if(a.thumb)tgt.look=a.thumb;if(a.ch)tgt.ch=true;return}
@@ -1010,6 +1053,13 @@ const MANUAL=`<div class="manual">
 <li><b>黄色のわく</b>は「フレンドコード」（カードのうらのQR）です。チャンスのカードなら、アイプリひろばで読むとそのコーデがもらえます。</li>
 <li>虹色のわくは、パーツ（ワンピ・シューズ・アクセなど）のQRです。</li>
 </ol></div></details>
+<details><summary>セーブカード（ゲーム機でログイン）</summary><div class="body"><ol>
+<li>アイプリのサイトのマイキャラルームで「セーブカード」を出して、スクショをとります。</li>
+<li>下のメニューの「セーブ」→「セーブカードをついかする」で、そのスクショをえらびます。QRとキャラの名前を自動で読みとります。</li>
+<li>「アイコンの画像をえらぶ」で、マイキャラの写真やスクショをえらぶと、まるいアイコンになります。ドラッグで位置、バーで大きさを合わせます。</li>
+<li>ゲームのときは「セーブ」→ キャラをおすと、QRが大きく出ます。キャラが何人いても、下のアイコンで切りかえられます。</li>
+<li>名前やアイコンは、右上のえんぴつでかえられます。</li>
+</ol><div class="note">セーブカードはログインに使う大事なコードです。このアプリ（じぶんのGoogleドライブ）の中にだけ保存されます。スクショそのものは保存しません。電波がなくても出せます。</div></div></details>
 <details><summary>もってるカードを記録する</summary><div class="body"><ol>
 <li>カードを開いて「＋」「−」で枚数を入れます。2まい以上はダブりとして数えます。</li>
 <li>まとめて入れるときは、右上の「もってる」をおします。カードをタップするたびに、もってる・もってないが切りかわります。</li>
@@ -1192,6 +1242,8 @@ function renderMain(){
     if(U.ser!=='ついか'&&U.ser!=='マイコーデ'&&!U.editing){el.insertAdjacentHTML('beforeend',`<button class="ghost" id="addqr2" style="margin-top:16px">${ic('plus')}一覧にないカード・QRをついかする</button>`);
       $('addqr2').onclick=()=>openAdd({series:U.ser})}
     if($('addqr'))$('addqr').onclick=()=>openAdd(U.ser==='マイコーデ'?{series:'マイコーデ'}:undefined);
+  }else if(U.tab==='save'){
+    shown=[];renderSaves(el);
   }else if(U.tab==='help'){
     shown=[];el.innerHTML=MANUAL;
   }else if(U.tab==='fav'){
@@ -1223,8 +1275,179 @@ function renderLists(el){
   el.querySelectorAll('.lrow').forEach(b=>b.onclick=()=>{U.openList=b.dataset.id;scrollTo(0,0);refresh()});
   $('newl').onclick=()=>newList();
 }
+// ---------- セーブカード（ゲーム機で読ませる、ログイン用のQR） ----------
+// 「ついかしたQR」と同じシートに、シリーズ「セーブカード」として保存する（サーバーの変更なし）。スクショ本体は保存しない
+const SAVE_SER='セーブカード';
+const saves=()=>(S.added||[]).filter(a=>a.series===SAVE_SER).sort((a,b)=>(a.created||0)-(b.created||0));
+function cacheAdded(){if(IS_GAS)return;const cs=ls.get('aipri5-state',null)||{};cs.added=S.added;ls.set('aipri5-state',cs)}
+const SV_COL=['#FF9CCB,#E8338B','#C9AEFF,#8B62E6','#9ADBFF,#4A9FE8','#FFD681,#FF8FB1','#A4E8CB,#38B58E'];
+function svIcon(a,i){return `<span class="svic" style="background:linear-gradient(135deg,${SV_COL[(i||0)%SV_COL.length]})">${a&&a.thumb?`<img src="${esc(a.thumb)}" alt="">`:esc([...((a&&a.name)||'？').trim()||'？'][0])}</span>`}
+const ALNUM=/^[0-9A-Z $%*+\-.\/:]+$/;
+// セーブカードのQRを作りなおす（元と同じ英数字モード）。電波がなくても出せるように、作った絵はスマホにも残す
+function saveQrUrl(b64){
+  const k='sv:'+b64;if(QR_CACHE[k])return QR_CACHE[k];
+  const kept=ls.get('aipri5-svqr',{});
+  try{const t=atob(b64);const q=qrcode(0,'M');
+    if(ALNUM.test(t))q.addData(t,'Alphanumeric');else{qrcode.stringToBytes=x=>Array.from(x).map(c=>c.charCodeAt(0)&255);q.addData(t,'Byte')}
+    q.make();QR_CACHE[k]=q.createDataURL(10,4);
+    if(kept[b64]!==QR_CACHE[k]){const n={};saves().forEach(a=>{if(kept[a.qr])n[a.qr]=kept[a.qr]});n[b64]=QR_CACHE[k];ls.set('aipri5-svqr',n)}
+  }catch(e){QR_CACHE[k]=kept[b64]||''}
+  return QR_CACHE[k];
+}
+function renderSaves(el){
+  const l=saves();l.forEach(a=>saveQrUrl(a.qr));
+  el.innerHTML=`<div class="lhead"><h2>セーブカード</h2></div>
+    ${l.length?`<p class="svlead">ゲーム機で読ませるときは、キャラをおすだけ。QRが大きく出ます。</p>
+    <div class="svgrid">${l.map((a,i)=>`<div class="sv"><button class="svopen" data-i="${i}">${svIcon(a,i)}<b>${esc(a.name||'セーブカード')}</b><small>${ic('qr')}QRを出す</small></button>
+      <button class="sved" data-e="${i}" aria-label="${esc(a.name||'セーブカード')}をへんしゅう">${ic('pen')}</button></div>`).join('')}</div>`
+    :`<div class="empty"><b>セーブカードはまだありません</b>アイプリのサイトのマイキャラルームで「セーブカード」を出して、スクショをとってから、下のボタンでえらんでね。</div>`}
+    <button class="ghost" id="svadd">${ic('plus')}セーブカードをついかする</button>
+    <p class="hint" style="text-align:center;margin-top:14px">セーブカードはログインに使う大事なコードです。<br>このアプリ（じぶんのGoogleドライブ）の中にだけ保存されます。</p>`;
+  el.querySelectorAll('.svopen').forEach(b=>b.onclick=()=>openSaveQr(+b.dataset.i));
+  el.querySelectorAll('.sved').forEach(b=>b.onclick=()=>openSaveEdit(l[+b.dataset.e]));
+  $('svadd').onclick=()=>openSaveEdit(null);
+}
+// QRを出しているあいだは、画面が暗くならないようにする（できる機種だけ）
+let wakeLock=null;
+async function keepAwake(on){try{if(on){if(!wakeLock&&navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen')}else if(wakeLock){const w=wakeLock;wakeLock=null;await w.release()}}catch(e){wakeLock=null}}
+function closeZoom(){$('zoom').classList.remove('open','svmode');keepAwake(false)}
+function openSaveQr(i){
+  const l=saves(),a=l[i];if(!a)return;
+  const z=$('zoom');z.classList.add('svmode');
+  z.innerHTML=`<div class="svzh">${svIcon(a,i)}<div><b>${esc(a.name||'セーブカード')}</b><small>セーブカード</small></div></div>
+    <div class="holo"><div class="in"><img src="${saveQrUrl(a.qr)}" alt="${esc(a.name||'')}のセーブカードのQR"></div></div>
+    <p class="svtip">ゲーム機のカメラにかざしてね。<br>画面を明るくすると読みとりやすいよ</p>
+    ${l.length>1?`<div class="svpick">${l.map((x,j)=>`<button data-j="${j}" aria-pressed="${j===i}">${svIcon(x,j)}<span>${esc(x.name||'セーブカード')}</span></button>`).join('')}</div>`:''}
+    <div class="zs"><button id="zx">${ic('x')}とじる</button></div>`;
+  z.classList.add('open');keepAwake(true);
+  $('zx').onclick=closeZoom;
+  z.querySelectorAll('.svpick button').forEach(b=>b.onclick=()=>openSaveQr(+b.dataset.j));
+}
+// アイコンを丸く切りぬく（ドラッグで位置、2本指かバーで大きさ）
+function bindCrop(box,cr){
+  const im=cr.im,W=im.naturalWidth,H=im.naturalHeight,S0=box.clientWidth||240,base=Math.max(S0/W,S0/H);cr.S=S0;cr.base=base;
+  const img=box.querySelector('img');img.src=im.src;
+  const fit=()=>{const s=base*cr.z,hw=W*s/2,hh=H*s/2;cr.x=Math.min(hw-S0/2,Math.max(S0/2-hw,cr.x));cr.y=Math.min(hh-S0/2,Math.max(S0/2-hh,cr.y));
+    img.style.width=W*s+'px';img.style.height=H*s+'px';img.style.transform=`translate(${cr.x-W*s/2}px,${cr.y-H*s/2}px)`};
+  const zoomTo=z=>{z=Math.min(4,Math.max(1,z));cr.x*=z/cr.z;cr.y*=z/cr.z;cr.z=z;fit();const r=$('svzoom');if(r)r.value=z};
+  const pts=new Map();let last=0;
+  box.onpointerdown=e=>{e.preventDefault();try{box.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=0};
+  box.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
+    if(pts.size===1){cr.x+=e.clientX-p.x;cr.y+=e.clientY-p.y}
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(last)zoomTo(cr.z*d/last);last=d}
+    fit()};
+  box.onpointerup=box.onpointercancel=e=>{pts.delete(e.pointerId);last=0};
+  fit();return zoomTo;
+}
+function cropOut(cr){
+  const O=240,k=O/cr.S,s=cr.base*cr.z*k,W=cr.im.naturalWidth,H=cr.im.naturalHeight;
+  const cv=document.createElement('canvas');cv.width=cv.height=O;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,O,O);g.imageSmoothingQuality='high';
+  g.drawImage(cr.im,O/2+cr.x*k-W*s/2,O/2+cr.y*k-H*s/2,W*s,H*s);
+  let q=0.86,u=cv.toDataURL('image/jpeg',q);while(u.length>30000&&q>0.4){q-=0.1;u=cv.toDataURL('image/jpeg',q)}
+  return u;
+}
+// セーブカードのスクショから、QRの上にある名前の部分だけを切りだして文字を読む（QRそのものは送らない）
+function saveNameCrop(im,q){
+  const W=im.naturalWidth,H=im.naturalHeight;
+  const x0=Math.max(0,q.x-q.w*1.4),x1=Math.min(1,q.x+q.w*1.4),y0=Math.max(0,q.y-q.h*1.65),y1=Math.max(y0+0.01,q.y-q.h*0.56);
+  const sw=(x1-x0)*W,sh=(y1-y0)*H,sc=Math.min(2,1400/Math.max(sw,1));
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(sw*sc));cv.height=Math.max(1,Math.round(sh*sc));
+  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,x0*W,y0*H,sw,sh,0,0,cv.width,cv.height);
+  return cv.toDataURL('image/jpeg',0.85).split(',')[1];
+}
+// セーブカードはQRが1つだけなので、まず画像全体をそのまま読む（だめなときだけ、こまかく分けて探す）
+function decodeQuick(im){
+  if(typeof jsQR!=='function')return [];
+  const W=im.naturalWidth,H=im.naturalHeight,sc=Math.min(1,1200/Math.max(W,H)),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+  const r=jsQR(g.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+  if(!r||!r.location||!r.binaryData||!r.binaryData.length)return [];
+  const L=r.location,xs=[L.topLeftCorner.x,L.topRightCorner.x,L.bottomLeftCorner.x,L.bottomRightCorner.x],ys=[L.topLeftCorner.y,L.topRightCorner.y,L.bottomLeftCorner.y,L.bottomRightCorner.y];
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  return [{qr:btoa(String.fromCharCode(...r.binaryData)),x:(x0+x1)/2/w,y:(y0+y1)/2/h,w:(x1-x0)/w,h:(y1-y0)/h}];
+}
+// 「WEBセーブカード」の次の行を名前とみる（なければ、ひらがな・カタカナ・漢字の入った行）
+function saveNameFrom(text){
+  const raw=String(text||'').normalize('NFKC').split(/\n/).map(t=>t.replace(/[^\p{L}\p{N}ー〜~・☆★♪]/gu,'').trim());
+  const ok=t=>t&&!/セーブ|WEB|カード|コード|^ID/i.test(t);
+  const h=raw.findIndex(t=>/セーブカ|WEBセ/i.test(t));
+  const after=h>=0?raw.slice(h+1).filter(ok):[];
+  const jp=raw.filter(ok).filter(t=>/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(t));
+  return (after[0]||jp[0]||raw.filter(ok)[0]||'').slice(0,16);
+}
+function openSaveEdit(a){
+  const idx=a?saves().indexOf(a):saves().length;
+  const st={qr:a?a.qr:'',name:a?(a.name||''):'',thumb:a?(a.thumb||''):'',reading:false,ocr:false,ocrP:null,msg:'',crop:null,busy:false,ask:false};
+  const tok='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const mine=()=>$('scrim').classList.contains('open')&&!!document.querySelector('#sheet [data-sv="'+tok+'"]');
+  const keep=()=>{if(!mine())return;const f=$('svname');if(f)st.name=f.value};
+  const draw=()=>{
+    const head=`<h3 data-sv="${tok}">${a?'セーブカードをへんしゅう':'セーブカードをついか'}</h3>`;
+    if(st.ask){sheet(`${head}<p style="margin:0 0 4px;line-height:1.7">「${esc(a.name||'セーブカード')}」のセーブカードをこのアプリから消しますか？<br><span class="hint">ゲームのデータは消えません。あとでスクショからもう一度入れられます。</span></p>
+      <div class="row"><button id="svn">やめる</button><button class="ok" id="svy" style="background:#C9264C">消す</button></div>`,()=>{
+      $('svn').onclick=()=>{st.ask=false;draw()};
+      $('svy').onclick=async()=>{try{await gs('deleteQr',a.id);S.added=S.added.filter(x=>x.id!==a.id);cacheAdded();closeSheet();refresh();toast('消しました')}catch(e){toast('消せませんでした。電波を確認して、もう一度ためしてください')}}});return}
+    if(!st.qr){sheet(`${head}<p class="hint" style="margin:0 0 4px">アイプリのサイト（マイキャラルーム）で「セーブカード」を出して、スクショをとってからえらんでね。QRとキャラの名前を読みとります。</p>
+      <button class="wide pink pick">${ic('camera')}${st.reading?'読みとり中…':'セーブカードのスクショをえらぶ'}<input type="file" accept="image/&#42;" id="svfile" ${st.reading?'disabled':''}></button>
+      ${st.msg?`<p class="svmsg">${esc(st.msg)}</p>`:''}<div class="row"><button id="svx">やめる</button></div>`,bindFile);return}
+    sheet(`${head}${a?'':`<div class="svok">${ic('check')}セーブカードのQRを読みとりました</div>`}
+      <div class="svform">
+        ${st.crop?`<div class="crop" id="svcrop"><img alt=""></div>
+          <input type="range" id="svzoom" min="1" max="4" step="0.01" value="${st.crop.z}" aria-label="アイコンの大きさ">
+          <p class="hint" style="margin:0;text-align:center">ドラッグで位置、バー（2本指）で大きさを合わせてね</p>`
+        :`${svIcon({name:st.name,thumb:st.thumb},idx)}
+          <button class="wide pick" style="background:var(--paper);color:var(--ink);box-shadow:none">${ic('camera')}${st.thumb?'アイコンの画像をかえる':'アイコンの画像をえらぶ'}<input type="file" accept="image/&#42;" id="svicon"></button>`}
+      </div>
+      ${st.crop?`<div class="row"><button id="svcc">やめる</button><button class="ok" id="svcok">このアイコンにする</button></div>`
+      :`<h4>キャラの名前</h4><input class="field" type="text" id="svname" maxlength="16" value="${esc(st.name)}" placeholder="${st.ocr?'名前を読みとり中…':'例：ゆーたん'}" aria-label="キャラの名前">
+      ${st.msg?`<p class="svmsg">${esc(st.msg)}</p>`:''}
+      <div class="row"><button id="svx">やめる</button><button class="ok" id="svsave" ${st.busy?'disabled style="opacity:.4"':''}>${st.busy?'保存中…':'保存する'}</button></div>
+      ${a?`<button class="svdel" id="svdel">${ic('x')}このセーブカードを消す</button>`:''}`}`,bindForm);
+  };
+  const bindFile=()=>{
+    $('svx').onclick=closeSheet;
+    $('svfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;st.reading=true;st.msg='';draw();
+      let im=null,got=[];
+      const text=g=>{try{return ALNUM.test(atob(g.qr))}catch(_){return false}};
+      try{im=await readImage(f);got=decodeQuick(im);if(!got.some(text))got=got.concat(decodeAll(im))}catch(err){got=[]}
+      st.reading=false;if(!mine())return;
+      if(!got.length){st.msg='QRが読みとれませんでした。セーブカードのQRが大きくうつったスクショでためしてね。';draw();return}
+      const pick=(got.filter(text).length?got.filter(text):got).sort((p,q)=>q.w*q.h-p.w*p.h)[0];
+      const dup=saves().find(x=>x.qr===pick.qr);
+      if(dup){st.msg=`「${dup.name||'セーブカード'}」のセーブカードは、もう入っています。`;draw();return}
+      st.qr=pick.qr;st.ocr=true;draw();
+      st.ocrP=(async()=>{let nm='';try{const t=await gs('ocrImages',[saveNameCrop(im,pick)]);nm=saveNameFrom(t&&t[0])}catch(err){}
+        keep();st.ocr=false;if(!st.name.trim()&&nm)st.name=nm;if(mine()&&!st.crop)draw()})();
+    };
+  };
+  const bindForm=()=>{
+    if(st.crop){
+      const zoomTo=bindCrop($('svcrop'),st.crop);
+      $('svzoom').oninput=e=>zoomTo(+e.target.value);
+      $('svcc').onclick=()=>{st.crop=null;draw()};
+      $('svcok').onclick=()=>{st.thumb=cropOut(st.crop);st.crop=null;draw()};
+      return}
+    $('svx').onclick=closeSheet;
+    $('svicon').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();
+      try{const im=await readImage(f);st.crop={im,x:0,y:0,z:1};draw()}catch(err){toast('画像を開けませんでした')}};
+    if($('svdel'))$('svdel').onclick=()=>{keep();st.ask=true;draw()};
+    $('svsave').onclick=async()=>{if(st.busy)return;keep();st.busy=true;st.msg='';draw();
+      try{
+        // 名前の読みとり中に押したときは、読みとりが終わるのを待つ
+        if(st.ocr&&!st.name.trim()&&st.ocrP)await st.ocrP;
+        const nm=st.name.trim()||('セーブ'+(idx+1));
+        const pay={series:SAVE_SER,name:nm,coord:'',part:'セーブ',chara:'',link:'',qr:st.qr,photo:'',thumb:st.thumb,group:'',ch:false};
+        if(a)pay.id=a.id;
+        const id=await gs('addQr',pay);
+        if(a)Object.assign(a,{name:nm,thumb:st.thumb});else S.added=[...(S.added||[]),{...pay,id,created:Date.now()}];
+        cacheAdded();if(mine())closeSheet();refresh();toast(a?'保存しました':`「${nm}」のセーブカードを入れました`);
+      }catch(err){console.error(err);st.busy=false;st.msg='保存できませんでした。電波を確認して、もう一度ためしてください。';if(mine())draw();else toast('保存できませんでした')}};
+  };
+  draw();
+}
 function refresh(){
-  if(!COORDS.length&&!ITEMS.length)return;
+  if(!COORDS.length&&!ITEMS.length&&U.tab!=='save')return;
   renderHeader();renderMain();
   if($('view').classList.contains('open'))renderView();
 }
@@ -1292,7 +1515,7 @@ $('view').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches
 $('view').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const b=$(dx<0?'vnext':'vprev');if(b&&!b.disabled)b.click()}});
 let zc=null,zi=0;
-function openZoom(c,i){zc=c;zi=i;renderZoom();$('zoom').classList.add('open')}
+function openZoom(c,i){zc=c;zi=i;$('zoom').classList.remove('svmode');renderZoom();$('zoom').classList.add('open')}
 function renderZoom(){
   const l=qrs(zc).filter(hasQr),all=qrs(zc);const it=all[zi];const k=l.indexOf(it);
   const lbl=zc.cardQrs.includes(it)?'フレンドコード':(it.part||it.name||'QR');
@@ -1306,7 +1529,7 @@ function renderZoom(){
   $('zn').onclick=()=>{if(k<l.length-1){zi=all.indexOf(l[k+1]);renderZoom()}};
 }
 document.addEventListener('keydown',e=>{
-  if($('zoom').classList.contains('open')){if(e.key==='Escape')$('zoom').classList.remove('open');return}
+  if($('zoom').classList.contains('open')){if(e.key==='Escape')closeZoom();return}
   if(!$('view').classList.contains('open')||$('scrim').classList.contains('open'))return;
   if(e.key==='ArrowRight')$('vnext').click();else if(e.key==='ArrowLeft')$('vprev').click();else if(e.key==='Escape')closeView()});
 
@@ -1670,7 +1893,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-11-30h';
+const APP_VER='2026-12-01a';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
@@ -1717,7 +1940,8 @@ function setupScreen(msg){
   }
   const cp=loadCards();
   let man=[];
-  try{man=await loadData()}catch(e){$('list').innerHTML='<div class="empty"><b>読みこめませんでした</b>電波のよい場所で、ページを開きなおしてください。</div>';return}
+  try{man=await loadData()}catch(e){if(U.tab==='save')return;$('list').innerHTML='<div class="empty"><b>読みこめませんでした</b>電波のよい場所で、ページを開きなおしてください。</div>'+(saves().length?`<button class="wide pink" id="svfb">${ic('qr')}セーブカードを出す</button>`:'');
+    if($('svfb'))$('svfb').onclick=()=>$('tabs').querySelector('[data-t="save"]').click();return}
   build();refresh();
   connect();
   ensureLooks(man).then(()=>checkNew());
