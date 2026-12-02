@@ -138,6 +138,9 @@
   .manual ol,.manual ul{margin:0;padding-left:1.3em}
   .manual li{margin:4px 0}
   .manual b{color:var(--accent)}
+  .errlog{margin-top:12px}
+  .errs{margin:0;padding-left:20px;font-size:12px;line-height:1.6;word-break:break-all}
+  .errs li{margin:0 0 8px}
   .manual .use{margin:2px 0 2px 6px;vertical-align:1px;font-size:11px;padding:3px 8px}
   .manual ul li{margin:10px 0}
   .manual .note{background:var(--paper);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px;color:var(--mute)}
@@ -694,6 +697,12 @@ function learnCharas(){
 const norm=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').replace(/コーデ$/,'');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
           set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// エラーの記録（スクショがなくても、あとで原因を調べられるように）
+function logErr(kind,msg,where){let v='';try{v=APP_VER}catch(e){}try{const l=ls.get('aipri5-errlog',[]);const d=new Date();
+  l.push({t:(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),v,k:kind,m:String(msg||'').slice(0,300),w:String(where||'').slice(0,200)});
+  ls.set('aipri5-errlog',l.slice(-20))}catch(e){}}
+addEventListener('error',e=>logErr('error',e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));
+addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('promise',r&&r.message||r,r&&r.stack&&String(r.stack).split('\n').slice(0,2).join(' / '))});
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2000)}
 function showNote(t){const n=$('note');n.textContent=t;n.style.display=t?'block':'none'}
 
@@ -824,6 +833,8 @@ const META={h:{},o:{},chance:new Set(),extra:[],oPar:[],oExtra:[],oImg:{},hImg:{
 let COORDS=[];const COORD_BY={},COORD_OF_ITEM={};
 const U={tab:'coords',ser:ls.get('aipri4-ser','ひみつのアイプリ'),grp:'__all',q:'',
   f:{chara:[],attr:[],tag:[],rare:[],state:'',chance:false,qr:'',own:''},sort:ls.get('aipri4-sort',''),editing:false,openList:null};
+U.prevSer=ls.get('aipri4-prev','');if(!U.prevSer||U.prevSer==='マイキャラ')U.prevSer=U.ser!=='マイキャラ'?U.ser:'ひみつのアイプリ';
+function rememberSer(){if(U.ser!=='マイキャラ'){U.prevSer=U.ser;ls.set('aipri4-prev',U.ser)}}
 const himitsuBase=no=>String(no||'').replace(/-\d$/,'');
 const QR_CACHE={};
 // QRを作りなおす：中身が英数字だけなら、カードと同じ英数字モード（マスが大きくなって読みとりやすい）。それ以外はバイトのまま
@@ -1260,7 +1271,7 @@ function renderHeader(){
   if(U.tab!=='coords'){hd.innerHTML='';return}
   const segHtml=`<div class="seg" id="seg">${SERIES.map(s=>`<button data-k="${s.key}" aria-pressed="${s.key===U.ser}">${s.label}</button>`).join('')}</div>`;
   const bindSeg=()=>{const el=$('seg');const on=el.querySelector('[aria-pressed="true"]');if(on&&on.scrollIntoView&&(on.offsetLeft+on.offsetWidth>el.scrollLeft+el.clientWidth||on.offsetLeft<el.scrollLeft))el.scrollLeft=on.offsetLeft-16;
-    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(U.ser!=='マイキャラ')U.prevSer=U.ser;U.ser=b.dataset.k;ls.set('aipri4-ser',U.ser);U.grp='__all';U.f.attr=[];U.f.chara=[];scrollTo(0,0);refresh()}};
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;rememberSer();U.ser=b.dataset.k;ls.set('aipri4-ser',U.ser);U.grp='__all';U.f.attr=[];U.f.chara=[];scrollTo(0,0);refresh()}};
   if(U.ser==='マイキャラ'){hd.innerHTML=segHtml;bindSeg();return}
   const pool=poolOf(U.ser),groups=[...new Set(pool.map(c=>c.group))];
   if(U.grp!=='__all'&&!groups.includes(U.grp))U.grp='__all';
@@ -1304,7 +1315,12 @@ function renderMain(){
       $('addqr2').onclick=()=>openAdd({series:U.ser})}
     if($('addqr'))$('addqr').onclick=()=>openAdd(U.ser==='マイコーデ'?{series:'マイコーデ'}:undefined);
   }else if(U.tab==='help'){
-    shown=[];el.innerHTML=MANUAL;
+    shown=[];const el2=ls.get('aipri5-errlog',[]);
+    el.innerHTML=MANUAL+`<details class="manual errlog"><summary>こまったときの記録（${el2.length?el2.length+'けん':'なし'}）</summary><div class="body">
+      ${el2.length?`<p class="hint" style="margin:0 0 8px">アプリがおかしいときは、ここのスクショを送ってください。</p><ol class="errs">${el2.slice().reverse().map(x=>`<li><b>${esc(x.t)}</b> <small>${esc(x.v)}</small><br>${esc(x.m)}${x.w?`<br><small>${esc(x.w)}</small>`:''}</li>`).join('')}</ol>
+        <button class="ghost" id="errclr">記録を消す</button>`:'<p class="hint" style="margin:0">エラーの記録はありません。</p>'}
+      <p class="hint" style="margin:10px 0 0">アプリのバージョン：${esc(typeof APP_VER!=='undefined'?APP_VER:'')}</p></div></details>`;
+    if($('errclr'))$('errclr').onclick=()=>{ls.set('aipri5-errlog',[]);refresh()};
   }else if(U.tab==='fav'){
     const list=sortList(COORDS.filter(c=>cstate(c).fav));
     el.innerHTML=list.length?grid(list,'series'):`<div class="empty"><b>お気に入りはまだありません</b>コーデを開いて ♡ を押すと、ここに集まります。</div>`;
@@ -1552,7 +1568,7 @@ function openCharaEdit(ch,first){
         if(ch)for(const a of ch.rows){if(a===st.slots.save.row||a===st.slots.fc.row||!S.added.includes(a))continue;
           const pay={series:CHARA_SER,name:nm,coord:'',part:a.part,chara:'',link:'',qr:a.qr,photo:'',thumb:st.thumb,group:'',ch:false,id:a.id};await gs('addQr',pay);Object.assign(a,pay)}
         cacheAdded();if(mine())closeSheet();refresh();toast(ch?'保存しました':`「${nm}」を入れました`);
-      }catch(err){console.error(err);st.busy=false;cacheAdded();st.msg='保存できませんでした。電波を確認して、もう一度ためしてください。';if(mine())draw();else toast('保存できませんでした')}};
+      }catch(err){console.error(err);logErr('save',err&&err.message||err,'マイキャラの保存');st.busy=false;cacheAdded();st.msg='保存できませんでした。電波を確認して、もう一度ためしてください。';if(mine())draw();else toast('保存できませんでした')}};
   };
   draw();
 }
@@ -2003,7 +2019,7 @@ function openAdd(ctx){
             const pay={series:CHARA_SER,name:mc?mc.name:who,coord:'',part:'フレコ',chara:'',link:'',qr:r.qr,photo:'',thumb:mc?mc.thumb:'',group:'',ch:false};
             try{const id=await gs('addQr',pay);S.added=[...(S.added||[]),{...pay,id,created:Date.now()}];toChara.push(pay.name)}catch(e){}}
           cacheAdded();build();closeSheet();toast((recs.length>1?`QRを${saved}こ保存しました`:'保存しました')+(toChara.length?`。${toChara.join('・')}のフレコはマイキャラにも入れました`:''));refresh();
-        }catch(err){console.error(err);busy=false;if(saved){build();refresh()}draw();toast(saved?`${saved}こまで保存できました。のこりは電波を確認して、もう一度ためしてください`:'保存できませんでした。電波を確認して、もう一度ためしてください')}};
+        }catch(err){console.error(err);logErr('save',err&&err.message||err,'QRの保存 '+saved+'こ目のあと');busy=false;if(saved){build();refresh()}draw();toast(saved?`${saved}こまで保存できました。のこりは電波を確認して、もう一度ためしてください`:'保存できませんでした。電波を確認して、もう一度ためしてください')}};
     })};
   draw();
 }
@@ -2029,8 +2045,8 @@ function manageAdded(c){
 
 // 下のメニュー：「マイキャラ」は上のタブの「マイキャラ」と同じ画面。「コーデ」は、マイキャラの前に見ていたシリーズへもどる
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;U.editing=false;
-  if(t==='chara'){U.tab='coords';if(U.ser!=='マイキャラ')U.prevSer=U.ser;U.ser='マイキャラ';ls.set('aipri4-ser',U.ser)}
-  else{U.tab=t;if(t==='coords'&&U.ser==='マイキャラ'&&U.prevSer){U.ser=U.prevSer;ls.set('aipri4-ser',U.ser)}}
+  if(t==='chara'){U.tab='coords';rememberSer();U.ser='マイキャラ';ls.set('aipri4-ser',U.ser)}
+  else{U.tab=t;if(t==='coords'&&U.ser==='マイキャラ'){U.ser=U.prevSer||'ひみつのアイプリ';ls.set('aipri4-ser',U.ser)}}
   scrollTo(0,0);refresh()};
 function syncNav(){const cur=U.tab==='coords'&&U.ser==='マイキャラ'?'chara':U.tab;
   $('tabs').querySelectorAll('button').forEach(x=>{if(x.dataset.t===cur)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')})}
@@ -2043,7 +2059,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-02a';
+const APP_VER='2026-12-02b';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
