@@ -981,6 +981,11 @@ function build(){
       note:'パラレル',ownIds:[id],cardQrs:[],parts:[]})});
   META.oExtra.filter(x=>!COORD_BY[x.id]).forEach(x=>add({key:x.id,series:'おねがいアイプリ',group:x.group||'シークレット',name:x.name,chara:x.chara,img:META.oImg[x.id]||x.img||'',rare:x.rare||'★★★★',attr:'',chance:false,brand:'',
     note:x.note||'',ownIds:[x.id],cardQrs:[],parts:[]}));
+  // 「もってる」にしたときにできた行（パラレル・グミのシークレット）は、キャラやレアが入っていないので、もとのカードと店の一覧からおぎなう
+  COORDS.forEach(c=>{if(c.series!=='おねがいアイプリ'||c.chara)return;
+    const x=META.oExtra.find(e=>e.id===c.key),base=/P$/.test(c.key)?COORD_BY[c.key.replace(/P$/,'')]:null;
+    if(x){c.chara=x.chara||'';c.rare=c.rare||x.rare||'★★★★';if(!c.note)c.note=x.note||'';return}
+    if(base&&base!==c){c.chara=base.chara;c.rare=c.rare||base.rare;c.attr=c.attr||base.attr;c.group=base.group;if(!c.note)c.note='パラレル'}});
   // ワッチャプリマジ：同じコーデのアイテムをまとめる
   // 公式のアイテム一覧があれば、それでコーデにまとめる（名前がパーツごとにちがうコーデも1つに）
   const PMOF={};((META.look&&META.look.pc)||[]).forEach(o=>(o.ids||[]).forEach(id=>{const k=String(id).toUpperCase();if(!PMOF[k])PMOF[k]=o}));
@@ -2105,7 +2110,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-03a';
+const APP_VER='2026-12-03b';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
