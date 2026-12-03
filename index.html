@@ -555,6 +555,24 @@
   .svic{width:92px;height:92px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#fff;
     box-shadow:0 0 0 4px #fff,0 0 0 7px #FFD1E5,0 12px 22px -12px rgba(236,74,147,.7)}
   .svic img{width:100%;height:100%;object-fit:cover;display:block}
+  /* カードのうら */
+  .cbsec{margin:16px 0 4px;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:14px 14px 12px}
+  .cbsec.nobk{display:none}
+  .cbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .cbh b{font-size:15px;font-weight:900}
+  .cbbtn{display:block;width:100%;border:0;background:none;padding:0}
+  .cback{position:relative;width:min(72vw,300px);margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 26px -14px rgba(90,40,120,.55);background:#f4eef8;aspect-ratio:814/1186}
+  .cback.big{width:min(88vw,calc(62vh*814/1186),460px)}
+  .cback.nobk{display:none}
+  .cbimg{display:block;width:100%;height:100%;object-fit:cover}
+  .cbq{position:absolute;background:#fff;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+  .cbq img{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+  .cbq.none{background:rgba(255,255,255,.88);border-radius:6px;box-shadow:0 0 0 2px var(--accent)}
+  .cbq.none span{display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--accent);font-weight:900;line-height:1.15;text-align:center}
+  .cbq.none svg.i{width:22%;height:auto;min-width:14px}
+  .cbq.none small{font-size:clamp(8px,2.2vw,12px)}
+  .cback.big .cbq.none small{font-size:14px}
+
   /* QRの使えるところ */
   .use{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap}
   .use svg.i{width:14px;height:14px}
@@ -1109,6 +1127,7 @@ const MANUAL=`<div class="manual">
 <li><b>黄色のわく</b>は「フレカ」（カードのうらのハートのQRなど）で、カードのキャラをバースでよびだせます。</li>
 <li>虹色のわくは、パーツ（アウター・ワンピ・シューズ・アクセなど）のQRです。</li>
 <li>大きくしたQRの下に、<b>どこで使えるか</b>が出ます。</li>
+<li>おねがいアイプリのカードは、コーデの画面の下に<b>カードのうら</b>が出ます。公式のうらの画像のQRはダミーなので、カードのうらの写真やスクショを読ませると、QRのところだけ本物になります。大きくしたとき「カードで見る」にすると、カードのままQRを出せます。</li>
 </ol></div></details>
 <details><summary>QRの種類と使えるところ</summary><div class="body"><ul>
 <li><b>フレコ（フレンドコード）</b><span class="use both">アイプリ・バース どっちでも使える</span><br>マイキャラのフレンドコード。画像のキャラ（マイキャラや公式キャラ）をよびだせます。これがあればアイプリでもバースでも使えて安心。</li>
@@ -1588,6 +1607,25 @@ function qbox(it,i,isCard){
   return `<button class="qbox ${isCard?'cardq':''}" data-z="${i}"><div class="in"><img class="q" src="${qrSrc(it)}" alt="${esc(lbl)}のQR">
     <div class="lb">${!isCard?aiTag(''):''}<span>${esc(lbl)}</span></div></div></button>`;
 }
+// ---------- カードのうら：公式サイトのうらの画像に、本物のQR（フレカ）を重ねる ----------
+// 公式のうらの画像は、おもて「〇〇_O.webp」の「_O」を「_U」にしたもの。QR のところはダミー（読めない）なので、
+// 真衣ちゃんが読ませた本物のQRを、ダミーの位置にぴったり重ねる。位置は画像に対する割合（おねがいアイプリは全カード同じ）
+// ダミーをきれいにかくすため、まわりの白を3.5画素ずつ広げる（QR そのものはダミーと同じ大きさ）。公式の画像で、どの大きさでもはみ出さないことを確認ずみ
+const BACK_QR={onegai:{x:596.5/814,y:887.5/1186,w:165/814,h:165/1186,p:3.5/814}};
+function backOf(c){
+  if(!c||c.series!=='おねがいアイプリ')return null;
+  const m=String(c.img||'').match(/^(https:\/\/aipri\.jp\/card\/img\/.+)_O\.(webp|png|jpg)$/);
+  return m?{url:m[1]+'_U.'+m[2],box:BACK_QR.onegai}:null;
+}
+// うらに重ねるQR：じぶんで入れたフレカを優先（あとから入れたものほど優先）
+const backQrOf=c=>{const l=(c.cardQrs||[]).filter(hasQr);return l.filter(x=>x.addId).pop()||l[0]||null};
+// QRをすきまなしで作る（カードの白いわくが、まわりの余白になる）
+function qrTight(it){if(it.q)return 'data:image/png;base64,'+it.q;const k='t:'+it.qa;if(QR_CACHE[k]!==undefined)return QR_CACHE[k];try{QR_CACHE[k]=makeQr(it.qa,6,0)}catch(e){QR_CACHE[k]=''}return QR_CACHE[k]}
+function backCard(c,it,big){
+  const b=backOf(c);if(!b)return '';const q=it?qrTight(it):'';const B=b.box;
+  return `<div class="cback ${big?'big':''}"><img class="cbimg" src="${esc(b.url)}" alt="${esc(c.name)}のカードのうら" referrerpolicy="no-referrer" onerror="this.closest('.cbsec,.cback').classList.add('nobk')">
+    <div class="cbq ${q?'':'none'}" style="left:${(B.x*100).toFixed(3)}%;top:${(B.y*100).toFixed(3)}%;width:${(B.w*100).toFixed(3)}%;height:${(B.h*100).toFixed(3)}%;padding:${q?(B.p*100).toFixed(3)+'%':'0'}">${q?`<img src="${q}" alt="フレカのQR">`:`<span>${ic('plus')}<small>QRを<br>つける</small></span>`}</div></div>`;
+}
 function renderView(){
   const c=shown[cur];if(!c){closeView();return}
   const s=cstate(c),nm=nameOf(c),img=coordImg(c),list=qrs(c);
@@ -1612,7 +1650,10 @@ function renderView(){
       </div></div>
     ${list.length?`${useBoard?board():plain()}
       <p class="hint" style="margin:6px 2px 0">${c.series==='マイコーデ'?'QRの番号は、画像の左上から順です。':'このQRはバースで使います（アイプリのゲーム機では読めません）。'}${qcards.length?'黄色のわくは「フレカ」で、カードのキャラをよびだせます。':''}QRをおすと大きくなります。</p>`:''}
-    ${!list.length?`<div class="empty" style="padding:28px 10px"><b>このコーデのQRはまだありません</b>見つけたら「見つけたQRをつける」から追加できます。</div>`:''}
+    ${!list.length&&!backOf(c)?`<div class="empty" style="padding:28px 10px"><b>このコーデのQRはまだありません</b>見つけたら「見つけたQRをつける」から追加できます。</div>`:''}
+    ${backOf(c)?(()=>{const bq=backQrOf(c);return `<div class="cbsec"><div class="cbh"><b>カードのうら</b>${useTag('verse','フレカ')}</div>
+      <button class="cbbtn" id="vback" aria-label="${bq?'うらのQRを大きくする':'うらのQRをつける'}">${backCard(c,bq)}</button>
+      <p class="hint" style="margin:8px 2px 0;text-align:center">${bq?'公式のうらの画像に、読みとったQRを重ねています。おすと大きくなります。':'公式の画像のQRはダミーです。カードのうらの写真やスクショを読ませると、QRのところだけ本物になります。'}</p></div>`})():''}
     <div class="tags">${s.tags.filter(t=>t!==CH_TAG).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}<button class="tag add" id="vtag">${ic('plus')}タグ</button>
       ${(list.some(x=>x.addId)||c.addCard)?`<button class="tag" id="vdel">${ic('more')}じぶんで追加したもの</button>`:''}</div>
     <div class="vacts" ${qrCount(c)?"":`style="grid-template-columns:52px 1fr"`}><button class="b-fav" id="vfav" aria-pressed="${s.fav}" aria-label="お気に入り">${ic('heart')}</button>
@@ -1624,6 +1665,7 @@ function renderView(){
   $('vedit').onclick=()=>editName(c);
   $('vtag').onclick=()=>editTags(c);
   $('vadd').onclick=()=>openAdd({coord:c});
+  if($('vback'))$('vback').onclick=()=>{const bq=backQrOf(c);if(bq)openZoom(c,list.indexOf(bq),true);else openAdd({coord:c})};
   if($('vch'))$('vch').onclick=()=>{const t=cstate(c).tags,on=!t.includes(CH_TAG);setC(c,{tags:on?[...t,CH_TAG]:t.filter(x=>x!==CH_TAG)});toast(on?'チャンスのカードにしました':'チャンスを外しました')};
   if($('vdel'))$('vdel').onclick=()=>manageAdded(c);
   if($('om'))$('om').onclick=()=>{setCounts({[c.ownIds[0]]:cnt(c.ownIds[0])-1},ownInfo(c))};
@@ -1642,16 +1684,20 @@ $('view').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches
 $('view').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const b=$(dx<0?'vnext':'vprev');if(b&&!b.disabled)b.click()}});
 let zc=null,zi=0;
-function openZoom(c,i){zc=c;zi=i;$('zoom').classList.remove('svmode');renderZoom();$('zoom').classList.add('open');keepAwake(true)}
+function openZoom(c,i,asCard){zc=c;zi=i;if(asCard!==undefined)zCard=!!asCard;$('zoom').classList.remove('svmode');renderZoom();$('zoom').classList.add('open');keepAwake(true)}
+let zCard=false;
 function renderZoom(){
   const l=qrs(zc).filter(hasQr),all=qrs(zc);const it=all[zi];const k=l.indexOf(it);
   const isC=zc.cardQrs.includes(it),lbl=isC?cardLabel(it):(it.part?partLabel(it.part):(it.name||'QR'));
+  const canCard=isC&&!!backOf(zc),asCard=canCard&&zCard;
   $('zoom').innerHTML=`<div class="zl">${esc(nameOf(zc))}<br><span style="font-size:13px;color:var(--mute)">${esc(lbl)}　${k+1} / ${l.length}</span></div>
-    <div class="holo"><div class="in"><img src="${qrSrc(it)}" alt="QRコード"></div></div>
+    ${canCard?`<div class="zseg" role="group" aria-label="出しかた"><button data-c="0" aria-pressed="${!asCard}">QRだけ</button><button data-c="1" aria-pressed="${asCard}">カードで見る</button></div>`:''}
+    ${asCard?backCard(zc,it,true):`<div class="holo"><div class="in"><img src="${qrSrc(it)}" alt="QRコード"></div></div>`}
     ${useOfPart(it.part,isC)}
     <button class="zdone" id="zd" aria-pressed="${cstate(zc).done}">${cstate(zc).done?ic('check')+'このコーデはゲームで使った':'ゲームで読ませたら、ここをおす'}</button>
     <div class="zs"><button id="zp" ${k<=0?'disabled':''}>${ic('back')}まえ</button><button id="zx">${ic('x')}とじる</button><button id="zn" ${k>=l.length-1?'disabled':''}>つぎ${ic('next')}</button></div>`;
   $('zx').onclick=closeZoom;
+  $('zoom').querySelectorAll('.zseg [data-c]').forEach(b=>b.onclick=()=>{zCard=b.dataset.c==='1';renderZoom()});
   $('zd').onclick=()=>{setC(zc,{done:!cstate(zc).done});renderZoom()};
   $('zp').onclick=()=>{if(k>0){zi=all.indexOf(l[k-1]);renderZoom()}};
   $('zn').onclick=()=>{if(k<l.length-1){zi=all.indexOf(l[k+1]);renderZoom()}};
@@ -2059,7 +2105,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-02b';
+const APP_VER='2026-12-03a';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
