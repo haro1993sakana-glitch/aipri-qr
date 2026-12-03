@@ -245,6 +245,22 @@
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 88px);transform:translate(-50%,8px);background:var(--ink);color:#fff;
     font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;z-index:60;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .cele{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:rgba(251,248,255,.6);opacity:0;transition:opacity .25s}
+  .cele.show{opacity:1}
+  .cele .cring{position:relative;z-index:1;padding:3px;border-radius:calc(var(--r-lg) + 3px);background:var(--holo);
+    box-shadow:0 18px 44px rgba(46,31,58,.22);animation:celePop .55s cubic-bezier(.2,1.5,.4,1) both}
+  .cele .cbox{background:var(--sleeve);border-radius:var(--r-lg);padding:20px 30px 18px;text-align:center;min-width:230px;max-width:84vw}
+  .cele .ct{font-size:31px;font-weight:900;color:var(--accent);line-height:1.2}
+  .cele.perfect .ct{background:var(--holo);-webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-stroke:.6px rgba(46,31,58,.25)}
+  .cele .cs{margin-top:8px;font-size:15px;font-weight:800}
+  .cele .cn{margin-top:4px;font-size:12.5px;color:var(--mute);font-weight:700}
+  .cele .cn span{display:block;white-space:nowrap}
+  .cele .cf{position:absolute;top:-5vh;width:8px;height:13px;border-radius:2px;animation:celeFall linear both}
+  .cele .cf.st{width:auto;height:auto;border-radius:0;background:none;font-size:17px;line-height:1}
+  @keyframes celePop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes celeFall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(var(--dx),112vh,0) rotate(var(--rot))}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
   /* ---------- v2: badges, cards, coord, add ---------- */
@@ -757,10 +773,58 @@ function setList(id,body){if(body)S.lists[id]=body;else delete S.lists[id];write
 
 let pendingCounts={},countTimer=null,countSaving=false;
 const cnt=id=>S.counts[id]||0;
+// コンプリートのお祝い：「もってる」を付けて、だん（グループ）がそろった瞬間に出す
+// 0＝まだ、1＝ふつうのカードが全部（コンプリート）、2＝パラレル・シークレットまで全部（パーフェクト）
+const isSpecial=c=>/パラレル|シークレット/.test(c.note||'');
+function compLevel(list){
+  const own=list.filter(c=>c.ownIds.length&&!qrMode(c));if(own.length<2)return 0;
+  const base=own.filter(c=>!isSpecial(c)),sp=own.filter(isSpecial);
+  if(base.length<2||!base.every(owned))return 0;
+  return sp.length&&sp.every(owned)?2:1;
+}
+function compSnap(map){
+  const hit=COORDS.filter(c=>c.ownIds.some(id=>id in map)&&!qrMode(c)&&!MINE_SERS.includes(c.series));
+  const sers=[...new Set(hit.map(c=>c.series))];
+  const grps=[...new Set(hit.map(c=>c.series+'\t'+c.group))];
+  const lv={};
+  sers.forEach(s=>lv['S\t'+s]=compLevel(poolOf(s)));
+  grps.forEach(k=>{const [s,g]=k.split('\t');lv['G\t'+k]=compLevel(poolOf(s).filter(c=>c.group===g))});
+  return lv;
+}
+function celebrate(before,after){
+  try{
+    const up=Object.keys(after).filter(k=>after[k]>(before[k]||0));if(!up.length)return;
+    const ser=up.find(k=>k[0]==='S'),grp=up.filter(k=>k[0]==='G');
+    const k=ser||grp[0],lv=after[k],parts=k.split('\t');
+    const list=ser?poolOf(parts[1]):poolOf(parts[1]).filter(c=>c.group===parts[2]);
+    const own=list.filter(c=>c.ownIds.length&&!qrMode(c)),nb=own.filter(c=>!isSpecial(c)).length;
+    const where=ser?parts[1]+' ぜんぶ':parts[1]+' '+parts[2]+(grp.length>1?' ほか'+(grp.length-1)+'つ':'');
+    const note=lv===2?['パラレル・シークレットまで',own.length+'こ ぜんぶ そろったよ']:[nb+'こ ぜんぶ そろったよ'];
+    showCele(lv===2?'パーフェクト！':'コンプリート！',where,note,lv===2);
+  }catch(e){logErr('cele',e&&e.message,'celebrate')}
+}
+function showCele(title,where,note,perfect){
+  const old=document.querySelector('.cele');if(old)old.remove();
+  const el=document.createElement('div');el.className='cele'+(perfect?' perfect':'');el.setAttribute('role','status');
+  const cols=['#ff8fc8','#ffd36e','#8ef0c8','#7fc8ff','#c69bff','#E8338B'];let bits='';
+  for(let i=0;i<(perfect?90:64);i++){
+    const star=i%5===0,col=cols[i%cols.length];
+    const st=`left:${Math.random()*100}vw;--dx:${Math.round(Math.random()*120-60)}px;--rot:${Math.round(Math.random()*720-360)}deg;animation-duration:${(1.9+Math.random()*1.4).toFixed(2)}s;animation-delay:${(Math.random()*.5).toFixed(2)}s;`;
+    bits+=star?`<i class="cf st" style="${st}color:${col}">★</i>`:`<i class="cf" style="${st}background:${col}"></i>`;
+  }
+  el.innerHTML=`${bits}<div class="cring"><div class="cbox"><div class="ct">${esc(title)}</div><div class="cs">${esc(where)}</div><div class="cn">${note.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  const close=()=>{if(!el.isConnected)return;el.classList.remove('show');setTimeout(()=>el.remove(),260)};
+  el.onclick=close;setTimeout(close,perfect?4600:3800);
+}
 function setCounts(map,info){
+  let before={};try{before=compSnap(map)}catch(e){}
   Object.entries(map).forEach(([id,v])=>{v=Math.max(0,Math.min(99,v|0));if(v)S.counts[id]=v;else delete S.counts[id];
     const i=(info&&info[id])||{};pendingCounts[id]={n:v,series:i.series||'',name:i.name||'',group:i.group||''}});
   clearTimeout(countTimer);countTimer=setTimeout(flushCounts,700);refresh();
+  let after={};try{after=compSnap(map)}catch(e){}
+  setTimeout(()=>celebrate(before,after),80);
 }
 async function flushCounts(){
   if(countSaving||!Object.keys(pendingCounts).length)return;
@@ -1151,6 +1215,7 @@ const MANUAL=`<div class="manual">
 <details><summary>もってるカードを記録する</summary><div class="body"><ol>
 <li>カードを開いて「＋」「−」で枚数を入れます。2まい以上はダブりとして数えます。</li>
 <li>まとめて入れるときは、右上の「もってる」をおします。カードをタップするたびに、もってる・もってないが切りかわります。</li>
+<li>だんのカードが全部そろうと「コンプリート！」、パラレル・シークレットまでそろうと「パーフェクト！」のお祝いが出ます。</li>
 <li>だんの見出しの「ぜんぶもってる」で、そのだんを一気に入れられます。終わったら「もってる」をもう一度おします。</li>
 <li>一覧の右下の数字の見かた：ひみつ・おねがいは<b>もっているまい数</b>（0まい・1まい・2まい）。プリマジ・バースは<b>集まっているQRの数</b>（「QR 1/4」なら4つのパーツのうち1つのQRがある）。プリマジのカードをもってるかは、コーデを開いた画面の「カード：」で記録します。</li>
 </ol></div></details>
@@ -2110,7 +2175,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-03b';
+const APP_VER='2026-12-04a';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
