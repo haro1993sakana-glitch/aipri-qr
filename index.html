@@ -292,6 +292,17 @@
   .pickbar button:disabled{opacity:.4}
   body.picking main{padding-bottom:calc(env(safe-area-inset-bottom) + 180px)}
   body.picking .toast{bottom:calc(env(safe-area-inset-bottom) + 156px)}
+  body:has(.scrim.open) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 14px)}
+  .bacts{display:flex;flex-direction:column;gap:8px}
+  .bact{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:14px 16px;background:var(--paper);
+    font-size:15px;font-weight:800;color:var(--ink);text-align:left}
+  .bact svg.i{width:20px;height:20px;flex:none;color:var(--accent)}
+  .bact span{flex:1}
+  .bact small{flex:none;font-size:11.5px;color:var(--mute);font-weight:700}
+  .bact.meru{background:#FFEAF3}
+  .chk .bx i.part{width:11px;height:3px;border-radius:2px;background:var(--accent)}
+  .opt .tgn{font-size:10.5px;opacity:.7;margin-left:2px}
+  .row button:disabled{opacity:.4}
   .mwarn{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:#FFF4E6;color:#8A4B00;font-size:12px;font-weight:700;line-height:1.6}
   .cele{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;overflow:hidden;
     background:rgba(251,248,255,.6);opacity:0;transition:opacity .25s}
@@ -742,7 +753,7 @@
 
 <div id="view" role="dialog" aria-modal="true" aria-label="コーデ"></div>
 <div id="zoom" role="dialog" aria-modal="true" aria-label="QRコード"></div>
-<div class="pickbar" id="pickbar" role="region" aria-label="えらんだカード"><div class="pc"><b id="pkn">0</b>まい えらんでいます</div><button id="pkx">やめる</button><button class="go" id="pkgo" disabled>メルカリに出品</button></div>
+<div class="pickbar" id="pickbar" role="region" aria-label="えらんだカード"><div class="pc"><b id="pkn">0</b>こ えらんでいます</div><button id="pkx">やめる</button><button class="go" id="pkgo" disabled>まとめてする</button></div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -812,12 +823,16 @@ function write(key,fn,...args){
   queue[key]=p;return p;
 }
 const st=id=>S.items[id]||{};
-function setState(id,patch){
+function setState(id,patch,soon){
   const cur={...st(id),...patch};
   Object.keys(cur).forEach(k=>{const v=cur[k];if(v===undefined||v===null||v===''||v===false||(Array.isArray(v)&&!v.length))delete cur[k]});
   if(Object.keys(cur).length)S.items[id]=cur;else delete S.items[id];
-  write('i'+id,'saveItem',id,cur).catch(()=>{});
+  if(soon)writeSoon('i'+id,'saveItem',id,cur);else write('i'+id,'saveItem',id,cur).catch(()=>{});
 }
+// まとめて変えたときは、サーバーに一度にたくさん送らないよう、3つずつ順番に送る
+const bulkQ=[];let bulkRun=0;
+function writeSoon(key,fn,...args){const i=bulkQ.findIndex(x=>x[0]===key);if(i>=0)bulkQ[i]=[key,fn,args];else bulkQ.push([key,fn,args]);pumpBulk()}
+function pumpBulk(){while(bulkRun<3&&bulkQ.length){const [k,fn,a]=bulkQ.shift();bulkRun++;write(k,fn,...a).catch(()=>{}).finally(()=>{bulkRun--;pumpBulk()})}}
 function setList(id,body){if(body)S.lists[id]=body;else delete S.lists[id];write('l'+id,'saveList',id,body).catch(()=>{});refresh()}
 
 let pendingCounts={},countTimer=null,countSaving=false;
@@ -883,8 +898,8 @@ async function flushCounts(){
   finally{countSaving=false;if(Object.keys(pendingCounts).length){clearTimeout(countTimer);countTimer=setTimeout(flushCounts,700)}}
 }
 async function pull(){
-  if(Object.keys(queue).length||Object.keys(pendingCounts).length||countSaving)return;
-  try{const s=await gs('getState');if(Object.keys(queue).length||Object.keys(pendingCounts).length)return;
+  if(Object.keys(queue).length||Object.keys(pendingCounts).length||countSaving||bulkQ.length||bulkRun)return;
+  try{const s=await gs('getState');if(Object.keys(queue).length||Object.keys(pendingCounts).length||bulkQ.length||bulkRun)return;
     if(!IS_GAS)ls.set('aipri5-state',s);
     S.items=s.items||{};S.lists=s.lists||{};S.counts=s.counts||{};S.memos=s.memos||{};S.added=s.added||[];
     build();showNote('');refresh();
@@ -1266,7 +1281,7 @@ const MANUAL=`<div class="manual">
 <li>まとめて入れるときは、右上の「もってる」をおします。カードをタップするたびに、もってる・もってないが切りかわります。</li>
 <li>だんのカードが全部そろうと「コンプリート！」、パラレル・シークレットまでそろうと「パーフェクト！」のお祝いが出ます。</li>
 <li>コーデの画面の「メルカリでさがす」で、そのカードの出品をメルカリのアプリで見られます。もっているカードは「出品文をつくる」で商品名と説明をコピーできます。ダブりは「しぼる」→「ダブり」にすると、まとめ売りの文も作れます。</li>
-<li>好きなカードをまとめて売るときは、一覧の「えらぶ」をおして、カードをタップしてえらびます。キャラなどでしぼってからえらぶと探しやすく、下の「メルカリに出品」でセットの出品文ができます。</li>
+<li>一覧の「えらぶ」をおすと、タップでいくつでもえらべます。下の「まとめてする」で、えらんだものをまとめて、お気に入り・もってる・リスト・タグ・ゲームで使った・メルカリの出品文にできます。キャラなどでしぼってからえらぶと探しやすいです。</li>
 <li>だんの見出しの「ぜんぶもってる」で、そのだんを一気に入れられます。終わったら「もってる」をもう一度おします。</li>
 <li>一覧の右下の数字の見かた：ひみつ・おねがいは<b>もっているまい数</b>（0まい・1まい・2まい）。プリマジ・バースは<b>集まっているQRの数</b>（「QR 1/4」なら4つのパーツのうち1つのQRがある）。プリマジのカードをもってるかは、コーデを開いた画面の「カード：」で記録します。</li>
 </ol></div></details>
@@ -1359,7 +1374,7 @@ function ownBadge(c,n){
 function tile(c,i){
   const s=cstate(c),nm=nameOf(c),img=coordImg(c),pend=!img&&pendingArt(c),n=c.ownIds.length===1?cnt(c.ownIds[0]):0,qn=qrCount(c);
   const off=c.ownIds.length&&!owned(c)&&!qrMode(c);
-  const pk=U.picking&&U.tab==='coords',pok=pk&&meruOk(c),pon=pok&&U.pick.has(c.key);
+  const pk=U.picking&&U.tab==='coords',pok=pk,pon=pok&&U.pick.has(c.key);
   return `<button class="card ${off?'off':''} ${s.done?'done':''} ${pk?(pok?(pon?'picked':''):'nopick'):''}" data-i="${i}" style="${cvar(c.chara)}" aria-label="${esc(nm||'名前なし')}"${pok?` aria-pressed="${pon}"`:''}>
     <div class="sleeve ${isLookImg(c)?'look':isItemImg(c)&&(img||pend)?'':'card59'}">${pok?`<span class="pk">${ic('check')}</span>`:''}${img||pend?picTag(c,''):''}${img?'':`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(c.name)}</span>`}
       ${s.fav?`<span class="heart"><svg><use href="#i-heart"/></svg></span>`:''}
@@ -1372,7 +1387,7 @@ const GV={key:'',n:CHUNK,list:[],group:'',io:null};
 function viewKey(){return [U.tab,U.ser,U.grp,U.q,JSON.stringify(U.f),U.sort,U.openList||'',U.editing,U.picking].join('|')}
 function gName(c,group){return group==='series'?c.series+' '+c.group:c.group}
 function gHead(list,group,g){const l=list.filter(x=>gName(x,group)===g);const o=l.filter(owned).length,ow=l.filter(x=>x.ownIds.length).length;
-  const pg=prog(l);return `<div class="gh">${esc(g)}<small>${pg.t?pg.o+' / '+pg.t+' '+pg.lab:l.length}</small>${U.editing&&U.tab==='coords'&&ow?`<button class="all ${o===ow?'off':''}" data-g="${esc(g)}">${o===ow?'ぜんぶ外す':'ぜんぶもってる'}</button>`:''}${U.picking&&U.tab==='coords'&&l.some(meruOk)?(()=>{const al=l.filter(meruOk).every(x=>U.pick.has(x.key));return `<button class="all pall ${al?'off':''}" data-g="${esc(g)}">${al?'ぜんぶ外す':'ぜんぶえらぶ'}</button>`})():''}</div>`}
+  const pg=prog(l);return `<div class="gh">${esc(g)}<small>${pg.t?pg.o+' / '+pg.t+' '+pg.lab:l.length}</small>${U.editing&&U.tab==='coords'&&ow?`<button class="all ${o===ow?'off':''}" data-g="${esc(g)}">${o===ow?'ぜんぶ外す':'ぜんぶもってる'}</button>`:''}${U.picking&&U.tab==='coords'&&l.length?(()=>{const al=l.every(x=>U.pick.has(x.key));return `<button class="all pall ${al?'off':''}" data-g="${esc(g)}">${al?'ぜんぶ外す':'ぜんぶえらぶ'}</button>`})():''}</div>`}
 function gridPart(from,to){
   const {list,group}=GV;let h='',last=from>0?gName(list[from-1],group):null;
   for(let i=from;i<to&&i<list.length;i++){const c=list[i];const g=gName(c,group);if(group&&g!==last){last=g;h+=gHead(list,group,g)}h+=tile(c,i)}
@@ -1422,16 +1437,16 @@ function renderHeader(){
     ...(U.f.chance?[['chance','1','チャンス']]:[]),...(U.f.qr?[['qr',U.f.qr,U.f.qr==='has'?'QRあり':'QRまだ']]:[]),
     ...(U.f.own?[['own',U.f.own,{own:'もってる',not:'もってない',dup:'ダブり'}[U.f.own]]]:[]),...(U.f.state?[['state',U.f.state,U.f.state==='done'?'ゲームで使った':'まだ使ってない']]:[])];
   const keepX=$('chips')&&U._chipSer===U.ser?$('chips').scrollLeft:0;U._chipSer=U.ser;
-  const canPick=pool.some(meruOk);
+  const canPick=pool.length>0,hasOwn=pool.some(c=>c.ownIds.length);
   hd.innerHTML=`${segHtml}
     ${pool.length&&(groups.length>1||!MINE_SERS.includes(U.ser))?chipRow(chips):''}
     <label class="search wide-s">${ic('search')}<input id="q" type="search" placeholder="コーデ名・キャラ・色・タグでさがす" value="${esc(U.q)}" autocomplete="off" aria-label="さがす"></label>
-    <div class="tools ${canPick?'t4':''}">
+    <div class="tools ${canPick&&hasOwn?'t4':''}">
       <button class="fbtn" id="fbtn" aria-pressed="${!!nFilters()}">${ic('filter')}しぼる${nFilters()?`<span class="n">${nFilters()}</span>`:''}</button>
-      <button class="fbtn" id="sbtn" aria-pressed="${!!U.sort}">${ic('sort')}${canPick?'ならべる':'ならべかえ'}</button>
+      <button class="fbtn" id="sbtn" aria-pressed="${!!U.sort}">${ic('sort')}${canPick&&hasOwn?'ならべる':'ならべかえ'}</button>
       ${pool.some(c=>c.ownIds.length)?`<button class="fbtn ownbtn" id="ownbtn" aria-pressed="${U.editing}">${ic('own')}${U.editing?'編集おわり':'もってる'}</button>`:''}
       ${canPick?`<button class="fbtn" id="pickbtn" aria-pressed="${U.picking}">${ic('check')}えらぶ</button>`:''}</div>
-    ${U.picking?`<div class="pickhint"><span>カードをタップしてえらびます。キャラなどでしぼってからだと、探しやすいです。</span>${canPick?'<button id="pkall">表示中をぜんぶ</button>':''}</div>`:''}
+    ${U.picking?`<div class="pickhint"><span>タップでえらんで、下の「まとめてする」へ。</span>${canPick?'<button id="pkall">表示中をぜんぶ</button>':''}</div>`:''}
     ${U.f.own==='dup'&&pool.some(meruOk)?'<div class="merubar">ダブりをメルカリでまとめ売り<button id="merubulk">出品文をつくる</button></div>':''}
     ${U.editing?'<div class="editbar">タップで「もってる・もってない」を切りかえ中です。だんごとに「ぜんぶもってる」も使えます。終わったら「編集おわり」をおしてください。</div>':''}
     ${af.length?`<div class="afs">${af.map(([k,v,l])=>`<button class="af" data-k="${k}" data-v="${esc(v)}">${k==='chara'?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(l)}${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</button>`).join('')}</div>`:''}`;
@@ -1444,7 +1459,7 @@ function renderHeader(){
   $('sbtn').onclick=openSort;
   if($('ownbtn'))$('ownbtn').onclick=()=>{U.editing=!U.editing;if(U.editing)U.picking=false;refresh()};
   if($('pickbtn'))$('pickbtn').onclick=()=>{if(U.picking){endPick();return}U.picking=true;U.editing=false;refresh()};
-  if($('pkall'))$('pkall').onclick=()=>{const l=shown.filter(meruOk);const al=l.length&&l.every(c=>U.pick.has(c.key));l.forEach(c=>al?U.pick.delete(c.key):U.pick.add(c.key));refresh()};
+  if($('pkall'))$('pkall').onclick=()=>{const l=shown;const al=l.length&&l.every(c=>U.pick.has(c.key));l.forEach(c=>al?U.pick.delete(c.key):U.pick.add(c.key));refresh()};
   if($('merubulk'))$('merubulk').onclick=()=>openMeru(meruBulk(shown.filter(meruOk)));
   hd.querySelectorAll('.af').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
     if(['state','qr','own'].includes(k))U.f[k]='';else if(k==='chance')U.f.chance=false;else U.f[k]=U.f[k].filter(x=>x!==v);refresh()});
@@ -1479,11 +1494,11 @@ function renderMain(){
 function syncPick(){
   const n=[...U.pick].filter(k=>COORD_BY[k]).length;document.body.classList.toggle('picking',U.picking&&U.tab==='coords');
   $('pkn').textContent=n;$('pkgo').disabled=!n;
-  document.querySelectorAll('#list .gh .pall').forEach(b=>{const l=GV.list.filter(c=>gName(c,GV.group)===b.dataset.g&&meruOk(c));const al=l.length&&l.every(c=>U.pick.has(c.key));
+  document.querySelectorAll('#list .gh .pall').forEach(b=>{const l=GV.list.filter(c=>gName(c,GV.group)===b.dataset.g);const al=l.length&&l.every(c=>U.pick.has(c.key));
     b.textContent=al?'ぜんぶ外す':'ぜんぶえらぶ';b.classList.toggle('off',!!al)});
-  if($('pkall')){const l=shown.filter(meruOk);const al=l.length&&l.every(c=>U.pick.has(c.key));$('pkall').textContent=al?'表示中を外す':'表示中をぜんぶ';$('pkall').classList.toggle('off',!!al)}
+  if($('pkall')){const l=shown;const al=l.length&&l.every(c=>U.pick.has(c.key));$('pkall').textContent=al?'表示中を外す':'表示中をぜんぶ';$('pkall').classList.toggle('off',!!al)}
 }
-function pickGroup(b){const l=GV.list.filter(c=>gName(c,GV.group)===b.dataset.g&&meruOk(c));const al=l.every(c=>U.pick.has(c.key));l.forEach(c=>al?U.pick.delete(c.key):U.pick.add(c.key));refresh()}
+function pickGroup(b){const l=GV.list.filter(c=>gName(c,GV.group)===b.dataset.g);const al=l.every(c=>U.pick.has(c.key));l.forEach(c=>al?U.pick.delete(c.key):U.pick.add(c.key));refresh()}
 function endPick(){U.picking=false;U.pick.clear();refresh()}
 function groupAll(b){const g=b.dataset.g,l=shown.filter(c=>c.group===g&&c.ownIds.length);const on=!l.every(owned);
   const m={},info={};l.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});setCounts(m,info);toast(on?`${l.length}こを「もってる」にしました`:`${l.length}こを外しました`)}
@@ -1888,8 +1903,8 @@ function meruMany(rows,kind){
   const total=rows.reduce((a,r)=>a+r.n,0),sers=[...new Set(rows.map(r=>r.c.series))];
   const serW=sers.length===1?meruSer(rows[0].c):'アイプリ';
   const chs=[...new Set(rows.map(r=>baseChara(r.c.chara)).filter(Boolean))],chW=chs.length===1?chs[0]:'';
-  const gs=[...new Set(rows.map(r=>r.c.series+'|'+r.c.group))],g0=rows[0].c.group||'';
-  const danW=gs.length===1?(/^\d+だん$/.test(g0)?danWord(g0):/^グミ/.test(g0)?'グミ':''):'';
+  const grps=[...new Set(rows.map(r=>r.c.series+'|'+r.c.group))],g0=rows[0].c.group||'';
+  const danW=grps.length===1?(/^\d+だん$/.test(g0)?danWord(g0):/^グミ/.test(g0)?'グミ':''):'';
   const mk=a=>a.filter(Boolean).join(' ');
   const tail=kind==='dup'?['まとめ売り',total+'枚']:[total+'枚セット'];
   // 商品名は40文字まで。みんな同じキャラ・同じだんなら、それを入れる
@@ -1913,9 +1928,67 @@ function meruMany(rows,kind){
 }
 const meruBulk=list=>meruMany(list.filter(c=>c.ownIds.length===1&&cnt(c.ownIds[0])>1).map(c=>({c,n:cnt(c.ownIds[0])-1})),'dup');
 const meruSet=list=>meruMany(list.map(c=>({c,n:c.ownIds.length>1?(ownN(c)||c.ownIds.length):1})),'set');
-function openPicked(){
-  const l=[...U.pick].map(k=>COORD_BY[k]).filter(Boolean);if(!l.length){toast('カードをえらんでください');return}
-  openMeru(l.length===1&&l[0].ownIds.length===1?meruListing(l[0]):meruSet(l));
+const pickedList=()=>{const idx=new Map(COORDS.map((c,i)=>[c.key,i]));return [...U.pick].map(k=>COORD_BY[k]).filter(Boolean).sort((a,b)=>idx.get(a.key)-idx.get(b.key))};
+// えらんだものを、まとめて「お気に入り・もってる・リスト・タグ・ゲームで使った・メルカリ」
+function openBulk(){
+  const l=pickedList();if(!l.length){toast('えらんでください');return}
+  const own=l.filter(c=>c.ownIds.length),meru=l.filter(meruOk),hasQ=l.some(c=>qrCount(c));
+  const allFav=l.every(c=>cstate(c).fav),allOwn=own.length&&own.every(owned),allDone=l.every(c=>cstate(c).done);
+  const part=(n)=>n<l.length?`<small>${n}こ</small>`:'';
+  sheet(`<h3>えらんだ ${l.length}こを、まとめて</h3>
+    <div class="bacts">
+      <button class="bact" data-a="fav">${ic('heart')}<span>${allFav?'お気に入りから外す':'お気に入りにする'}</span></button>
+      ${own.length?`<button class="bact" data-a="own">${ic('own')}<span>${allOwn?'もってないにする':'もってるにする'}</span>${part(own.length)}</button>`:''}
+      <button class="bact" data-a="list">${ic('list')}<span>リストに入れる・外す</span></button>
+      <button class="bact" data-a="tag">${ic('pen')}<span>タグをつける・外す</span></button>
+      ${hasQ?`<button class="bact" data-a="done">${ic('check')}<span>${allDone?'「ゲームで使った」を外す':'ゲームで使ったにする'}</span></button>`:''}
+      ${meru.length?`<button class="bact meru" data-a="meru">${ic('cards')}<span>メルカリに出品する</span>${part(meru.length)}</button>`:''}
+    </div>
+    <div class="row"><button id="bkc">とじる</button></div>`,()=>{
+    $('bkc').onclick=closeSheet;
+    $('sheet').querySelectorAll('.bact').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+      if(a==='fav'||a==='done'){const on=a==='fav'?!allFav:!allDone;let n=0;
+        l.forEach(c=>{if(!!cstate(c)[a]===on&&!!st(c.key)[a]===on)return;n++;setState(c.key,{...st(c.key),[a]:on},true);if(!on)qrs(c).forEach(x=>{if(st(x.id)[a])setState(x.id,{[a]:false},true)})});
+        closeSheet();refresh();toast(a==='fav'?(on?`${l.length}こをお気に入りにしました`:`${l.length}こをお気に入りから外しました`):(on?`${l.length}こを「ゲームで使った」にしました`:`${l.length}こを「まだ使ってない」にもどしました`));return}
+      if(a==='own'){const on=!allOwn,m={},info={};own.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});
+        closeSheet();setCounts(m,info);toast(on?`${own.length}こを「もってる」にしました`:`${own.length}こを「もってない」にしました`);return}
+      if(a==='list'){pickListsMany(l);return}
+      if(a==='tag'){editTagsMany(l);return}
+      if(a==='meru'){openMeru(meru.length===1&&meru[0].ownIds.length===1?meruListing(meru[0]):meruSet(meru));return}
+    });
+  });
+}
+function pickListsMany(l){
+  const rows=Object.entries(S.lists).sort((a,b)=>(a[1].created||0)-(b[1].created||0));
+  sheet(`<h3>リストに入れる・外す<br><span class="hint" style="font-weight:700">えらんだ ${l.length}こ</span></h3>${rows.map(([id,ls])=>{const n=l.filter(c=>inList(ls,c)).length,on=n===l.length;
+      return `<button class="chk" data-id="${esc(id)}" aria-pressed="${on}"><span class="bx">${on?ic('check'):n?'<i class="part"></i>':''}</span>${esc(ls.name)}<small>${on?'ぜんぶ入っています':n?n+'こ入っています':listCoords(ls).length+'こ'}</small></button>`}).join('')}
+    <button class="ghost" id="pln">${ic('plus')}新しいリストをつくって入れる</button>
+    <p class="hint" style="margin:8px 2px 0">おすと、えらんだものをまとめて入れます。ぜんぶ入っているリストをおすと、まとめて外します。</p>
+    <div class="row"><button class="ok" id="plc">とじる</button></div>`,()=>{
+    $('sheet').querySelectorAll('.chk').forEach(b=>b.onclick=()=>{const id=b.dataset.id,ls=S.lists[id],items=ls.items||[],al=l.every(c=>inList(ls,c));
+      setList(id,{...ls,items:al?items.filter(x=>!l.includes(coordOf(x))):[...items,...l.filter(c=>!inList(ls,c)).map(c=>c.key)]});
+      toast(al?`「${ls.name}」から外しました`:`「${ls.name}」に入れました`);pickListsMany(l)});
+    $('pln').onclick=()=>newList(l);$('plc').onclick=closeSheet;
+  });
+}
+function editTagsMany(l){
+  let sel=[];
+  const draw=()=>{const all=[...new Set([...allTags(),...sel])].filter(t=>t!==CH_TAG);
+    sheet(`<h3>タグをつける・外す<br><span class="hint" style="font-weight:700">えらんだ ${l.length}こ</span></h3>${all.length?`<div class="opts" id="tgo">${all.map(t=>{const n=l.filter(c=>cstate(c).tags.includes(t)).length;
+        return `<button class="opt" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">#${esc(t)}${n?`<small class="tgn">${n===l.length?'ぜんぶ':n+'こ'}</small>`:''}</button>`}).join('')}</div>`:'<p class="hint">まだタグがありません。下で作ってください。</p>'}
+      <h4>新しいタグ</h4><div class="inline"><input class="field" type="text" id="tgi" placeholder="例：ゆずのお気に入り" aria-label="新しいタグ"><button id="tga">追加</button></div>
+      <p class="hint" style="margin:10px 2px 0">タグをえらんでから、「つける」か「外す」をおしてください。</p>
+      <div class="row"><button class="danger" id="tgr" ${sel.length?'':'disabled'}>外す</button><button class="ok" id="tgs" ${sel.length?'':'disabled'}>つける</button></div>`,()=>{
+      if($('tgo'))$('tgo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const t=b.dataset.t;sel=sel.includes(t)?sel.filter(x=>x!==t):[...sel,t];draw()};
+      const add=()=>{const v=$('tgi').value.trim().replace(/^#/,'');if(v&&!sel.includes(v))sel.push(v);draw()};
+      $('tga').onclick=add;$('tgi').onkeydown=e=>{if(e.key==='Enter')add()};
+      const apply=on=>{l.forEach(c=>{const cur=cstate(c).tags,nx=on?[...new Set([...cur,...sel])]:cur.filter(t=>!sel.includes(t));
+          const mem=qrs(c).some(x=>(st(x.id).tags||[]).length);if(!mem&&JSON.stringify(nx)===JSON.stringify(st(c.key).tags||[]))return;
+          setState(c.key,{...st(c.key),tags:nx},true);qrs(c).forEach(x=>{if((st(x.id).tags||[]).length)setState(x.id,{tags:[]},true)})});
+        closeSheet();refresh();toast(on?`${l.length}こに #${sel.join(' #')} をつけました`:`${l.length}こから #${sel.join(' #')} を外しました`)};
+      $('tgs').onclick=()=>apply(true);$('tgr').onclick=()=>apply(false);
+    })};
+  draw();
 }
 async function copyText(t,label,btn){
   const done=()=>{toast(label+'をコピーしました');if(btn){btn.classList.add('done');btn.textContent='コピーした';setTimeout(()=>{btn.classList.remove('done');btn.textContent='コピー'},1800)}};
@@ -1970,7 +2043,8 @@ function newList(addC){
   sheet(`<h3>新しいリスト</h3><input class="field" type="text" id="lni" placeholder="例：今日やる" aria-label="リストの名前">
     <div class="row"><button id="lnc">やめる</button><button class="ok" id="lns">つくる</button></div>`,()=>{
     $('lni').focus();$('lnc').onclick=closeSheet;
-    const go=()=>{const v=$('lni').value.trim();if(!v)return;setList(newId(),{name:v,items:addC?[addC.key]:[],created:Date.now()});closeSheet();toast(addC?`「${v}」に入れました`:`「${v}」をつくりました`)};
+    const keys=Array.isArray(addC)?addC.map(c=>c.key):addC?[addC.key]:[];
+    const go=()=>{const v=$('lni').value.trim();if(!v)return;setList(newId(),{name:v,items:keys,created:Date.now()});closeSheet();toast(keys.length?`「${v}」に${keys.length>1?keys.length+'こ':''}入れました`:`「${v}」をつくりました`)};
     $('lns').onclick=go;$('lni').onkeydown=e=>{if(e.key==='Enter')go()};
   });
 }
@@ -2321,7 +2395,7 @@ function manageAdded(c){
 }
 
 $('pkx').onclick=endPick;
-$('pkgo').onclick=openPicked;
+$('pkgo').onclick=openBulk;
 // 下のメニュー：「マイキャラ」は上のタブの「マイキャラ」と同じ画面。「コーデ」は、マイキャラの前に見ていたシリーズへもどる
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;U.editing=false;U.picking=false;
   if(t==='chara'){U.tab='coords';rememberSer();U.ser='マイキャラ';ls.set('aipri4-ser',U.ser)}
@@ -2330,7 +2404,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.
 function syncNav(){const cur=U.tab==='coords'&&U.ser==='マイキャラ'?'chara':U.tab;
   $('tabs').querySelectorAll('button').forEach(x=>{if(x.dataset.t===cur)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')})}
 $('list').onclick=e=>{const pb=e.target.closest('.gh .pall');if(pb){pickGroup(pb);return}const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);return}const t=e.target.closest('.card');if(!t)return;const c=shown[+t.dataset.i];if(!c)return;
-  if(U.picking&&U.tab==='coords'){if(!meruOk(c)){toast('カードのあるものだけ、えらべます');return}
+  if(U.picking&&U.tab==='coords'){
     if(U.pick.has(c.key))U.pick.delete(c.key);else U.pick.add(c.key);const on=U.pick.has(c.key);t.classList.toggle('picked',on);t.setAttribute('aria-pressed',on);syncPick();return}
   if(U.editing&&U.tab==='coords'){if(!c.ownIds.length){toast('このコーデには「もってる」がありません');return}setOwned(c,!owned(c));return}
   openView(+t.dataset.i)};
@@ -2340,7 +2414,7 @@ $('list').onclick=e=>{const pb=e.target.closest('.gh .pall');if(pb){pickGroup(pb
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-04c';
+const APP_VER='2026-12-04d';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
