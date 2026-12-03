@@ -245,6 +245,26 @@
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 88px);transform:translate(-50%,8px);background:var(--ink);color:#fff;
     font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;z-index:60;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .meru{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .mchip{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;line-height:1.2;
+    background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule);text-decoration:none}
+  .mchip svg.i{width:14px;height:14px}
+  .mchip.dup{background:var(--dup);color:#fff;box-shadow:none}
+  .mfield{margin-top:14px}
+  .mlab{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .mlab b{font-size:13px}
+  .mlab small{color:var(--mute);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .mlab small.over{color:#C9264C}
+  .mcopy{margin-left:auto;border:0;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;background:var(--ink);color:#fff}
+  .mcopy.done{background:var(--done)}
+  .mhint{margin:10px 2px 0}
+  textarea.field.mt{min-height:0;resize:none;line-height:1.5}
+  .row a.mbtn{flex:1;display:flex;align-items:center;justify-content:center;border-radius:14px;padding:13px 8px;font-size:14px;font-weight:800;
+    background:var(--paper);color:var(--ink);text-decoration:none;text-align:center;line-height:1.3}
+  .row a.mbtn.ok{background:var(--accent);color:#fff}
+  .merubar{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 8px 8px 14px;border-radius:14px;background:#FFF4E6;
+    font-size:12.5px;font-weight:800;color:#8A4B00}
+  .merubar button{margin-left:auto;flex:none;border:0;border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:800;background:var(--dup);color:#fff}
   .cele{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;overflow:hidden;
     background:rgba(251,248,255,.6);opacity:0;transition:opacity .25s}
   .cele.show{opacity:1}
@@ -1216,6 +1236,7 @@ const MANUAL=`<div class="manual">
 <li>カードを開いて「＋」「−」で枚数を入れます。2まい以上はダブりとして数えます。</li>
 <li>まとめて入れるときは、右上の「もってる」をおします。カードをタップするたびに、もってる・もってないが切りかわります。</li>
 <li>だんのカードが全部そろうと「コンプリート！」、パラレル・シークレットまでそろうと「パーフェクト！」のお祝いが出ます。</li>
+<li>コーデの画面の「メルカリでさがす」で、そのカードの出品をメルカリのアプリで見られます。もっているカードは「出品文をつくる」で商品名と説明をコピーできます。ダブりは「しぼる」→「ダブり」にすると、まとめ売りの文も作れます。</li>
 <li>だんの見出しの「ぜんぶもってる」で、そのだんを一気に入れられます。終わったら「もってる」をもう一度おします。</li>
 <li>一覧の右下の数字の見かた：ひみつ・おねがいは<b>もっているまい数</b>（0まい・1まい・2まい）。プリマジ・バースは<b>集まっているQRの数</b>（「QR 1/4」なら4つのパーツのうち1つのQRがある）。プリマジのカードをもってるかは、コーデを開いた画面の「カード：」で記録します。</li>
 </ol></div></details>
@@ -1377,6 +1398,7 @@ function renderHeader(){
       <button class="fbtn" id="fbtn" aria-pressed="${!!nFilters()}">${ic('filter')}しぼる${nFilters()?`<span class="n">${nFilters()}</span>`:''}</button>
       <button class="fbtn" id="sbtn" aria-pressed="${!!U.sort}">${ic('sort')}ならべかえ</button>
       ${pool.some(c=>c.ownIds.length)?`<button class="fbtn ownbtn" id="ownbtn" aria-pressed="${U.editing}">${ic('own')}${U.editing?'編集おわり':'もってる'}</button>`:''}</div>
+    ${U.f.own==='dup'&&pool.some(meruOk)?'<div class="merubar">ダブりをメルカリでまとめ売り<button id="merubulk">出品文をつくる</button></div>':''}
     ${U.editing?'<div class="editbar">タップで「もってる・もってない」を切りかえ中です。だんごとに「ぜんぶもってる」も使えます。終わったら「編集おわり」をおしてください。</div>':''}
     ${af.length?`<div class="afs">${af.map(([k,v,l])=>`<button class="af" data-k="${k}" data-v="${esc(v)}">${k==='chara'?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(l)}${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</button>`).join('')}</div>`:''}`;
   if($('chips')){const el=$('chips');el.scrollLeft=keepX;const on=el.querySelector('[aria-pressed="true"]');
@@ -1387,6 +1409,7 @@ function renderHeader(){
   $('fbtn').onclick=openFilter;
   $('sbtn').onclick=openSort;
   if($('ownbtn'))$('ownbtn').onclick=()=>{U.editing=!U.editing;refresh()};
+  if($('merubulk'))$('merubulk').onclick=()=>openMeru(meruBulk(shown.filter(meruOk)));
   hd.querySelectorAll('.af').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
     if(['state','qr','own'].includes(k))U.f[k]='';else if(k==='chance')U.f.chance=false;else U.f[k]=U.f[k].filter(x=>x!==v);refresh()});
 }
@@ -1717,6 +1740,7 @@ function renderView(){
         ${c.note?`<div class="vnote" style="margin-top:6px">${esc(c.note)}</div>`:''}
         ${c.ownIds.length?(n1!==null?`<div class="ownrow"><button id="om" ${n1?'':'disabled'} aria-label="1まいへらす">−</button><b>${qrMode(c)?'カード ':''}${n1?n1+'まい':'もってない'}</b><button id="op" aria-label="1まいふやす">＋</button></div>`
           :`<div class="ownrow"><button class="tog" id="otog" aria-pressed="${owned(c)}">${qrMode(c)?'カード：':''}${owned(c)?'もってる '+ownN(c)+'/'+c.ownIds.length:'もってない'}</button>${qrMode(c)?`<span class="hint" style="margin-left:8px">QR ${qrCount(c)}/${qrs(c).length}</span>`:''}</div>`):''}
+        ${meruOk(c)?`<div class="meru"><a class="mchip" id="vmeru" href="${esc(meruUrl(c))}" target="_blank" rel="noopener">${ic('search')}メルカリでさがす</a>${n1?`<button class="mchip ${n1>1?'dup':''}" id="vsell">${n1>1?'ダブりを出品':'出品文をつくる'}</button>`:''}</div>`:''}
       </div></div>
     ${list.length?`${useBoard?board():plain()}
       <p class="hint" style="margin:6px 2px 0">${c.series==='マイコーデ'?'QRの番号は、画像の左上から順です。':'このQRはバースで使います（アイプリのゲーム機では読めません）。'}${qcards.length?'黄色のわくは「フレカ」で、カードのキャラをよびだせます。':''}QRをおすと大きくなります。</p>`:''}
@@ -1741,6 +1765,7 @@ function renderView(){
   if($('om'))$('om').onclick=()=>{setCounts({[c.ownIds[0]]:cnt(c.ownIds[0])-1},ownInfo(c))};
   if($('op'))$('op').onclick=()=>{setCounts({[c.ownIds[0]]:cnt(c.ownIds[0])+1},ownInfo(c))};
   if($('otog'))$('otog').onclick=()=>setOwned(c,!owned(c));
+  if($('vsell'))$('vsell').onclick=()=>openMeru(meruListing(c));
   $('view').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>openZoom(c,+b.dataset.z));
   $('view').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAdd({coord:c,item:ITEM_BY[b.dataset.add]}));
   $('vfav').onclick=()=>{const v=!cstate(c).fav;setC(c,{fav:v});toast(v?'お気に入りに入れました':'お気に入りから外しました')};
@@ -1779,6 +1804,77 @@ document.addEventListener('keydown',e=>{
 
 function sheet(html,bind){$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').classList.add('open');$('sheet').scrollTop=0;bind&&bind()}
 function closeSheet(){$('scrim').classList.remove('open')}
+// ---------- メルカリ：さがす・出品文 ----------
+// 検索は「シリーズ＋コーデ名＋キャラ」がいちばん当たる。パラレルはメルカリでは「サイン」とよばれている
+const MERU='https://jp.mercari.com';
+const meruOk=c=>!!(c&&c.ownIds&&c.ownIds.length&&['ひみつのアイプリ','おねがいアイプリ','ワッチャプリマジ'].includes(c.series));
+const meruSer=c=>c.series==='ワッチャプリマジ'?'プリマジ':c.series;
+const isSign=c=>/^[A-Z0-9]+-\d+P$/.test(c.key)||/パラレル|サイン/.test(c.note||'');
+const meruSp=c=>isSign(c)?'サイン':/シークレット/.test(c.note||'')?'シークレット':'';
+const meruName=c=>String(c.name||'').replace(/（(パラレル|サイン)）$/,'').trim();
+const meruNum=c=>/^[A-Z]+[0-9]*[A-Z]*-\d+P?$/.test(c.key)?c.key:'';
+const danWord=g=>String(g||'').replace(/(\d+)だん/,'$1弾');
+function meruWords(c){
+  const nm=meruName(c).replace(/[！!？?♪☆★・「」『』（）()〜~]/g,' ').replace(/\s+/g,' ').trim(),ch=baseChara(c.chara);
+  return [meruSer(c),/^グミ/.test(c.group||'')?'グミ':'',nm,ch&&!nm.includes(ch)?ch:'',meruSp(c)].filter(Boolean).join(' ');
+}
+const meruUrl=(c,sold)=>MERU+'/search/?keyword='+encodeURIComponent(meruWords(c))+'&status='+(sold?'sold_out':'on_sale');
+const meruTags=c=>(c.series==='ワッチャプリマジ'?['#プリマジ','#ワッチャプリマジ']:['#アイプリ','#'+c.series,'#アイプリカード']);
+function meruListing(c){
+  const ser=meruSer(c),nm=meruName(c),ch=baseChara(c.chara),rare=rareLabel(c),sp=meruSp(c),num=meruNum(c);
+  const chW=ch&&!nm.includes(ch)?ch:'',dan=/^\d+だん$/.test(c.group||'')?danWord(c.group):/^グミ/.test(c.group||'')?'グミ':'';
+  const mk=a=>a.filter(Boolean).join(' ');
+  // 商品名は40文字まで。入りきらないときは、レア→だんの順にけずる
+  const tries=[[ser,dan,nm,chW,sp,rare],[ser,dan,nm,chW,sp],[ser,nm,chW,sp],[ser,nm,chW]];
+  let title=mk(tries[0]);for(const t of tries){title=mk(t);if(title.length<=40)break}
+  title=title.slice(0,40);
+  const info=[num?'カード番号：'+num:'',rare?'レア：'+rare:'',sp==='サイン'?'サイン（パラレル）':sp].filter(Boolean).join('／');
+  const tags=[...new Set([...meruTags(c),ch?'#'+ch:''])].filter(Boolean).join(' ');
+  const desc=[ser+(c.group?' '+danWord(c.group):''),nm+(ch?'（'+ch+'）':''),info,'',
+    'シングルカード1枚の出品です。','自宅保管のため、細かなキズなどが気になる方はご遠慮ください。','スリーブに入れて、折れないようにして発送します。','',tags]
+    .filter((x,i,a)=>!(x===''&&(i===0||a[i-1]==='')))
+    .join('\n');
+  return {head:'メルカリに出品する',sub:nm+(ch?'（'+ch+'）':''),title,desc,sold:meruUrl(c,true),bulk:false};
+}
+function meruBulk(list){
+  const rows=list.filter(c=>c.ownIds.length===1&&cnt(c.ownIds[0])>1).map(c=>({c,n:cnt(c.ownIds[0])-1}));
+  if(!rows.length)return null;
+  const total=rows.reduce((a,r)=>a+r.n,0),sers=[...new Set(rows.map(r=>r.c.series))];
+  const serW=sers.length===1?meruSer(rows[0].c):'アイプリ';
+  const title=(serW+' カード まとめ売り '+total+'枚').slice(0,40);
+  const line=r=>{const c=r.c,ch=baseChara(c.chara);return '・'+[meruNum(c),meruName(c)+(ch?'（'+ch+'）':''),rareLabel(c),meruSp(c)].filter(Boolean).join(' ')+(r.n>1?' ×'+r.n:'')};
+  const tags=[...new Set(sers.flatMap(s=>meruTags({series:s})))].join(' ');
+  const head=[serW+'のカード '+total+'枚（'+rows.length+'種類）のまとめ売りです。',''];
+  const foot=['','自宅保管のため、細かなキズなどが気になる方はご遠慮ください。','スリーブに入れて、折れないようにして発送します。','',tags];
+  const body=[];let used=head.join('\n').length+foot.join('\n').length+20,left=total;
+  for(const r of rows){const l=line(r);if(used+l.length+1>980)break;body.push(l);used+=l.length+1;left-=r.n}
+  if(left>0)body.push('ほか '+left+'枚');
+  return {head:'ダブりをまとめて出品する',sub:total+'枚（'+rows.length+'種類）・1まいずつは手元にのこす数です',title,desc:[...head,...body,...foot].join('\n'),
+    sold:MERU+'/search/?keyword='+encodeURIComponent(serW+' カード まとめ売り')+'&status=sold_out',bulk:true};
+}
+async function copyText(t,label,btn){
+  const done=()=>{toast(label+'をコピーしました');if(btn){btn.classList.add('done');btn.textContent='コピーした';setTimeout(()=>{btn.classList.remove('done');btn.textContent='コピー'},1800)}};
+  try{await navigator.clipboard.writeText(t);done();return}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();if(ok){done();return}}catch(e){}
+  toast('コピーできませんでした。文を長おしして選んでください',3200);
+}
+function openMeru(o){
+  if(!o){toast('ダブりのカードがありません');return}
+  sheet(`<h3>${esc(o.head)}<br><span class="hint" style="font-weight:700">${esc(o.sub)}</span></h3>
+    <div class="mfield"><div class="mlab"><b>商品名</b><small id="mtn"></small><button class="mcopy" data-k="mt">コピー</button></div>
+      <textarea class="field mt" id="mt" rows="2" maxlength="40" aria-label="商品名">${esc(o.title)}</textarea></div>
+    <div class="mfield"><div class="mlab"><b>商品の説明</b><small id="mdn"></small><button class="mcopy" data-k="md">コピー</button></div>
+      <textarea class="field" id="md" rows="${o.bulk?12:10}" maxlength="1000" aria-label="商品の説明">${esc(o.desc)}</textarea></div>
+    <p class="hint mhint">カテゴリーは「ゲーム・おもちゃ・グッズ ＞ トレーディングカード ＞ その他」、種別は「${o.bulk?'その他':'シングルカード'}」がよく使われています。文はここで直してからコピーできます。${o.bulk?'だんやキャラでしぼってからつくると、そのカードだけの文になります。':''}</p>
+    <div class="row"><a class="mbtn" href="${esc(o.sold)}" target="_blank" rel="noopener">売れた値段を見る</a><a class="mbtn ok" href="${MERU}/sell/create" target="_blank" rel="noopener">メルカリで出品する</a></div>
+    <p class="hint mhint">メルカリのアプリがひらきます。カードの写真をとって、商品名と説明をそれぞれ「コピー」してから貼りつけてください。</p>`,()=>{
+    const cntUp=()=>{const t=$('mt').value.length,d=$('md').value.length;$('mtn').textContent=t+' / 40';$('mdn').textContent=d+' / 1000';
+      $('mtn').classList.toggle('over',t>=40);$('mdn').classList.toggle('over',d>=1000)};
+    $('mt').oninput=()=>{const v=$('mt').value.replace(/[\r\n]+/g,' ');if(v!==$('mt').value)$('mt').value=v;cntUp()};$('md').oninput=cntUp;cntUp();
+    $('sheet').querySelectorAll('.mcopy').forEach(b=>b.onclick=()=>copyText($(b.dataset.k).value,b.dataset.k==='mt'?'商品名':'商品の説明',b));
+  });
+}
 $('scrim').onclick=e=>{if(e.target===$('scrim'))closeSheet()};
 
 function editName(c){
@@ -2175,7 +2271,7 @@ $('list').onclick=e=>{const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-04a';
+const APP_VER='2026-12-04b';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
