@@ -181,6 +181,7 @@
   .holo{padding:7px;border-radius:28px;background:var(--holo);box-shadow:0 10px 30px -10px rgba(198,155,255,.6)}
   .holo .in{background:#fff;border-radius:22px;padding:16px}
   .holo img{display:block;width:min(74vw,42vh,340px);height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+  .holo img.ph,.qbox img.q.ph{image-rendering:auto}
   .panel{background:var(--sleeve);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--rule);padding:12px 14px}
   .prow{display:flex;gap:12px;align-items:center}
   .thumb{width:56px;height:72px;flex:none;border-radius:10px;background:var(--paper);display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -311,6 +312,15 @@
   .chk .bx i.part{width:11px;height:3px;border-radius:2px;background:var(--accent)}
   .opt .tgn{font-size:10.5px;opacity:.7;margin-left:2px}
   .row button:disabled{opacity:.4}
+  .tapbox{margin:4px 0 12px;padding:12px;border-radius:18px;background:#FFF4F9;box-shadow:inset 0 0 0 1.5px #F7C3DC}
+  .tapttl{margin:0 0 4px;font-weight:800;color:var(--accent)}
+  .tapimg{position:relative;display:block;width:fit-content;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;background:#fff;cursor:crosshair}
+  .tapimg img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto}
+  .tapsel{position:absolute;border:3px solid var(--accent);border-radius:8px;box-shadow:0 0 0 9999px rgba(46,31,58,.25);pointer-events:none}
+  .tapsel.busy{animation:tapbusy 1s ease-in-out infinite alternate}
+  @keyframes tapbusy{from{opacity:1}to{opacity:.35}}
+  .tapres{display:flex;gap:12px;align-items:center;margin-top:10px}
+  .tapres img{width:110px;height:110px;object-fit:contain;border-radius:10px;background:#fff;flex:none}
   .mwarn{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:#FFF4E6;color:#8A4B00;font-size:12px;font-weight:700;line-height:1.6}
   .cele{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;overflow:hidden;
     background:rgba(251,248,255,.6);opacity:0;transition:opacity .25s}
@@ -786,7 +796,7 @@ const CHARA_BY={
   'ワッチャプリマジ':['まつり','ひな','れもん','みるき','あうる','あまね','ジェニファー','ひめめ']};
 CHARA_BY['アイプリバース']=CHARA_BY['ひみつのアイプリ'];
 const CHARAS=[...new Set(Object.values(CHARA_BY).flat())];
-const PARTS=['アウター','ワンピ','トップス','ボトムス','シューズ','アクセ'];
+const PARTS=['フルコーデ','アウター','ワンピ','トップス','ボトムス','シューズ','アクセ'];
 const PART_ORDER=p=>{const i=PARTS.indexOf(p);return i<0?9:i};
 const ATTR_ORDER=['うた','ダンス','ファッション','すき','ゆめ','ゆうじょう','ゆうき','じょうねつ','きぼう','きせき'];
 const $=id=>document.getElementById(id);
@@ -1010,8 +1020,10 @@ function qrDataUrl(b64){
   try{QR_CACHE[b64]=makeQr(b64,8,4)}catch(e){QR_CACHE[b64]=''}
   return QR_CACHE[b64];
 }
-const hasQr=it=>!!(it&&(it.q||it.qa));
-const qrSrc=it=>it.q?'data:image/png;base64,'+it.q:(it.qa?qrDataUrl(it.qa):'');
+const hasQr=it=>!!(it&&(it.q||it.qa||it.qp));
+// QRの絵。qp は「写真のまま入れたQR」（読みとれなかったので、写真をそのまま見せる）
+const qrSrc=it=>it.q?'data:image/png;base64,'+it.q:(it.qa?qrDataUrl(it.qa):(it.qp||''));
+const isPhotoQr=v=>/^IMG:/.test(String(v||''));
 
 let MAN=[];
 // 前回のファイル一覧がスマホに全部そろっていれば、それですぐ開く（電波がなくても開ける）。新しい一覧はうしろで確認する
@@ -1056,23 +1068,27 @@ async function loadCards(){
 
 function build(){
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);
-  ITEMS.forEach(it=>{delete it.qa;delete it.addId;delete it.look;delete it.ch});
+  ITEMS.forEach(it=>{delete it.qa;delete it.qp;delete it.addId;delete it.look;delete it.ch});
+  // 追加したQRをコーデに入れる。同じQRを2回入れたときは1つだけ見せる
+  const mergeAdded=(c,ad)=>{const seen=new Set([...c.cardQrs,...c.parts].map(x=>x.q||x.qa).filter(Boolean));
+    ad.forEach(x=>{const k=x.qa||x.qp;if(k&&seen.has(k))return;if(k)seen.add(k);(x.isCard?c.cardQrs:c.parts).push(x)})};
   const add=c=>{const ad=addedFor[c.key]||[];delete addedFor[c.key];
-    if(ad.length){c.cardQrs=c.cardQrs.concat(ad.filter(x=>x.isCard));c.parts=c.parts.concat(ad.filter(x=>!x.isCard))}
+    if(ad.length){c.cardQrs=c.cardQrs.slice();c.parts=c.parts.slice();mergeAdded(c,ad)}
     c.n=COORDS.length;COORDS.push(c);COORD_BY[c.key]=c;return c};
   // 追加したQR
   const addedFor={},addedFree=[];
   const cardOnly=[];
   (S.added||[]).forEach(a=>{
-    if(isCharaRow(a))return;
+    if(isCharaRow(a)||a.part==='絵')return;
     if(!a.qr){if(a.thumb)cardOnly.push(a);return}
     const tgt=a.link&&ITEM_BY[a.link];
-    if(tgt&&!tgt.q){tgt.qa=a.qr;tgt.addId=a.id;if(a.thumb)tgt.look=a.thumb;if(a.ch)tgt.ch=true;return}
+    const ph=isPhotoQr(a.qr);
+    if(tgt&&!tgt.q&&!tgt.qa&&!tgt.qp){if(ph)tgt.qp=a.qr.slice(4);else tgt.qa=a.qr;tgt.addId=a.id;if(a.thumb)tgt.look=a.thumb;if(a.ch)tgt.ch=true;return}
     const isC=partBase(a.part)==='カード';
-    const it={id:'mine:'+a.id,addId:a.id,src:'mine',sec:a.series||'そのほか',name:a.name,coord:a.coord,part:isC?'':a.part,who:isC?partWho(a.part):'',chara:a.chara,qa:a.qr,isCard:isC,
+    const it={id:'mine:'+a.id,addId:a.id,src:'mine',sec:a.series||'そのほか',name:a.name,coord:a.coord,part:isC?'':a.part,who:isC?partWho(a.part):'',chara:a.chara,qa:ph?'':a.qr,qp:ph?a.qr.slice(4):'',isCard:isC,
       look:a.thumb||'',ch:!!a.ch,grp:a.group||''};
     ITEM_BY[it.id]=it;
-    if(a.link&&!ITEM_BY[a.link])(addedFor[a.link]=addedFor[a.link]||[]).push(it);else addedFree.push(it);
+    if(a.link)(addedFor[a.link]=addedFor[a.link]||[]).push(it);else addedFree.push(it);
   });
   const leftover=()=>{Object.values(addedFor).forEach(l=>addedFree.push(...l));Object.keys(addedFor).forEach(k=>delete addedFor[k])};
   // ひみつのアイプリのカードのうらQR（ファン資料）
@@ -1144,6 +1160,9 @@ function build(){
   Object.entries(vc).forEach(([k,l])=>{l.sort((a,b)=>PART_ORDER(a.part)-PART_ORDER(b.part));const x=l[0];
     add({key:'VC:'+k,series:'アイプリバース',group:x.sec,name:x.coord||x.name,chara:x.chara,img:'',itemArt:l.find(hasArt)||null,rare:'',attr:'',
       chance:META.chance.has(norm(x.coord)),brand:x.brand,ownIds:[],cardQrs:[],parts:l})});
+  // つなげた先がアイテム（もうQRがあるもの）のときは、そのアイテムが入っているコーデに入れる
+  if(Object.keys(addedFor).length){const ofItem={};COORDS.forEach(c=>[...c.cardQrs,...c.parts].forEach(it=>{if(!ofItem[it.id])ofItem[it.id]=c}));
+    Object.keys(addedFor).forEach(k=>{const c=ofItem[k];if(!c)return;mergeAdded(c,addedFor[k]);delete addedFor[k]})}
   leftover();
   // じぶんで追加したカード・QR（つなげる先がないもの）は、そのシリーズの「じぶんで追加」に
   const serKey=s=>SERIES.some(x=>x.key===s)?s:'ついか';
@@ -1162,6 +1181,8 @@ function build(){
   (S.added||[]).forEach(a=>{if(!a.ch||!a.link)return;const c=COORD_BY[a.link]||COORD_BY[COORD_OF_ITEM[a.link]];if(c)c.chance=true});
   // 公式サイトに絵がないカード（シークレット・パラレル・グミなど）は、中古カード店の画像で
   COORDS.forEach(c=>{if(c.img||c.cardImg)return;const u=META.hImg[c.key]||META.oImg[c.key];if(u)c.img=u});
+  // コーデ画面で「絵をかえる」でえらんだ絵（いちばん優先）
+  (S.added||[]).forEach(a=>{if(a.part!=='絵'||!a.thumb||!a.link)return;const c=COORD_BY[a.link];if(c)c.myPic=a.thumb});
   applyLooks();
   officialGroups();
   learnCharas();
@@ -1227,7 +1248,7 @@ function applyLooks(){
 }
 const lookOf=c=>c.mylook||c.look||'';
 // 絵の決め方：カードの絵 → 着画 → アイテムの絵。アイテムの絵（data の t）は出すときに読みこむ
-const cardPic=c=>c.img||picUrl(c.cardImg)||(c.cardArt?art(c.cardArt):'');
+const cardPic=c=>picUrl(c.myPic)||c.img||picUrl(c.cardImg)||(c.cardArt?art(c.cardArt):'');
 const coordImg=c=>cardPic(c)||lookPic(c)||(c.itemArt?art(c.itemArt):'')||'';
 const lookPic=c=>picUrl(lookOf(c));
 const isLookImg=c=>!cardPic(c)&&!!lookOf(c);
@@ -1249,11 +1270,15 @@ function cstate(c){
 function setC(c,patch){
   setState(c.key,{...st(c.key),...patch});
   ['fav','done'].forEach(k=>{if(patch[k]===false)qrs(c).forEach(x=>{if(st(x.id)[k])setState(x.id,{[k]:false})})});
-  if(patch.tags)qrs(c).forEach(x=>{if((st(x.id).tags||[]).length)setState(x.id,{tags:[]})});
+  if(patch.tags)qrs(c).forEach(x=>{if(x.id!==c.key&&(st(x.id).tags||[]).length)setState(x.id,{tags:[]})});
   refresh();
 }
 const nameOf=c=>st(c.key).name||c.name||'';
 const CH_TAG='チャンス';
+// キャラをなおしたときは「キャラ:○○」という見えないタグで保存する（ほかの端末にも同じキャラが出る）
+const sysTag=t=>t===CH_TAG||/^キャラ:/.test(t);
+const charaTagOf=c=>(st(c.key).tags||[]).find(t=>/^キャラ:/.test(t));
+function applyCharaFix(){COORDS.forEach(c=>{if(c.chara0===undefined)c.chara0=c.chara||'';const t=charaTagOf(c);c.chara=t?t.slice(4):c.chara0})}
 const myCh=c=>cstate(c).tags.includes(CH_TAG);
 const isCh=c=>c.chance||myCh(c);
 const canCh=c=>c.series==='ひみつのアイプリ'||c.series==='おねがいアイプリ';
@@ -1768,6 +1793,7 @@ function openCharaEdit(ch,first){
   draw();
 }
 function refresh(){
+  applyCharaFix();
   syncNav();
   if(!COORDS.length&&!ITEMS.length&&!(U.tab==='coords'&&U.ser==='マイキャラ'))return;
   renderHeader();renderMain();syncPick();
@@ -1780,7 +1806,7 @@ function qbox(it,i,isCard){
   const lbl=isCard?cardLabel(it):(it.part?partLabel(it.part):(it.name||'QR'));
   const ai=hasArt(it)?art(it):'',aiTag=st=>{if(!hasArt(it))return '';const css=(ai?'':'display:none;')+st;return `<img ${ai?`src="${ai}" `:''}data-ai="${esc(it.id)}" alt=""${css?` style="${css}"`:''}>`};
   if(!hasQr(it))return `<button class="qbox miss" data-add="${esc(it.id)}"><div class="in">${aiTag('width:46%')}${esc(lbl)}<br>QRはまだありません<br><span style="color:var(--accent)">＋ QRをつける</span></div></button>`;
-  return `<button class="qbox ${isCard?'cardq':''}" data-z="${i}"><div class="in"><img class="q" src="${qrSrc(it)}" alt="${esc(lbl)}のQR">
+  return `<button class="qbox ${isCard?'cardq':''}" data-z="${i}"><div class="in"><img class="q${it.qp?' ph':''}" src="${qrSrc(it)}" alt="${esc(lbl)}のQR">
     <div class="lb">${!isCard?aiTag(''):''}<span>${esc(lbl)}</span></div></div></button>`;
 }
 // ---------- カードのうら：公式サイトのうらの画像に、本物のQR（フレカ）を重ねる ----------
@@ -1796,7 +1822,7 @@ function backOf(c){
 // うらに重ねるQR：じぶんで入れたフレカを優先（あとから入れたものほど優先）
 const backQrOf=c=>{const l=(c.cardQrs||[]).filter(hasQr);return l.filter(x=>x.addId).pop()||l[0]||null};
 // QRをすきまなしで作る（カードの白いわくが、まわりの余白になる）
-function qrTight(it){if(it.q)return 'data:image/png;base64,'+it.q;const k='t:'+it.qa;if(QR_CACHE[k]!==undefined)return QR_CACHE[k];try{QR_CACHE[k]=makeQr(it.qa,6,0)}catch(e){QR_CACHE[k]=''}return QR_CACHE[k]}
+function qrTight(it){if(it.q)return 'data:image/png;base64,'+it.q;if(it.qp)return it.qp;const k='t:'+it.qa;if(QR_CACHE[k]!==undefined)return QR_CACHE[k];try{QR_CACHE[k]=makeQr(it.qa,6,0)}catch(e){QR_CACHE[k]=''}return QR_CACHE[k]}
 function backCard(c,it,big){
   const b=backOf(c);if(!b)return '';const q=it?qrTight(it):'';const B=b.box;
   return `<div class="cback ${big?'big':''}"><img class="cbimg" src="${esc(b.url)}" alt="${esc(c.name)}のカードのうら" referrerpolicy="no-referrer" onerror="this.closest('.cbsec,.cback').classList.add('nobk')">
@@ -1807,7 +1833,7 @@ function renderView(){
   const s=cstate(c),nm=nameOf(c),img=coordImg(c),list=qrs(c);
   const n1=c.ownIds.length===1?cnt(c.ownIds[0]):null;
   const meta=[[c.series+' '+c.group],c.chara?[c.chara,true]:null,c.brand?[c.brand]:null,c.key.indexOf(':')<0?[c.key]:null].filter(Boolean);
-  const qcards=c.cardQrs,qparts=c.parts,look=lookPic(c),hasPic=!!(c.img||c.cardImg||c.cardArt);
+  const qcards=c.cardQrs,qparts=c.parts,look=lookPic(c),hasPic=!!(c.myPic||c.img||c.cardImg||c.cardArt);
   const ordered=[...qcards.map(it=>[it,true]),...qparts.map(it=>[it,false])];
   const board=()=>{const side=ordered.slice(0,8),rest=ordered.slice(8);const L=[],Rr=[];side.forEach((x,k)=>(k%2?Rr:L).push(x));
     const col=a=>`<div class="bcol">${a.map(([it,isC])=>qbox(it,list.indexOf(it),isC)).join('')}</div>`;
@@ -1817,7 +1843,7 @@ function renderView(){
   const useBoard=!!look&&list.length>0;
   $('view').innerHTML=`<div class="vtop"><button class="back" id="vclose">${ic('back')}もどる</button><div class="vpos">${cur+1} / ${shown.length}</div></div>
     <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>`}
-      <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前を編集">${ic('pen')}</button></div>
+      <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前とキャラをなおす">${ic('pen')}</button></div>
         <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>
         <div class="vchips">${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
         ${c.note?`<div class="vnote" style="margin-top:6px">${esc(c.note)}</div>`:''}
@@ -1826,12 +1852,12 @@ function renderView(){
         ${meruOk(c)?`<div class="meru"><a class="mchip" id="vmeru" href="${esc(meruUrl(c))}" target="_blank" rel="noopener">${ic('search')}メルカリでさがす</a>${n1?`<button class="mchip ${n1>1?'dup':''}" id="vsell">${n1>1?'ダブりを出品':'出品文をつくる'}</button>`:''}</div>`:''}
       </div></div>
     ${list.length?`${useBoard?board():plain()}
-      <p class="hint" style="margin:6px 2px 0">${c.series==='マイコーデ'?'QRの番号は、画像の左上から順です。':'このQRはバースで使います（アイプリのゲーム機では読めません）。'}${qcards.length?'黄色のわくは「フレカ」で、カードのキャラをよびだせます。':''}QRをおすと大きくなります。</p>`:''}
+      ${c.series==='マイコーデ'?'<p class="hint" style="margin:6px 2px 0">QRの番号は、画像の左上から順です。</p>':''}`:''}
     ${!list.length&&!backOf(c)?`<div class="empty" style="padding:28px 10px"><b>このコーデのQRはまだありません</b>見つけたら「見つけたQRをつける」から追加できます。</div>`:''}
     ${backOf(c)?(()=>{const bq=backQrOf(c);return `<div class="cbsec"><div class="cbh"><b>カードのうら</b>${useTag('verse','フレカ')}</div>
       <button class="cbbtn" id="vback" aria-label="${bq?'うらのQRを大きくする':'うらのQRをつける'}">${backCard(c,bq)}</button>
       <p class="hint" style="margin:8px 2px 0;text-align:center">${bq?'公式のうらの画像に、読みとったQRを重ねています。おすと大きくなります。':'公式の画像のQRはダミーです。カードのうらの写真やスクショを読ませると、QRのところだけ本物になります。'}</p></div>`})():''}
-    <div class="tags">${s.tags.filter(t=>t!==CH_TAG).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}<button class="tag add" id="vtag">${ic('plus')}タグ</button>
+    <div class="tags">${s.tags.filter(t=>!sysTag(t)).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}<button class="tag add" id="vtag">${ic('plus')}タグ</button><label class="tag add" id="vpic">${ic('camera')}絵をかえる<input type="file" accept="image/&#42;" id="vpicf" hidden></label>
       ${(list.some(x=>x.addId)||c.addCard)?`<button class="tag" id="vdel">${ic('more')}じぶんで追加したもの</button>`:''}</div>
     <div class="vacts" ${qrCount(c)?"":`style="grid-template-columns:52px 1fr"`}><button class="b-fav" id="vfav" aria-pressed="${s.fav}" aria-label="お気に入り">${ic('heart')}</button>
       <button class="b-list" id="vlist">${ic('plus')}リスト</button>
@@ -1841,6 +1867,7 @@ function renderView(){
   $('vclose').onclick=closeView;
   $('vedit').onclick=()=>editName(c);
   $('vtag').onclick=()=>editTags(c);
+  $('vpicf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)changePic(c,f)};
   $('vadd').onclick=()=>openAdd({coord:c});
   if($('vback'))$('vback').onclick=()=>{const bq=backQrOf(c);if(bq)openZoom(c,list.indexOf(bq),true);else openAdd({coord:c})};
   if($('vch'))$('vch').onclick=()=>{const t=cstate(c).tags,on=!t.includes(CH_TAG);setC(c,{tags:on?[...t,CH_TAG]:t.filter(x=>x!==CH_TAG)});toast(on?'チャンスのカードにしました':'チャンスを外しました')};
@@ -1870,7 +1897,7 @@ function renderZoom(){
   const canCard=isC&&!!backOf(zc),asCard=canCard&&zCard;
   $('zoom').innerHTML=`<div class="zl">${esc(nameOf(zc))}<br><span style="font-size:13px;color:var(--mute)">${esc(lbl)}　${k+1} / ${l.length}</span></div>
     ${canCard?`<div class="zseg" role="group" aria-label="出しかた"><button data-c="0" aria-pressed="${!asCard}">QRだけ</button><button data-c="1" aria-pressed="${asCard}">カードで見る</button></div>`:''}
-    ${asCard?backCard(zc,it,true):`<div class="holo"><div class="in"><img src="${qrSrc(it)}" alt="QRコード"></div></div>`}
+    ${asCard?backCard(zc,it,true):`<div class="holo"><div class="in"><img ${it.qp?'class="ph" ':''}src="${qrSrc(it)}" alt="QRコード"></div></div>${it.qp?'<p class="hint" style="text-align:center;margin:6px 0 0">写真のまま入れたQRです。読めないときは、画面を明るくしてください</p>':''}`}
     ${useOfPart(it.part,isC)}
     <button class="zdone" id="zd" aria-pressed="${cstate(zc).done}">${cstate(zc).done?ic('check')+'このコーデはゲームで使った':'ゲームで読ませたら、ここをおす'}</button>
     <div class="zs"><button id="zp" ${k<=0?'disabled':''}>${ic('back')}まえ</button><button id="zx">${ic('x')}とじる</button><button id="zn" ${k>=l.length-1?'disabled':''}>つぎ${ic('next')}</button></div>`;
@@ -1989,7 +2016,7 @@ function pickListsMany(l){
 }
 function editTagsMany(l){
   let sel=[];
-  const draw=()=>{const all=[...new Set([...allTags(),...sel])].filter(t=>t!==CH_TAG);
+  const draw=()=>{const all=[...new Set([...allTags(),...sel])].filter(t=>!sysTag(t));
     sheet(`<h3>タグをつける・外す<br><span class="hint" style="font-weight:700">えらんだ ${l.length}こ</span></h3>${all.length?`<div class="opts" id="tgo">${all.map(t=>{const n=l.filter(c=>cstate(c).tags.includes(t)).length;
         return `<button class="opt" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">#${esc(t)}${n?`<small class="tgn">${n===l.length?'ぜんぶ':n+'こ'}</small>`:''}</button>`}).join('')}</div>`:'<p class="hint">まだタグがありません。下で作ってください。</p>'}
       <h4>新しいタグ</h4><div class="inline"><input class="field" type="text" id="tgi" placeholder="例：ゆずのお気に入り" aria-label="新しいタグ"><button id="tga">追加</button></div>
@@ -1999,8 +2026,8 @@ function editTagsMany(l){
       const add=()=>{const v=$('tgi').value.trim().replace(/^#/,'');if(v&&!sel.includes(v))sel.push(v);draw()};
       $('tga').onclick=add;$('tgi').onkeydown=e=>{if(e.key==='Enter')add()};
       const apply=on=>{l.forEach(c=>{const cur=cstate(c).tags,nx=on?[...new Set([...cur,...sel])]:cur.filter(t=>!sel.includes(t));
-          const mem=qrs(c).some(x=>(st(x.id).tags||[]).length);if(!mem&&JSON.stringify(nx)===JSON.stringify(st(c.key).tags||[]))return;
-          setState(c.key,{...st(c.key),tags:nx},true);qrs(c).forEach(x=>{if((st(x.id).tags||[]).length)setState(x.id,{tags:[]},true)})});
+          const mem=qrs(c).some(x=>x.id!==c.key&&(st(x.id).tags||[]).length);if(!mem&&JSON.stringify(nx)===JSON.stringify(st(c.key).tags||[]))return;
+          setState(c.key,{...st(c.key),tags:nx},true);qrs(c).forEach(x=>{if(x.id!==c.key&&(st(x.id).tags||[]).length)setState(x.id,{tags:[]},true)})});
         closeSheet();refresh();toast(on?`${l.length}こに #${sel.join(' #')} をつけました`:`${l.length}こから #${sel.join(' #')} を外しました`)};
       $('tgs').onclick=()=>apply(true);$('tgr').onclick=()=>apply(false);
     })};
@@ -2032,17 +2059,25 @@ function openMeru(o){
 $('scrim').onclick=e=>{if(e.target===$('scrim'))closeSheet()};
 
 function editName(c){
-  sheet(`<h3>名前をつける</h3><input class="field" type="text" id="nmi" value="${esc(nameOf(c))}" aria-label="名前">
+  const orig=c.chara0!==undefined?c.chara0:(c.chara||'');let ch=c.chara||'';
+  const list=[...new Set([...CHARAS,...(ch&&!CHARAS.includes(baseChara(ch))?[ch]:[])])];
+  const draw=()=>sheet(`<h3>名前・キャラをなおす</h3><input class="field" type="text" id="nmi" value="${esc(nameOf(c))}" aria-label="名前">
     ${c.name?`<p class="hint">もとの名前：${esc(c.name)}</p>`:''}
-    <div class="row">${st(c.key).name?'<button id="nmr">もとにもどす</button>':'<button id="nmc">やめる</button>'}<button class="ok" id="nms">保存する</button></div>`,()=>{
+    <h4>キャラ</h4><div class="opts" id="nch">${list.map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="${baseChara(ch)===baseChara(x)}"><span class="dot" style="${cvar(x)}"></span>${esc(x)}</button>`).join('')}
+      <button class="opt" data-v="" aria-pressed="${!ch}">キャラなし</button></div>
+    ${orig?`<p class="hint">もとのキャラ：${esc(orig)}</p>`:''}
+    <div class="row">${(st(c.key).name||charaTagOf(c))?'<button id="nmr">ぜんぶもとにもどす</button>':'<button id="nmc">やめる</button>'}<button class="ok" id="nms">保存する</button></div>`,()=>{
+    $('nch').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const v=$('nmi').value;ch=b.dataset.v;draw();$('nmi').value=v};
     if($('nmc'))$('nmc').onclick=closeSheet;
-    $('nms').onclick=()=>{const v=$('nmi').value.trim();setC(c,{name:v&&v!==c.name?v:undefined});closeSheet();toast('名前を保存しました')};
-    if($('nmr'))$('nmr').onclick=()=>{setC(c,{name:undefined});closeSheet()};
+    const tagsWith=cv=>{const t=cstate(c).tags.filter(x=>!/^キャラ:/.test(x));return cv===orig?t:[...t,'キャラ:'+cv]};
+    $('nms').onclick=()=>{const v=$('nmi').value.trim();setC(c,{name:v&&v!==c.name?v:undefined,tags:tagsWith(ch)});closeSheet();toast('保存しました')};
+    if($('nmr'))$('nmr').onclick=()=>{setC(c,{name:undefined,tags:tagsWith(orig)});closeSheet();toast('もとにもどしました')};
   });
+  draw();
 }
 function editTags(c){
-  const keepCh=myCh(c);let sel=cstate(c).tags.filter(t=>t!==CH_TAG);
-  const draw=()=>{const all=[...new Set([...allTags(),...sel])].filter(t=>t!==CH_TAG);
+  const keepSys=cstate(c).tags.filter(sysTag);let sel=cstate(c).tags.filter(t=>!sysTag(t));
+  const draw=()=>{const all=[...new Set([...allTags(),...sel])].filter(t=>!sysTag(t));
     sheet(`<h3>タグをつける</h3>${all.length?`<div class="opts" id="tgo">${all.map(t=>`<button class="opt" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">#${esc(t)}</button>`).join('')}</div>`:'<p class="hint">まだタグがありません。下で作ってください。</p>'}
       <h4>新しいタグ</h4><div class="inline"><input class="field" type="text" id="tgi" placeholder="例：ゆずのお気に入り" aria-label="新しいタグ"><button id="tga">追加</button></div>
       <div class="row"><button id="tgc">やめる</button><button class="ok" id="tgs">保存する</button></div>`,()=>{
@@ -2050,7 +2085,7 @@ function editTags(c){
       const add=()=>{const v=$('tgi').value.trim().replace(/^#/,'');if(v&&!sel.includes(v))sel.push(v);draw()};
       $('tga').onclick=add;$('tgi').onkeydown=e=>{if(e.key==='Enter')add()};
       $('tgc').onclick=closeSheet;
-      $('tgs').onclick=()=>{setC(c,{tags:keepCh?[...sel.filter(t=>t!==CH_TAG),CH_TAG]:sel.filter(t=>t!==CH_TAG)});closeSheet();toast('タグを保存しました')};
+      $('tgs').onclick=()=>{setC(c,{tags:[...sel.filter(t=>!sysTag(t)),...keepSys]});closeSheet();toast('タグを保存しました')};
     })};
   draw();
 }
@@ -2094,7 +2129,7 @@ function openSort(){
 }
 function openFilter(){
   const f=JSON.parse(JSON.stringify(U.f)),pool=poolOf(U.ser);f.rare=f.rare||[];
-  const draw=()=>{const tags=allTags().filter(t=>t!==CH_TAG);
+  const draw=()=>{const tags=allTags().filter(t=>!sysTag(t));
     const rs=RARE_ORDER.filter(r=>pool.some(c=>rareLabel(c)===r));
     const chs=[...new Set(pool.map(c=>charaKey(c.chara)))];const ch=[...CHARAS.filter(x=>chs.includes(x)),...(chs.includes('そのほか')?['そのほか']:[])];
     const at=ATTR_ORDER.filter(a=>pool.some(c=>c.attr===a));
@@ -2153,6 +2188,66 @@ function decodeAll(im){
   found.sort((a,b)=>Math.abs(a.y-b.y)>0.12?a.y-b.y:a.x-b.x);
   return found;
 }
+// うすい写真・ぼやけた画像用の読みとり：小さめに縮めたり、まわりとくらべて白黒をはっきりさせたりして読む
+// （ふつうの読みとりより見つけられるQRが多い。重いので、少しずつ休みながら）
+function qrGray(d){const n=d.length/4,a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114;return a}
+function qrAdaptive(a,w,h,r,c){const W=w+1,S=new Float64Array(W*(h+1));for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=a[y*w+x];S[(y+1)*W+x+1]=S[y*W+x+1]+row}}
+  const o=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1);
+    const m=(S[y1*W+x1]-S[y0*W+x1]-S[y1*W+x0]+S[y0*W+x0])/((x1-x0)*(y1-y0)),v=a[y*w+x]<m-c?0:255,k=(y*w+x)*4;o[k]=o[k+1]=o[k+2]=v;o[k+3]=255}}return o}
+// 画像の一部（rx0..rx1, ry0..ry1 は 0〜1）を、いくつかの大きさ・白黒のしかたで読む。見つけたものを found に足す
+function qrScanRegion(im,[rx0,ry0,rx1,ry1],targets,found,maxEach){
+  const W=im.naturalWidth,H=im.naturalHeight,sw=(rx1-rx0)*W,sh=(ry1-ry0)*H;let hit=0;
+  for(const target of targets){
+    const sc=target/Math.max(sw,sh);if(sc>4)continue;const w=Math.max(1,Math.round(sw*sc)),h=Math.max(1,Math.round(sh*sc));
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});
+    g.fillStyle='#fff';g.fillRect(0,0,w,h);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,rx0*W,ry0*H,sw,sh,0,0,w,h);
+    for(const f of found){const fx=(f.x-rx0)/(rx1-rx0)*w,fy=(f.y-ry0)/(ry1-ry0)*h,fs=Math.max(f.w/(rx1-rx0)*w,f.h/(ry1-ry0)*h)*0.75;g.fillStyle='#fff';g.fillRect(fx-fs,fy-fs,fs*2,fs*2)}
+    const d=g.getImageData(0,0,w,h).data,a=qrGray(d);
+    const modes=[[d,'attemptBoth'],[qrAdaptive(a,w,h,Math.max(4,Math.round(Math.max(w,h)/30)),4),'dontInvert'],[qrAdaptive(a,w,h,Math.max(6,Math.round(Math.max(w,h)/14)),4),'dontInvert']];
+    for(const [px0,inv] of modes){let px=px0;
+      for(let k=0;k<(maxEach||4);k++){
+        const r=jsQR(px,w,h,{inversionAttempts:inv});
+        if(!r||!r.location||!r.binaryData||!r.binaryData.length)break;
+        const q=btoa(String.fromCharCode(...r.binaryData));
+        const L=r.location,xs=[L.topLeftCorner.x,L.topRightCorner.x,L.bottomLeftCorner.x,L.bottomRightCorner.x],ys=[L.topLeftCorner.y,L.topRightCorner.y,L.bottomLeftCorner.y,L.bottomRightCorner.y];
+        const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+        if(!found.some(f=>f.qr===q)){found.push({qr:q,x:rx0+(x0+x1)/2/w*(rx1-rx0),y:ry0+(y0+y1)/2/h*(ry1-ry0),w:(x1-x0)/w*(rx1-rx0),h:(y1-y0)/h*(ry1-ry0)});hit++}
+        const pad=Math.max(x1-x0,y1-y0)*0.22+4;px=new Uint8ClampedArray(px);
+        for(let y=Math.max(0,Math.floor(y0-pad));y<Math.min(h,Math.ceil(y1+pad));y++)for(let x=Math.max(0,Math.floor(x0-pad));x<Math.min(w,Math.ceil(x1+pad));x++){const kk=(y*w+x)*4;px[kk]=px[kk+1]=px[kk+2]=255}
+      }
+    }
+  }
+  return hit;
+}
+const qrSort=l=>l.sort((a,b)=>Math.abs(a.y-b.y)>0.12?a.y-b.y:a.x-b.x);
+// 画像の中のQRをぜんぶ読む（ふつうの読みとりで足りないところを、つよい読みとりでおぎなう）
+async function decodeAllPlus(im,onStep){
+  const found=[];if(typeof jsQR!=='function')return found;
+  const tasks=[];for(const n of [1,2,3])for(let i=0;i<n;i++)for(let j=0;j<n;j++){const s=1/n,o=n>1?s*0.3:0;
+    tasks.push([Math.max(0,j*s-o),Math.max(0,i*s-o),Math.min(1,(j+1)*s+o),Math.min(1,(i+1)*s+o)])}
+  let k=0;for(const t of tasks){if(onStep)onStep(++k,tasks.length+1);await new Promise(r=>setTimeout(r,0));qrScanRegion(im,t,[320,480,640],found)}
+  // 大きい画像や、まだ1つも見つからないときは、前からの読みとりでもさがす
+  if(!found.length||Math.max(im.naturalWidth,im.naturalHeight)>=1800){if(onStep)onStep(tasks.length+1,tasks.length+1);await new Promise(r=>setTimeout(r,0));
+    decodeAll(im).forEach(f=>{if(!found.some(x=>x.qr===f.qr))found.push(f)})}
+  return qrSort(found);
+}
+// タップしたところのまわりを、いろいろな広さで読む（ぼやけたQR用）
+async function decodeAt(im,nx,ny){
+  const W=im.naturalWidth,H=im.naturalHeight,m=Math.min(W,H);
+  for(const f of [0.22,0.3,0.4,0.55,0.75]){await new Promise(r=>setTimeout(r,0));
+    const z=m*f,x0=Math.max(0,Math.min(W-z,nx*W-z/2)),y0=Math.max(0,Math.min(H-z,ny*H-z/2));
+    const found=[];qrScanRegion(im,[x0/W,y0/H,(x0+z)/W,(y0+z)/H],[240,320,420,560],found,1);
+    if(found.length){const c=found.sort((a,b)=>Math.hypot(a.x-nx,a.y-ny)-Math.hypot(b.x-nx,b.y-ny))[0];return c}}
+  return null;
+}
+// 読めないQRを「写真のまま」入れるための切りぬき（シートに入るよう、大きさと画質を調整）
+function photoQrCrop(im,nx,ny,f){
+  const W=im.naturalWidth,H=im.naturalHeight,z=Math.min(W,H)*f,x0=Math.max(0,Math.min(W-z,nx*W-z/2)),y0=Math.max(0,Math.min(H-z,ny*H-z/2));
+  for(const [px,qq] of [[640,0.88],[520,0.82],[420,0.78],[340,0.72]]){const s=Math.min(1,px/z),w=Math.round(z*s);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=w;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,w);g.imageSmoothingQuality='high';g.drawImage(im,x0,y0,z,z,0,0,w,w);
+    const u=cv.toDataURL('image/jpeg',qq);if(u.length<40000)return u}
+  return '';
+}
 // QRの上下に書いてある「アクセ」「トップス」などを読むための切りぬき。ほかのQRは白くぬっておく
 function labelCrops(im,qs){
   const W=im.naturalWidth,H=im.naturalHeight,sc0=Math.min(1,2000/Math.max(W,H));
@@ -2189,12 +2284,12 @@ function partOpts(t){
   const ps=[...new Set(t.parts.map(p=>p.part).filter(Boolean))].sort((a,b)=>PART_ORDER(a)-PART_ORDER(b));
   const card=t.cardQrs.length||canCh(t);
   const l=[...(card?['カード']:[]),...ps];
-  return l.length>=2?[...l,'そのほか']:QPARTS;
+  return l.length>=2?[...l,...(l.includes('フルコーデ')?[]:['フルコーデ']),'そのほか']:QPARTS;
 }
 function wholeForOcr(im){const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',0.8).split(',')[1]}
-const LABEL_WORDS=[['アウター',/アウター|ｱｳﾀｰ|OUTER/i],['アクセ',/アクセ|ｱｸｾ|ACC/i],['トップス',/トップ|ﾄｯﾌﾟ|TOPS/i],['ボトムス',/ボトム|ﾎﾞﾄﾑ|BOTTOM/i],['シューズ',/シューズ|シュ[ーｰ-]?ズ|ｼｭｰｽﾞ|SHOES/i],['ワンピ',/ワンピ|ﾜﾝﾋﾟ|ONE-?PIECE/i],['カード',/フレンド|カード/]];
+const LABEL_WORDS=[['フルコーデ',/フルコーデ|ﾌﾙｺｰﾃﾞ|FULL ?CO/i],['アウター',/アウター|ｱｳﾀｰ|OUTER/i],['アクセ',/アクセ|ｱｸｾ|ACC/i],['トップス',/トップ|ﾄｯﾌﾟ|TOPS/i],['ボトムス',/ボトム|ﾎﾞﾄﾑ|BOTTOM/i],['シューズ',/シューズ|シュ[ーｰ-]?ズ|ｼｭｰｽﾞ|SHOES/i],['ワンピ',/ワンピ|ﾜﾝﾋﾟ|ONE-?PIECE/i],['カード',/フレンド|カード/]];
 function labelWord(t){t=String(t||'').normalize('NFKC');const hits=LABEL_WORDS.filter(([,re])=>re.test(t));return hits.length===1?hits[0][0]:''}
 // 切りぬきの文字から、QRごとのパーツを決める（上と下の両方に文字があるときは、ほかのQRで多い側にそろえる）
 function partsFromLabels(texts,n){
@@ -2251,7 +2346,13 @@ function openAdd(ctx){
     const empty=o.qrs.filter(q=>!q.part&&q.auto);
     if(empty.length===1&&left.length===1)empty[0].part=left[0];
     else if(empty.length===1&&!left.length&&t&&!t.cardQrs.length&&t.key.indexOf(':')<0&&!used.includes('カード'))empty[0].part='カード'};
-  let busy=false,cq='',reading=false,qrImg=null,ocr='',ocrMsg='';
+  let busy=false,cq='',reading=false,readStep='',qrImg=null,ocr='',ocrMsg='';
+  // 自動で読めなかったとき：画像のQRのところをタップして読む／写真のまま入れる
+  let tap=null;
+  const tapRect=()=>{if(!tap||tap.x==null)return null;const W=tap.im.naturalWidth,H=tap.im.naturalHeight,z=Math.min(W,H)*tap.f,x0=Math.max(0,Math.min(W-z,tap.x*W-z/2)),y0=Math.max(0,Math.min(H-z,tap.y*H-z/2));
+    return {l:x0/W*100,t:y0/H*100,w:z/W*100,h:z/H*100}};
+  const startTap=im=>{const W=im.naturalWidth,H=im.naturalHeight,sc=Math.min(1,900/Math.max(W,H)),cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);tap={im,url:cv.toDataURL('image/jpeg',0.82),x:null,y:null,f:0.4,crop:'',busy:false}};
   const needCh=()=>o.qrs.some(q=>q.part==='カード')||(!o.qrs.length&&!!o.thumb);
   // フレカ・フレコの「だれの？」：フレカはそのシリーズのキャラ、フレコはマイキャラ
   const whoOpts=q=>{const b=partBase(q.part);
@@ -2282,11 +2383,18 @@ function openAdd(ctx){
     const chs=CHARA_BY[o.series]||[];
     const cands=!c&&cq.trim()?COORDS.filter(x=>(x.name+x.chara+(x.key.indexOf(':')<0?x.key:'')).includes(cq.trim())).slice(0,30):[];
     const linked=!c&&o.link&&COORD_BY[o.link];
-    const t=tgt(),opts=isMy()?['アクセ','トップス','ボトムス','シューズ','ワンピ','アウター','フレコ','カード','アイテム']:partOpts(t);
+    const t=tgt(),opts=isMy()?['フルコーデ','アクセ','トップス','ボトムス','シューズ','ワンピ','アウター','フレコ','カード','アイテム']:partOpts(t);
     const left=o.qrs.filter(q=>!q.part).length;
     const keepY=$('scrim').classList.contains('open')&&$('afile')?$('sheet').scrollTop:0;
     sheet(`<h3>${item?`「${esc(item.name||item.part||'')}」のQRをつける`:c?`「${esc(c.name)}」にQRをつける`:'QR・カードをついかする'}</h3>
-      ${o.qrs.length?'':`<button class="wide pink pick">${ic('camera')}${reading?'読みとり中…':'QRの画像・スクショをえらぶ'}<input type="file" accept="image/&#42;" id="afile" ${reading?'disabled':''}></button>
+      ${tap?`<div class="tapbox">
+        <p class="tapttl">${tap.busy?'タップしたところを読みとり中…':tap.crop?'ここは読みとれませんでした':'QRのところをタップしてください'}</p>
+        <p class="hint" style="margin:0 0 8px">${tap.busy?'ぼやけたQRは、いろいろな大きさでためすので少し時間がかかります。':tap.crop?'このまま「写真のまま入れる」こともできます（ゲームで読めるかは写真しだいです）。ほかのところをタップしてためすこともできます。':'自動では読みとれませんでした。画像の中のQRのところをタップすると、そこをくわしく読みとります。読めたら、きれいなQRに作りなおします。'}</p>
+        <div class="tapimg"><img id="atapimg" src="${tap.url}" alt="えらんだ画像。QRのところをタップ">${(()=>{const R=tapRect();return R?`<span class="tapsel${tap.busy?' busy':''}" style="left:${R.l}%;top:${R.t}%;width:${R.w}%;height:${R.h}%"></span>`:''})()}</div>
+        ${tap.crop?`<div class="tapres"><img src="${tap.crop}" alt="切りぬいた写真"><div><p class="hint" style="margin:0 0 6px">QRがぜんぶ入るように、広さを変えられます</p><div class="opts"><button class="opt sm" id="atsm">せまく</button><button class="opt sm" id="atlg">ひろく</button></div></div></div>
+          <button class="wide pink" id="atphoto">${ic('camera')}この写真のまま入れる</button>`:''}
+        <button class="x" id="atx" style="margin-top:6px">${o.qrs.length?'タップをやめる':'やめて、ほかの画像をえらぶ'}</button></div>`:''}
+      ${o.qrs.length||tap?'':`<button class="wide pink pick">${ic('camera')}${reading?'読みとり中…<span id="areadstep"></span>':'QRの画像・スクショをえらぶ'}<input type="file" accept="image/&#42;" id="afile" ${reading?'disabled':''}></button>
         <p class="hint">QRがいくつ写っていても、まとめて読みとります。QRの近くに「アクセ」「トップス」などの文字があれば、どのQRかも自動でえらびます。</p>
         ${!c&&!item?`<p class="hint">QRがなく、カードの表の写真だけを入れたいときは、下の「くわしく」からえらべます。</p>`:''}`}
       ${ocr==='run'?`<p class="ocrnote run">QRの近くの文字を読みとり中…（数秒）</p>`:ocrMsg?`<p class="ocrnote">${esc(ocrMsg)}</p>`:''}
@@ -2298,7 +2406,7 @@ function openAdd(ctx){
         ${(()=>{const w=whoOpts(q);if(!w||(!w.l.length&&partBase(q.part)==='フレコ'))return '';const cur=partWho(q.part);
           return `<div class="who"><small>${esc(w.ttl)}</small><div class="opts" data-w="${i}">${[['',w.none],...w.l.map(x=>[x,x])].map(([v,l])=>`<button class="opt sm" data-v="${esc(v)}" aria-pressed="${cur===v}">${esc(l)}</button>`).join('')}</div></div>`})()}`}
         <button class="x" data-rm="${i}">このQRは入れない</button></div></div>`).join('')}
-      ${o.qrs.length?`<button class="wide pick ghostpick">${ic('camera')}${reading?'読みとり中…':'ほかの画像のQRも入れる'}<input type="file" accept="image/&#42;" id="afile" ${reading?'disabled':''}></button>`:''}
+      ${o.qrs.length&&!tap?`${qrImg&&!item?`<button class="x" id="atagain" style="display:block;margin:2px auto 4px">読めなかったQRがある（画像をタップしてえらぶ）</button>`:''}<button class="wide pick ghostpick">${ic('camera')}${reading?'読みとり中…<span id="areadstep"></span>':'ほかの画像のQRも入れる'}<input type="file" accept="image/&#42;" id="afile" ${reading?'disabled':''}></button>`:''}
       ${needCh()?`<label class="chk"><input type="checkbox" id="ach2" ${o.ch?'checked':''}>フレカのカードに「チャンス」マークがある</label>`:''}
       ${!c&&!item&&!linked?`<div class="mytog"><button class="opt" id="amy" aria-pressed="${isMy()}">${isMy()?ic('check')+'マイコーデとして保存する':'じぶんで組み合わせた「マイコーデ」として保存'}</button></div>`:''}
       ${isMy()&&!c?`<h4>マイコーデの名前</h4><input class="field" type="text" id="aco" value="${esc(o.coord)}" placeholder="例：ゆずりの黒ドレス">
@@ -2320,27 +2428,47 @@ function openAdd(ctx){
         <h4>よび名（なくてもOK）</h4><input class="field" type="text" id="anm" value="${esc(o.name)}" placeholder="空ならコーデの名前になります"></details>`}
       <div class="row"><button id="acc">やめる</button><button class="ok" id="aok" ${(o.qrs.length||o.thumb)&&!busy&&!reading&&ocr!=='run'&&(item||!left)?'':'disabled style="opacity:.4"'}>${busy?'保存中…':ocr==='run'?'読みとり中…':left&&!item?'のこり'+left+'こ えらんでね':o.qrs.length>1?o.qrs.length+'このQRを保存する':'保存する'}</button></div>`,()=>{
       const keep=()=>{if($('anm'))o.name=$('anm').value;if($('aco'))o.coord=$('aco').value};
-      $('afile').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();reading=true;draw();
-        try{const im=await readImage(f);await new Promise(r=>setTimeout(r,30));
-          let got=decodeAll(im);if(item)got=got.slice(0,1);
-          reading=false;
-          if(!got.length){draw();toast('QRを読みとれませんでした。QRが大きく写った画像でためしてください');return}
+      const addFound=(im,got,where)=>{
           let dup=0,add=0;const fresh=[];
           let saveHit=0;
           got.forEach(g=>{if(o.qrs.some(q=>q.qr===g.qr))return;
             const mc=(S.added||[]).find(a=>isCharaRow(a)&&a.qr===g.qr);
             if(mc&&kindOf(mc)==='save'){saveHit++;return}
             if(!mc&&(S.added||[]).some(a=>a.qr===g.qr))dup++;
-            const q={qr:g.qr,part:mc?'フレコ:'+mc.name:'',auto:!mc,lab:mc?'フレコ:'+mc.name:'',loc:locThumb(im,g),pos:posWord(g)};o.qrs.push(q);fresh.push([q,g]);add++});
+            const q={qr:g.qr,part:mc?'フレコ:'+mc.name:'',auto:!mc,lab:mc?'フレコ:'+mc.name:'',loc:locThumb(im,g),pos:where||posWord(g)};o.qrs.push(q);fresh.push([q,g]);add++});
           if(saveHit)setTimeout(()=>toast('セーブカードのQRは、マイキャラに入っているので外しました'),dup?3600:1800);
           if(item)o.qrs=o.qrs.slice(-1);
           if(isMy())fresh.forEach(([q])=>{if(!q.part)q.part='アイテム'});
           else if(!item&&fresh.length)readLabels(im,fresh);else guessFill();
           if(!o.photo)o.photo=photoDataUrl(im);
-          if(!qrImg)qrImg=im;if(!item&&!o.thumb&&(got.length>=2||isMy())){o.thumb=smallPic(im);o.thumbFrom=o.thumb?'qr':''}
+          // 「この画像を、一覧とコーデ画面の絵にする」は、さいしょはオフ（マイコーデだけは、ほかに絵がないのでオン）
+          if(!qrImg)qrImg=im;if(!item&&!o.thumb&&isMy()){o.thumb=smallPic(im);o.thumbFrom=o.thumb?'qr':''}
           draw();toast(add>1?`QRを${add}こ読みとりました`:add?'QRを読みとりました':'同じQRがもう入っています');
-          if(dup)setTimeout(()=>toast('前に追加したのと同じQRがまざっています'),1800);
-        }catch(err){reading=false;draw();toast('画像を開けませんでした')}};
+          if(dup)setTimeout(()=>toast('前に追加したのと同じQRがまざっています'),1800)};
+      if($('afile'))$('afile').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();reading=true;readStep='';tap=null;draw();
+        try{const im=await readImage(f);await new Promise(r=>setTimeout(r,30));
+          let got=await decodeAllPlus(im,(k,n)=>{readStep=k+'/'+n;const t=$('areadstep');if(t)t.textContent='（'+readStep+'）'});
+          if(item)got=got.slice(0,1);
+          reading=false;readStep='';
+          if(!got.length){startTap(im);draw();toast('自動では読みとれませんでした。QRのところをタップしてください',3200);return}
+          addFound(im,got);
+        }catch(err){reading=false;readStep='';draw();toast('画像を開けませんでした')}};
+      // タップで読む
+      if($('atapimg'))$('atapimg').onclick=async e=>{if(!tap||tap.busy)return;const r=e.currentTarget.getBoundingClientRect();
+        tap.x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));tap.y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));tap.busy=true;tap.crop='';draw();
+        const hit=await decodeAt(tap.im,tap.x,tap.y);
+        if(!tap)return;tap.busy=false;
+        if(hit){const im=tap.im;tap=null;if(item)o.qrs=[];addFound(im,[hit],'タップしたところ');if(item)o.qrs=o.qrs.slice(-1);
+          toast('読みとれました。きれいなQRに作りなおして入れます',2600);return}
+        tap.crop=photoQrCrop(tap.im,tap.x,tap.y,tap.f);draw()};
+      const reCrop=d=>{if(!tap||tap.x==null)return;tap.f=Math.max(0.15,Math.min(0.95,tap.f+d));tap.crop=photoQrCrop(tap.im,tap.x,tap.y,tap.f);draw()};
+      if($('atsm'))$('atsm').onclick=()=>reCrop(-0.1);
+      if($('atlg'))$('atlg').onclick=()=>reCrop(0.1);
+      if($('atphoto'))$('atphoto').onclick=()=>{if(!tap||!tap.crop)return;keep();const im=tap.im;
+        if(item)o.qrs=[];o.qrs.push({qr:'IMG:'+tap.crop,part:item?(item.part||''):'',auto:false,lab:'',loc:tap.crop,pos:'写真のまま',photo:true});
+        if(!o.photo)o.photo=photoDataUrl(im);if(!qrImg)qrImg=im;tap=null;guessFill();draw();toast('写真のまま入れました'+(item?'':'。どのQRかをえらんでください'),2600)};
+      if($('atx'))$('atx').onclick=()=>{tap=null;draw()};
+      if($('atagain'))$('atagain').onclick=()=>{if(qrImg){startTap(qrImg);draw();const el=document.querySelector('#sheet .tapbox');if(el)el.scrollIntoView({block:'start'})}};
       if($('afile2'))$('afile2').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();
         try{const im=await readImage(f);o.thumb=smallPic(im);o.thumbFrom=o.thumb?'card':'';if(!o.photo)o.photo=photoDataUrl(im);draw();
         }catch(err){toast('写真を開けませんでした')}};
@@ -2390,6 +2518,26 @@ function openAdd(ctx){
     })};
   draw();
 }
+// コーデの絵（一覧とコーデ画面）をあとからかえる。QRとは別の行（part＝絵）でドライブの表に保存する
+async function changePic(c,f){
+  const old=(S.added||[]).find(a=>a.part==='絵'&&a.link===c.key);
+  const go=async()=>{
+    try{toast('絵を保存しています…');const im=await readImage(f),th=smallPic(im);if(!th){toast('この画像は使えませんでした');return}
+      const pay={series:'',name:nameOf(c)||c.name||'',coord:c.name||'',part:'絵',chara:'',link:c.key,qr:'',photo:'',thumb:th,group:'',ch:false};
+      if(old)pay.id=old.id;
+      const id=await gs('addQr',pay);
+      if(old)Object.assign(old,pay);else S.added=[...(S.added||[]),{...pay,id,created:Date.now()}];
+      cacheAdded();closeSheet();build();refresh();toast('絵をかえました')}
+    catch(err){logErr('pic',err&&err.message||err,'絵をかえる');toast('かえられませんでした。電波を確認して、もう一度ためしてください')}};
+  sheet(`<h3>この絵にかえますか？</h3><div class="addbox"><img id="pcv" alt="えらんだ絵" style="image-rendering:auto;object-fit:contain;max-height:240px"></div>
+    <p class="hint">一覧とコーデ画面の絵がこれになります。QRはそのままです。</p>
+    <div class="row">${old?'<button id="pcr">もとの絵にもどす</button>':'<button id="pcn">やめる</button>'}<button class="ok" id="pcy">かえる</button></div>`,()=>{
+    const u=URL.createObjectURL(f);$('pcv').src=u;
+    if($('pcn'))$('pcn').onclick=closeSheet;
+    $('pcy').onclick=go;
+    if($('pcr'))$('pcr').onclick=async()=>{try{await gs('deleteQr',old.id);S.added=S.added.filter(x=>x.id!==old.id);cacheAdded();closeSheet();build();refresh();toast('もとの絵にもどしました')}catch(e){toast('もどせませんでした')}};
+  });
+}
 function manageAdded(c){
   const l=qrs(c).filter(x=>x.addId).concat(c.addCard?[{addId:c.addCard,name:'カード（絵）'}]:[]);
   const rows=(S.added||[]).filter(a=>l.some(x=>x.addId===a.id)),picRow=rows.find(a=>a.thumb)||rows[0];
@@ -2430,7 +2578,7 @@ $('list').onclick=e=>{const pb=e.target.closest('.gh .pall');if(pb){pickGroup(pb
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-04e';
+const APP_VER='2026-12-07a';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
