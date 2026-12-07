@@ -1,3 +1,7 @@
 .clasprc.json
 *.local.*
 node_modules/
+
+# テスト用の素材（家族の写真・データを含むので公開しない。ドライブにある）
+tests/fixtures/
+__pycache__/
