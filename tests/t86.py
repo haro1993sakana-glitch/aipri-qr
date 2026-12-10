@@ -62,9 +62,9 @@ async def main():
         # マイキャラ
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
         ck('下のセーブデータ欄はない',await E("!document.querySelector('.mcsave')"))
-        ck('チップの右はしに＋',await E("(()=>{const l=[...document.querySelectorAll('.mctabs button')];return l.length>1&&l[l.length-1].id==='mcplus'})()"))
+        ck('チップの＋はなく、右下の＋（14a）',await E("!$('mcplus')&&$('fab').dataset.a==='chara'&&!$('fab').hidden"))
         await E("S.added=[...S.added,{id:'t86s2',series:'マイキャラ',name:'テストB',coord:'あの服',part:'フレコ',chara:'テストB',link:'',qr:btoa('FC-B'),created:2}];build();refresh()");await pg.wait_for_timeout(300)
-        await pg.click('#mcplus');await pg.wait_for_timeout(300)
+        await pg.click('#fab');await pg.click('#mcacc');await pg.wait_for_timeout(300)
         ck('＋でたすシート',await E("!!$('mapnew')&&[...document.querySelectorAll('#sheet [data-sva]')].some(b=>b.textContent.includes('テストB'))"))
         await pg.screenshot(path=_os.path.join(__import__('tempfile').gettempdir(),'t86_chara.png'))
         await pg.click('#mapnew');await pg.wait_for_timeout(300)

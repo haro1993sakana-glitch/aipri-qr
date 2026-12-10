@@ -37,7 +37,7 @@ async def main():
         ck('ぜんぶに全部（Webフレンドコード2・マイコーデ3）',await E("document.querySelectorAll('"+FC+"').length")==2 and await E("document.querySelectorAll('"+MY+"').length")==3)
         ck('下のマイコーデ欄はない',await E("!document.querySelector('.mycsec')"))
         ck('図鑑と同じ一覧',await E("!!document.querySelector('#mcbox .grid')&&!document.querySelector('.fcgrid')"))
-        ck('大きい＋のわくはない',await E("!document.querySelector('.fcc.add')&&!!document.querySelector('.mcadds #fcadd')&&!!$('mixb')&&!!$('addqr')"))
+        ck('大きい＋のわくはない',await E("!document.querySelector('.fcc.add')&&!document.querySelector('.mcadds')&&$('fab').dataset.a==='chara'"))
         chip=await E("(()=>{const b=[...document.querySelectorAll('.mctabs [data-k]')].find(b=>b.dataset.k==='c:テストA');return b&&b.querySelector('small').textContent})()")
         ck('キャラの数にマイコーデも入る',chip=='3',chip)
         ck('ぜんぶの数',await E("document.querySelector('.mctabs [data-k=\"__all\"] small').textContent")=='5')
@@ -50,7 +50,7 @@ async def main():
         await E("ls.set('aipri5-cols',0);applyView()")
         # えらんでいるキャラにつけて作る
         await E("window.__o=[];window.openMix=o=>window.__o.push(['mix',o&&o.chara]);window.openAdd=o=>{window.__o.push(['add',o&&o.chara,o&&o.series]);if(!o)window.__st=new Error().stack};0")
-        await pg.click('#mixb');await pg.click('#addqr')
+        await pg.click('#fab');await pg.click('#mixb');await pg.click('#fab');await pg.click('#addqr')
         ck('コーデを作る・画像からたすはテストAに',await E("window.__o")==[['mix','テストA'],['add','テストA','マイコーデ']],[await E("window.__o"),await E("window.__st")])
         await pg.reload();await pg.wait_for_selector('.card',timeout=120000);await pg.wait_for_timeout(1500)
         await E("""(q=>{S.added=[...S.added.filter(a=>!isCharaRow(a)&&a.series!=='マイコーデ'),

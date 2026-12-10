@@ -29,7 +29,7 @@ async def main():
         ck('一覧は4列',await E("getComputedStyle(document.querySelector('#list .grid')).gridTemplateColumns.split(' ').length")==4)
         # ⑭ 下のメニュー
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニュー',nav==['図鑑','お気に入り','＋','マイキャラ','フレンドカード'],nav)
+        ck('下のメニュー（14a：＋は右下）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード'],nav)
         ck('わたしのQRタブはない',await E("!SERIES.some(x=>x.key==='ついか')"))
         ck('えらぶのメルカリ・リストは出ない',await E("[...document.querySelectorAll('#pickbar .pacts button')].filter(b=>!b.hidden).map(b=>b.dataset.a).join(',')")=='fav,own,more')
         # ③ すべて
@@ -98,7 +98,7 @@ async def main():
         await pg.click('#tabs [data-t="friend"]');await pg.wait_for_timeout(300)
         ck('フレンドカードの画面',await E("U.tab==='friend'&&(document.querySelectorAll('#list .card').length>0||!!document.querySelector('#list .empty'))"))
         # ⑧⑨ QRをたす：文字読み取りなし・全部の選択肢・えらばなくても保存
-        await pg.click('#tabs [data-t="coords"]');await E("window.__calls=[]");await pg.click('#tabs [data-t="add"]');await pg.wait_for_timeout(300)
+        await pg.click('#tabs [data-t="coords"]');await E("window.__calls=[]");await pg.click('#fab');await pg.wait_for_timeout(300)
         ck('＋でQRをたす',await E("!!$('afile')&&$('scrim').classList.contains('open')"))
         ck('画像のまま入れる',await E("!!$('afileimg')"))
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-A'),x:.2,y:.3,w:.2,h:.2},{qr:btoa('T76-B'),x:.6,y:.3,w:.2,h:.2}]")
@@ -114,13 +114,13 @@ async def main():
         ck('アクセ（黒）で保存',rows[:1]==['アクセ（黒）'] and len(rows)==2,rows)
         # ⑫㉔ まとめて消す
         c=await E("(()=>{const a=S.added[S.added.length-1];const c=COORDS.find(c=>qrs(c).some(x=>x.addId===a.id));shown=[c];cur=0;openView(0);return c&&c.key})()");await pg.wait_for_timeout(300)
-        await pg.wait_for_timeout(2500);await pg.click('#vsel');await pg.wait_for_timeout(300)
-        sel=await E("document.querySelectorAll('#view .qbox.selable').length")
-        ck('えらんで消す：追加したQRがえらべる',sel==2,sel)
-        await pg.click('#view .qbox.selable >> nth=0');await pg.wait_for_timeout(200);await pg.click('#view .qbox.selable >> nth=1');await pg.wait_for_timeout(200)
-        ck('えらんだ数',await E("U.vsel.size")==2)
-        await pg.click('#vseldel');await pg.click('#dy');await pg.wait_for_timeout(1500)
-        ck('まとめて消す',await E(f"S.added.length")==n0,await E("S.added.length"))
+        await pg.wait_for_timeout(2500)
+        # 14a：えらんで消す はやめた。QR をタップ → ごみ箱へ → 確認 で1つずつ
+        ck('えらんで消すはない',await E("!$('vsel')"))
+        for k in range(2):
+            await E("(()=>{const c=shown[cur];openZoom(c,qrs(c).findIndex(x=>x.addId))})()");await pg.wait_for_timeout(300)
+            await pg.click('#zdel');await pg.click('#dy');await pg.wait_for_timeout(800)
+        ck('QRをタップして消す（2こ）',await E(f"S.added.length")==n0,await E("S.added.length"))
         await E("closeView()")
         # ⑯ クリーニング
         await E("openAdd({series:'おねがいアイプリ'});window.decodeAllPlus=async im=>[]");await pg.set_input_files('#afile',FIX+'/mycoord.jpg');await pg.wait_for_selector('#atclean',timeout=20000)
@@ -133,7 +133,7 @@ async def main():
             await E("S.added=[...S.added,{id:'t76s',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-A'),created:1},{id:'t76t',series:'マイキャラ',name:'テストB',coord:'',part:'フレコ',chara:'',link:'',qr:btoa('FC-B'),created:2}];build();refresh()")
         await pg.wait_for_timeout(300)
         ck('マイキャラのタブ',await E("document.querySelectorAll('.mctabs [data-k]').length")>=1)
-        await pg.click('#fcadd');await pg.wait_for_timeout(200)
+        await pg.click('#fab');await pg.click('#fcadd');await pg.wait_for_timeout(200)
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-FC'),x:.5,y:.5,w:.3,h:.3}]")
         await pg.set_input_files('#fcf',FIX+'/mycoord.jpg');await pg.wait_for_timeout(800)
         await pg.fill('#fcn','グミの服');await pg.click('#fcw .opt >> text=いのり');await pg.click('#fcok');await pg.wait_for_timeout(1200)

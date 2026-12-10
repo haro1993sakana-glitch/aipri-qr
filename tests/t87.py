@@ -30,8 +30,8 @@ async def main():
         ck('横にスクロールしない',r[1] and r[2]=='hidden' and r[3],r[1:])
         # 下のメニュー
         r=await E("(()=>{const l=[...document.querySelectorAll('#tabs button')];return [l.length,l.map(b=>{const u=b.querySelector('use');return u?u.getAttribute('href'):''}),l.every(b=>b.scrollWidth<=b.clientWidth+1),Math.round($('tabs').getBoundingClientRect().height)]})()")
-        ck('下のメニューは5つ',r[0]==5,r)
-        ck('図鑑とフレンドカードは別のアイコン',r[1][0]=='#i-book' and r[1][4]=='#i-idcard',r[1])
+        ck('下のメニューは4つ（14a）',r[0]==4,r)
+        ck('図鑑とフレンドカードは別のアイコン',r[1][0]=='#i-book' and r[1][3]=='#i-idcard',r[1])
         ck('ラベルは1行',r[2])
         ck('下のメニューは細い（64px以下）',r[3]<=64,r[3])
         # 自分で入れたもの（写真のままのQR・カードの絵）
@@ -56,7 +56,7 @@ async def main():
         ck('クリーニングで きれいなQRになる',q and not q.startswith('IMG:'),q[:40])
         # 消す → ごみ箱
         await E("(()=>{const c=COORDS.find(c=>qrs(c).some(x=>x.addId==='t87a'));openZoom(c,qrs(c).findIndex(x=>x.addId==='t87a'))})()");await pg.wait_for_timeout(300)
-        await pg.click('#zdel');await pg.wait_for_timeout(400)
+        await pg.click('#zdel');await pg.click('#dy');await pg.wait_for_timeout(400)
         r=await E("[!S.added.some(a=>a.id==='t87a'),S.trashRows.some(a=>a.id==='t87a'),S.trash.t87a>0]")
         ck('消すとごみ箱へ（まだ消さない）',r==[True,True,True],r)
         # カードをごみ箱へ（詳細）

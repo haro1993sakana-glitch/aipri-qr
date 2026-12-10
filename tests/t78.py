@@ -27,7 +27,7 @@ async def main():
         seg=await E("[...document.querySelectorAll('#seg button')].map(b=>b.textContent.trim())")
         ck('上のタブは6つ',seg==['すべて','ひみつ','おねがい','プリマジ','バース','ついか'],seg)
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニュー',nav==['図鑑','お気に入り','＋','マイキャラ','フレンドカード'],nav)
+        ck('下のメニュー（14a：＋は右下）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード'],nav)
         # スワイプの行き先に マイキャラ・マイコーデ が入らない
         ck('スワイプは5シリーズだけ',await E("!swipeSteps().some(s=>s[0]==='マイキャラ'||s[0]==='マイコーデ')"))
         # マイコーデ・マイキャラ・セーブデータを用意
