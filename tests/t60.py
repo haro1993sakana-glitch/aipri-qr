@@ -26,7 +26,7 @@ async def main():
             if errs:print('!!',s,errs[-3:]);errs.clear()
         await pg.goto('http://localhost:8767/index.html');await pg.wait_for_selector('.card',timeout=120000);await mark('load')
         print('added',await pg.evaluate("S.added.length"),'coords',await pg.evaluate("COORDS.length"))
-        for k in ['ひみつのアイプリ','おねがいアイプリ','ワッチャプリマジ','アイプリバース','マイコーデ','マイキャラ','ついか']:
+        for k in ['ひみつのアイプリ','おねがいアイプリ','ワッチャプリマジ','アイプリバース','マイコーデ','マイキャラ','すべて']:
             await pg.click(f'#seg [data-k="{k}"]');await pg.wait_for_timeout(250);await mark('tab '+k)
             await pg.evaluate("scrollTo(0,document.body.scrollHeight)");await pg.wait_for_timeout(250);await mark('scroll '+k)
         # プリマジ：じぶんで追加したコーデを全部開く
