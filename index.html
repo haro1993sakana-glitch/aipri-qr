@@ -117,6 +117,7 @@
   .mctabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
   .mctabs .mcmore{padding:5px 11px;background:var(--paper);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,white)}
   .mctabs .svic{width:24px;height:24px;font-size:12px}
+  .mctabs .mcplus{padding:4px 12px;font-size:16px;line-height:1;background:var(--paper);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,white)}
   .mcplist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;margin:6px 0}
   .mcpi{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:8px 12px;background:var(--paper);text-align:left;font-weight:800;font-size:14px}
   .mcpi[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -138,6 +139,21 @@
   .mcsave{margin-top:22px;opacity:.9;display:flex;flex-direction:column;gap:8px}.mcsave .mqb{width:100%}
   .svtop{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:14px;padding:5px 8px;background:linear-gradient(135deg,#7C6CF2,#B07BEA);color:#fff;font-size:10px;font-weight:800}
   .svtop svg.i{width:22px;height:22px}.prog+.svtop{margin-left:6px}.prog:empty+.svtop{margin-left:auto}
+  /* 12a ヘッダーをうすく：ロゴなし。セーブと ⚙️ は同じ大きさの四角いアイコン */
+  header .brand .logo{display:none}
+  header .brand .prog{margin-left:0;margin-right:auto;flex:1 1 auto;min-width:0;align-items:flex-start}
+  header .brand .prog .bar{width:100%;max-width:200px}
+  .brand .svtop{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--sleeve);box-shadow:inset 0 0 0 1.5px var(--rule);color:#7C6CF2;margin-left:0}
+  .brand .svtop span{display:none}.brand .svtop svg.i{width:20px;height:20px}
+  .brand .svtop[hidden]{display:none}
+  @media(max-width:700px){
+    header{padding-top:calc(env(safe-area-inset-top) + 8px)!important;padding-bottom:8px!important}
+    header .seg{margin-top:6px!important}
+    header .grpbtn{margin-top:6px;padding:6px 12px}
+    header .search.wide-s{margin-top:6px!important;height:40px!important}
+    header .tools{margin-top:6px!important}
+    header .tools .fbtn{height:34px}
+  }
   .gear{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:12px;background:var(--sleeve);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink2);margin-left:2px}
   .gear svg.i{width:20px;height:20px}.prog:empty+.svtop[hidden]+.gear{margin-left:auto}
   .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--rule)}
@@ -155,6 +171,15 @@
   body.cols-5 .grid .badges{left:4px;bottom:4px}
   body.cols-5 .grid .qrn{right:3px;top:3px}
   body.notitle .grid .card>.nm{display:none}
+  body.cols-6 .grid{grid-template-columns:repeat(6,minmax(0,1fr))}body.cols-7 .grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+  body.cols-8 .grid{grid-template-columns:repeat(8,minmax(0,1fr))}body.cols-9 .grid{grid-template-columns:repeat(9,minmax(0,1fr))}
+  body.cols-10 .grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+  body.dense .grid{gap:5px 4px}
+  body.dense .grid .qrn,body.dense .grid .own,body.dense .grid .badges{display:none}
+  body.dense .grid .heart{width:12px;height:12px;left:2px;top:2px}body.dense .grid .heart svg{width:8px;height:8px}
+  body.dense .grid .sleeve{border-radius:8px}body.dense .grid .card>.nm{font-size:8px}
+  body.dense .grid .ph{font-size:7px!important;padding:2px!important}
+  .setrow.wrap{flex-wrap:wrap}.setrow.wrap .segs{flex:1 1 100%;justify-content:space-between}.setrow.wrap .segs button{min-width:0;flex:1;padding:0}
   body.notitle .grid{row-gap:8px}
   .mcadds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 10px}
   .mcadds button{display:flex;align-items:center;justify-content:center;gap:3px;border:0;border-radius:999px;padding:7px 4px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule);font-weight:800;font-size:11.5px;color:var(--ink2);white-space:nowrap;min-width:0;overflow:hidden}
@@ -604,7 +629,7 @@
   .logo .word{display:flex;flex-direction:column;line-height:1.05}
   .logo .word small{font-size:10px;font-weight:700;color:var(--mute);letter-spacing:.08em;margin-top:3px}
   .logo .word b,.logo .word small{white-space:nowrap}
-  @media(max-width:430px){.logo{font-size:19px;gap:7px}.logo .appicon{width:34px;height:34px}.gear{width:32px;height:32px}.prog b{white-space:nowrap}.logo .word small{display:none}.prog{min-width:0;flex:1 1 auto}.prog .bar{width:100%;max-width:110px}}
+  @media(max-width:430px){.logo{font-size:19px;gap:7px}.logo .appicon{width:34px;height:34px}.prog b{white-space:nowrap}.logo .word small{display:none}.prog{min-width:0;flex:1 1 auto}.prog .bar{width:100%;max-width:110px}}
   .logo .word b{font-weight:900;background:linear-gradient(90deg,#E8418D,#B067E0 55%,#3FA9E6);-webkit-background-clip:text;background-clip:text;color:transparent}
   .prog{gap:5px}
   .prog b{font-size:11px;color:var(--mute)}
@@ -1549,6 +1574,7 @@ function tile(c,i){
 // 一覧は、はじめに少しだけ作って、下までスクロールしたら続きを足す（iPhone で重くならないように）
 const CHUNK=48;
 const GV={key:'',n:CHUNK,list:[],group:'',io:null};
+const chunkN=()=>Math.max(CHUNK,(typeof curCols==='function'?curCols():4)*12);
 function viewKey(){return [U.tab,U.ser,U.grp,U.q,JSON.stringify(U.f),U.sort,U.openList||'',U.editing,U.picking].join('|')}
 function gName(c,group){if(group==='ev')return evOf(c)||'イベントなし';const e=evOf(c);return (group==='series'?c.series+' '+c.group:c.group)+(e?'・'+e:'')}
 function gHead(list,group,g){const l=list.filter(x=>gName(x,group)===g);const o=l.filter(owned).length,ow=l.filter(x=>x.ownIds.length).length;
@@ -1561,7 +1587,7 @@ function gridPart(from,to){
 function grid(list,group){
   if(group){const ord=new Map();list.forEach(c=>{const g=gName(c,group);if(!ord.has(g))ord.set(g,ord.size)});const ix=new Map(list.map((c,i)=>[c,i]));
     list=list.slice().sort((a,b)=>(ord.get(gName(a,group))-ord.get(gName(b,group)))||ix.get(a)-ix.get(b))}
-  shown=list;const k=viewKey();if(k!==GV.key){GV.key=k;GV.n=CHUNK}
+  shown=list;const k=viewKey();if(k!==GV.key){GV.key=k;GV.n=chunkN()}
   if(U.reorder)GV.n=Math.max(GV.n,list.length);
   GV.list=list;GV.group=group;const n=Math.min(GV.n,list.length);
   return `<div class="grid">${gridPart(0,n)}</div>${n<list.length?'<div id="gmore" class="gmore" aria-hidden="true"></div>':''}`;
@@ -1569,9 +1595,9 @@ function grid(list,group){
 function armMore(){
   if(GV.io){GV.io.disconnect();GV.io=null}
   const m=$('gmore');if(!m)return;
-  const more=()=>{const g=document.querySelector('#list .grid');if(!g)return;const from=Math.min(GV.n,GV.list.length),to=Math.min(from+CHUNK*2,GV.list.length);
+  const more=()=>{const g=document.querySelector('#list .grid');if(!g)return;const from=Math.min(GV.n,GV.list.length),to=Math.min(from+chunkN()*2,GV.list.length);
     g.insertAdjacentHTML('beforeend',gridPart(from,to));GV.n=to;if(to>=GV.list.length){GV.io&&GV.io.disconnect();GV.io=null;m.remove()}};
-  if('IntersectionObserver' in window){GV.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'1200px 0px'});GV.io.observe(m)}
+  if('IntersectionObserver' in window){GV.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'2000px 0px'});GV.io.observe(m)}
   else{GV.n=GV.list.length;const g=document.querySelector('#list .grid');if(g)g.innerHTML=gridPart(0,GV.list.length);m.remove()}
 }
 // 進みぐあい：カードは「もってる」、カードのないバースは「QRあり」で数える
@@ -1649,7 +1675,7 @@ function renderMain(){
     const list=filteredSorted();
     const addBtn=U.ser==='マイコーデ'?`<div class="mybtns"><button class="wide pink" id="mixb">${ic('cards')}コーデを作る</button><button class="wide ghostpick pick" id="addqr">${ic('camera')}画像からたす</button></div>`:'';
     if(!poolOf(U.ser).length&&U.ser!=='ついか'&&U.ser!=='マイコーデ'){el.innerHTML=`<div class="empty"><b>まだありません</b>${U.ser==='おねがいアイプリ'||U.ser==='ひみつのアイプリ'?'Apps Script のエディタで importCards を1回実行すると、公式サイトのカードが入ります。':''}</div>`;return}
-    el.innerHTML=addBtn+(list.length?grid(list,U.ser==='すべて'?'series':searching||U.grp==='__all'?'group':(list.some(evOf)?'ev':'')):((U.ser==='ついか'||U.ser==='マイコーデ')&&!poolOf(U.ser).length?'':'<div class="empty"><b>見つかりませんでした</b>ことばを短くするか、しぼりこみを外してみてください。</div>'));
+    el.innerHTML=addBtn+(list.length?grid(list,U.q.trim()||U.f.tag.length?'':U.ser==='すべて'?'series':searching||U.grp==='__all'?'group':(list.some(evOf)?'ev':'')):((U.ser==='ついか'||U.ser==='マイコーデ')&&!poolOf(U.ser).length?'':'<div class="empty"><b>見つかりませんでした</b>ことばを短くするか、しぼりこみを外してみてください。</div>'));
     if($('mixb'))$('mixb').onclick=()=>openMix();
     if($('addqr'))$('addqr').onclick=()=>openAdd(U.ser==='マイコーデ'?{series:'マイコーデ'}:undefined);
   }else if(U.tab==='help'){
@@ -1848,27 +1874,28 @@ function renderCharas(el){
     <div class="row"><button id="mcpc">とじる</button></div>`,()=>{
     $('sheet').querySelectorAll('.mcpi').forEach(b=>b.onclick=()=>{closeSheet();setSel(b.dataset.k)});
     $('mcpc').onclick=closeSheet});
-  // セーブデータの QR は右上のボタン（svtop）から。ここは入れる・なおすだけ
-  const saveHtml=active&&active.acc
-    ?(active.acc.ch.save?'':`<button class="mqb add" id="mcsva">${ic('plus')}<span><b>セーブデータ</b><small>スクショから入れる</small></span></button>`)
-    :`${accs.length?`<h4>セーブデータ</h4>`:''}${accs.map((ch,i)=>`<div class="mcsvrow">${ch.save
-      ?`<div class="mcsvi">${svIcon(ch,i)}<span><b>${esc(ch.name||'マイキャラ')}</b><small>セーブデータあり（右上の${ic('qr')}）</small></span></div>`
-      :`<button class="mqb add" data-sva="${i}">${ic('plus')}<span><b>${esc(ch.name||'マイキャラ')}</b><small>セーブデータをスクショから入れる</small></span></button>`}<button class="sved" data-sve="${i}" aria-label="${esc(ch.name||'マイキャラ')}をへんしゅう">${ic('pen')}</button></div>`).join('')}
-      <button class="mqb add" id="mcadd">${ic('plus')}<span><b>セーブデータ・マイキャラをたす</b><small>新しいアカウントやセーブカード</small></span></button>`;
+  // 12a セーブデータ・マイキャラをたすのは、チップのならびの右はしの「＋」から（下のセーブデータ欄はなくした）。なおす・消すは キャラをえらんで えんぴつ
+  const openAccAdd=()=>sheet(`<h3>セーブデータ・マイキャラをたす</h3><div class="mcplist">
+    <button class="mcpi" id="mapnew">${ic('plus')}<span>新しいマイキャラ・セーブデータ</span></button>
+    ${accs.map((ch,i)=>ch.save?'':`<button class="mcpi" data-sva="${i}">${svIcon(ch,i)}<span>${esc(ch.name||'マイキャラ')}にセーブデータを入れる</span></button>`).join('')}</div>
+    <div class="row"><button id="mapc">とじる</button></div>`,()=>{
+    $('mapnew').onclick=()=>{closeSheet();openCharaEdit(null)};$('mapc').onclick=closeSheet;
+    $('sheet').querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];closeSheet();if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}})});
   const adds=fq.length||ro?'':`<div class="mcadds"><button id="fcadd">${ic('plus')}Webフレンドコード</button><button id="mixb">${ic('cards')}コーデを作る</button><button id="addqr">${ic('camera')}画像からたす</button></div>`;
-  el.innerHTML=`${charaList.length?`<div class="mctabs">
+  el.innerHTML=`${`<div class="mctabs">
       <button data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${all.length}</small></button>
       ${vis.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap)}<span>${esc(x.name)}</span><small>${x.count}</small></button>`).join('')}
       ${moreN>0?`<button class="mcmore" id="mcmore">＋ほか${moreN}人</button>`:''}
-    </div>`:''}
+      <button class="mcplus" id="mcplus" aria-label="セーブデータ・マイキャラをたす">＋</button>
+    </div>`}
     <div class="mchead"><b>${esc(active?active.name:all.length||accs.length?'ぜんぶ':'マイキャラはまだいません')}</b>${active&&active.acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>${fq.length?'':reorderBar('mc',rows.length)}</div>
     ${adds}
     ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:fq.length?noHit:''}
-    <div class="mcsave">${saveHtml}</div>`;
+`;
   if(!rows.length)shown=[];
   el.querySelectorAll('.mctabs [data-k]').forEach(b=>b.onclick=()=>setSel(b.dataset.k));
   if($('mcmore'))$('mcmore').onclick=openMore;
-  if($('mcadd'))$('mcadd').onclick=()=>openCharaEdit(null);
+  $('mcplus').onclick=openAccAdd;
   if($('mced')&&active&&active.acc)$('mced').onclick=()=>openCharaEdit(active.acc.ch);
   bindReorderBtns(el);
   if(ro)bindReorder($('mcbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('mc',all.map(x=>x.key),keys,moved);renderMain()});
@@ -1878,18 +1905,17 @@ function renderCharas(el){
   if($('fcadd'))$('fcadd').onclick=()=>active?editFc(active.acc?active.acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,'',false);
   if($('mixb'))$('mixb').onclick=()=>openMix({chara:pick});
   if($('addqr'))$('addqr').onclick=()=>openAdd({series:'マイコーデ',chara:pick});
-  if($('mcsva')&&active&&active.acc)$('mcsva').onclick=()=>{openCharaEdit(active.acc.ch);const f=$('mf_save');if(f)f.click()};
-  el.querySelectorAll('[data-sve]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sve];if(ch)openCharaEdit(ch)});
-  el.querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}});
 }
 // 右上のセーブデータ：1つならすぐ大きく、2つ以上なら小さなリストから1つえらぶ（となりの QR をまちがえて読ませない）
 // 11c ひょうじの設定（この端末だけ）：よこの数 3・4・5（きめていないときは 4、広い画面は 5）、カードの名前（さいしょは かくす）
-function viewCols(){const c=+ls.get('aipri5-cols',0);return [3,4,5].includes(c)?c:0}
-function applyView(){const b=document.body,c=viewCols();b.classList.remove('cols-3','cols-4','cols-5');if(c)b.classList.add('cols-'+c);b.classList.toggle('notitle',!ls.get('aipri5-title',false))}
+const COLS_ALL=[3,4,5,6,7,8,9,10];
+function viewCols(){const c=+ls.get('aipri5-cols',0);return COLS_ALL.includes(c)?c:0}
+const curCols=()=>viewCols()||(innerWidth>=640?5:4);
+function applyView(){const b=document.body,c=viewCols();COLS_ALL.forEach(n=>b.classList.remove('cols-'+n));if(c)b.classList.add('cols-'+c);b.classList.toggle('dense',curCols()>=6);b.classList.toggle('notitle',!ls.get('aipri5-title',false))}
 function openSettings(){
-  const draw=()=>{const c=viewCols()||(innerWidth>=640?5:4),t=!!ls.get('aipri5-title',false);
+  const draw=()=>{const c=curCols(),t=!!ls.get('aipri5-title',false);
     sheet(`<h3>ひょうじの設定</h3>
-      <div class="setrow"><div><b>よこにならべる数</b><small>一覧・お気に入り・マイコーデ</small></div><div class="segs" id="setcols">${[3,4,5].map(n=>`<button data-n="${n}" aria-pressed="${n===c}">${n}</button>`).join('')}</div></div>
+      <div class="setrow wrap"><div><b>よこにならべる数</b><small>一覧・お気に入り・マイコーデ</small></div><div class="segs" id="setcols">${COLS_ALL.map(n=>`<button data-n="${n}" aria-pressed="${n===c}">${n}</button>`).join('')}</div></div>
       <div class="setrow"><div><b>カードの名前</b><small>絵の下にコーデ名を出す</small></div><div class="segs" id="settitle"><button data-v="0" aria-pressed="${!t}">かくす</button><button data-v="1" aria-pressed="${t}">出す</button></div></div>
       <p class="hint" style="margin:10px 2px">この端末だけの設定です。</p>
       <div class="row"><button id="setc">とじる</button></div>`,()=>{
@@ -1899,7 +1925,7 @@ function openSettings(){
   draw()}
 applyView();$('gear').onclick=openSettings;
 // 11f 一覧を2本指でピンチ：ひろげる＝大きく（5→4→3）、せばめる＝小さく（3→4→5）。1回のピンチで1だんかいだけ。ブラウザの拡大は止めたまま
-function setCols(n){const c=viewCols()||(innerWidth>=640?5:4);n=Math.max(3,Math.min(5,n));if(n===c)return false;
+function setCols(n){const c=curCols();n=Math.max(3,Math.min(10,n));if(n===c)return false;
   const L=$('list'),mid=[...L.querySelectorAll('.grid .card')].find(x=>{const r=x.getBoundingClientRect();return r.bottom>innerHeight*0.4});
   ls.set('aipri5-cols',n);applyView();if(mid&&mid.scrollIntoView)mid.scrollIntoView({block:'center'});return true}
 (()=>{const L=$('list');let d0=0,done=false;
@@ -1907,7 +1933,7 @@ function setCols(n){const c=viewCols()||(innerWidth>=640?5:4);n=Math.max(3,Math.
   const ok=e=>!U.reorder&&!document.querySelector('.scrim.open')&&!$('view').classList.contains('open')&&!$('zoom').classList.contains('open')&&!!L.querySelector('.grid')&&!(e.target.closest&&e.target.closest('.crop'));
   L.addEventListener('touchstart',e=>{if(e.touches.length===2&&ok(e)){d0=dist(e.touches);done=false}else if(e.touches.length!==2)d0=0},{passive:true});
   L.addEventListener('touchmove',e=>{if(!d0||e.touches.length!==2||done)return;const r=dist(e.touches)/d0;
-    const c=viewCols()||(innerWidth>=640?5:4);
+    const c=curCols();
     if(r>1.25){done=true;if(setCols(c-1))toast('よこ'+(c-1)+'まい')}else if(r<0.8){done=true;if(setCols(c+1))toast('よこ'+(c+1)+'まい')}},{passive:true});
   L.addEventListener('touchend',e=>{if(e.touches.length<2){d0=0;done=false}},{passive:true});
 })();
@@ -3050,7 +3076,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11d';
+const APP_VER='2026-12-11e';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

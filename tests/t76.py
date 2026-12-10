@@ -129,7 +129,7 @@ async def main():
         await E("closeSheet()")
         # ① マイキャラ：タブ・Webフレンドコード
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
-        if await E("!!$('mcadd')&&!document.querySelector('.mctabs')"):
+        if await E("!document.querySelector('.mctabs [data-k^=\"c:\"]')"):
             await E("S.added=[...S.added,{id:'t76s',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-A'),created:1},{id:'t76t',series:'マイキャラ',name:'テストB',coord:'',part:'フレコ',chara:'',link:'',qr:btoa('FC-B'),created:2}];build();refresh()")
         await pg.wait_for_timeout(300)
         ck('マイキャラのタブ',await E("document.querySelectorAll('.mctabs [data-k]').length")>=1)

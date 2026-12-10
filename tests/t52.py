@@ -28,7 +28,7 @@ async def main():
         await pg.click('#tabs [data-t="chara"]');await shot(pg,'01empty')
         print('nav',await pg.evaluate("[U.tab,U.ser,document.querySelector('#tabs [aria-current]').dataset.t,(document.querySelector('#seg [aria-pressed=true]')||{textContent:'(上のタブなし)'}).textContent]"))
         # ももたん：セーブカード＋フレコ
-        await pg.click('#mcadd')
+        await pg.click('#mcplus');await pg.click('#mapnew')
         await pg.evaluate("window.__ocr=['ILE\\nWEBセーブカード\\nももたん']")
         await pg.set_input_files('#mf_save',S1);await pg.wait_for_function("!document.querySelector('#sheet').textContent.includes('読みとり中')",timeout=20000);await pg.wait_for_timeout(700)
         print('name after save',await pg.input_value('#svname'))
@@ -38,18 +38,18 @@ async def main():
         await pg.click('#svart');await shot(pg,'03crop');await pg.click('#svcok')
         await pg.click('#svsave');await pg.wait_for_timeout(800)
         # あいこ：フレコだけ → あとからセーブカード
-        await pg.click('#mcadd');await pg.evaluate("window.__ocr=['フレンドコード\\nあいこ']")
+        await pg.click('#mcplus');await pg.click('#mapnew');await pg.evaluate("window.__ocr=['フレンドコード\\nあいこ']")
         await pg.set_input_files('#mf_fc',FZ);await pg.wait_for_timeout(1800)
         print('name fc',await pg.input_value('#svname'))
         await pg.fill('#svname','あいこ');await pg.click('#svsave');await pg.wait_for_timeout(800)
         await shot(pg,'04list')
-        await pg.click('.mctabs [data-k] >> nth=1');await pg.wait_for_timeout(200);await pg.click('#mcsva');await pg.wait_for_timeout(200)
+        await pg.click('.mctabs [data-k] >> nth=1');await pg.wait_for_timeout(200);await pg.click('#mcplus');await pg.click('#sheet [data-sva] >> nth=0');await pg.wait_for_timeout(200)
         print('quick add opened',await pg.evaluate("!!document.getElementById('mf_save')"))
         await pg.set_input_files('#mf_save',S2);await pg.wait_for_timeout(1500);await pg.click('#svsave');await pg.wait_for_timeout(800)
         st=await pg.evaluate("myCharas().map(c=>[c.name,!!c.save,!!c.fc,!!c.thumb,c.rows.length])");print('charas',st)
         print('rows',await pg.evaluate("S.added.filter(isCharaRow).map(a=>[a.series,a.name,a.part])"))
         # 同じQRをべつのキャラに → だめ
-        await pg.click('#mcadd');await pg.set_input_files('#mf_fc',FY);await pg.wait_for_timeout(1500)
+        await pg.click('#mcplus');await pg.click('#mapnew');await pg.set_input_files('#mf_fc',FY);await pg.wait_for_timeout(1500)
         print('dup',await pg.evaluate("(document.querySelector('.svmsg')||{}).textContent"));await pg.click('#svx')
         # QRを出す
         await pg.click('.mctabs [data-k] >> nth=0');await pg.wait_for_timeout(200);await pg.click('#mcbox .card:has(.fcb) >> nth=0');await shot(pg,'05zoomfc')
