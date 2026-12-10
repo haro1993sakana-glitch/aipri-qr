@@ -10,7 +10,7 @@ FIX="${AIPRI_FIX:-$HERE/fixtures}"; export AIPRI_FIX="$FIX"
 cp "$ROOT"/index.html "$ROOT"/sw.js "$ROOT"/version.txt "$ROOT"/manifest.webmanifest "$ROOT"/icon-*.png "$FIX"/
 pkill -f "http.server 876[79]" 2>/dev/null; sleep .3
 (cd "$FIX" && python3 -m http.server 8767 >/dev/null 2>&1 &) ; (cd "$FIX" && python3 -m http.server 8769 >/dev/null 2>&1 &); sleep 1
-LIST="${*:-t51 t52 t60 t61 t63 t66 t67 t68 t69 t71 t72 t73 t74 t75}"
+LIST="${*:-t51 t52 t60 t61 t63 t66 t67 t68 t69 t71 t72 t73 t74 t75 t76}"
 OK=0; NG=""
 for t in $LIST; do
   out="$(cd "$FIX" && timeout 300 python3 "$HERE/$t.py" 2>&1)"

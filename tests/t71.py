@@ -50,11 +50,11 @@ async def main():
         # もってる
         await pg.click('#pickbar [data-a="own"]');await pg.wait_for_timeout(600);print('own',await pg.evaluate("pickedList().map(owned)"))
         # リスト：新しいリストをつくって入れる → 外す → 入れる
-        await pg.click('#pickbar [data-a="list"]');await pg.wait_for_timeout(200)
+        await pg.evaluate("doBulk('list')");await pg.wait_for_timeout(200)
         await pg.click('#pln');await pg.wait_for_timeout(200);await pg.fill('#lni','ぐみセット');await pg.click('#lns');await pg.wait_for_timeout(300)
         lid=await pg.evaluate("Object.entries(S.lists).find(([k,v])=>v.name==='ぐみセット')[0]")
         print('list new',await pg.evaluate("S.lists[%s].items.length"%J(lid)))
-        await pg.click('#pickbar [data-a="list"]');await pg.wait_for_timeout(200)
+        await pg.evaluate("doBulk('list')");await pg.wait_for_timeout(200)
         print('list row',await pg.evaluate("[...document.querySelectorAll('#sheet .chk')].map(b=>b.textContent.trim())"))
         await pg.click('#sheet .chk[data-id=%s]'%J(lid));await pg.wait_for_timeout(200);print('list 外す',await pg.evaluate("S.lists[%s].items.length"%J(lid)))
         await pg.click('#sheet .chk[data-id=%s]'%J(lid));await pg.wait_for_timeout(200);print('list 入れる',await pg.evaluate("S.lists[%s].items.length"%J(lid)))
@@ -70,7 +70,7 @@ async def main():
         await pg.click('#tgo .opt[data-t="交換用"]');await pg.wait_for_timeout(100);await pg.click('#tgr');await pg.wait_for_timeout(600)
         print('tag 外す',await pg.evaluate("pickedList().map(c=>cstate(c).tags.join(','))"))
         # メルカリ
-        await pg.click('#pickbar [data-a="meru"]');await pg.wait_for_timeout(300)
+        await pg.evaluate("doBulk('meru')");await pg.wait_for_timeout(300)
         print('meru',await pg.evaluate("$('mt').value"));await pg.evaluate("closeSheet()")
         # 60こえらんで、お気に入り → 同時は3つまで。とちゅうで pull しても消えない
         await pg.evaluate("(()=>{U.f.chara=[];U.pick.clear();poolOf('おねがいアイプリ').slice(0,60).forEach(c=>U.pick.add(c.key));refresh();window.__n=0;window.__mx=0})()");await pg.wait_for_timeout(200)

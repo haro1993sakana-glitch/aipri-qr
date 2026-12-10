@@ -11,7 +11,7 @@ async def main():
         await pg.add_init_script(path=FIX+'/gasmock8.js')
         await pg.goto('http://localhost:8767/index.html');await pg.wait_for_selector('.card',timeout=120000)
         await pg.evaluate("setTimeout(()=>{null.x},0);setTimeout(()=>{Promise.reject(new Error('テストのエラー'))},0);1");await pg.wait_for_timeout(300)
-        await pg.click('#tabs [data-t="help"]');await pg.wait_for_timeout(300)
+        await pg.click('#tabs [data-t="fav"]');await pg.wait_for_timeout(200);await pg.click('#tohelp');await pg.wait_for_timeout(300)
         await pg.evaluate("document.querySelector('.errlog').open=true;document.querySelector('.errlog').scrollIntoView()");await pg.wait_for_timeout(200)
         print(await pg.evaluate("document.querySelector('.errlog').innerText"))
         await pg.screenshot(path='/tmp/t61.png')

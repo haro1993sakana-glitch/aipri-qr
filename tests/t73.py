@@ -33,13 +33,13 @@ async def main():
         await pg.screenshot(path='/tmp/t73_tap.png')
         box=await pg.evaluate("(()=>{const r=$('atapimg').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
         await pg.mouse.click(box[0]+box[2]*0.73,box[1]+box[3]*0.515)
-        await pg.wait_for_function("document.querySelectorAll('#sheet .qpick').length>0||(document.querySelector('.tapttl')||{}).textContent==='ここは読みとれませんでした'",timeout=60000)
+        await pg.wait_for_function("document.querySelectorAll('#sheet .qpick').length>0||(document.querySelector('.tapttl')||{}).textContent==='読めませんでした'",timeout=60000)
         print('bear まんなかをタップ:',await st())
         # 3) 読めなかったQRがある → 上のQRをタップ → 写真のまま
         await pg.click('#atagain');await pg.wait_for_timeout(300)
         box=await pg.evaluate("(()=>{const r=$('atapimg').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
         await pg.mouse.click(box[0]+box[2]*0.73,box[1]+box[3]*0.37)
-        await pg.wait_for_function("(document.querySelector('.tapttl')||{}).textContent==='ここは読みとれませんでした'||document.querySelectorAll('#sheet .qpick').length>1",timeout=60000)
+        await pg.wait_for_function("(document.querySelector('.tapttl')||{}).textContent==='読めませんでした'||document.querySelectorAll('#sheet .qpick').length>1",timeout=60000)
         print('bear 上をタップ:',await st())
         await pg.screenshot(path='/tmp/t73_crop.png')
         if await pg.evaluate("!!$('atphoto')"):

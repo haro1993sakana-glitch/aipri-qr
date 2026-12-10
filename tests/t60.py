@@ -53,12 +53,12 @@ async def main():
         await pg.evaluate("U.f.chara=['あまね'];refresh()");await pg.wait_for_timeout(300);await mark('filter chara');print('filter',await pg.evaluate("shown.length"))
         await pg.evaluate("U.f.chara=[];U.f.qr='yes';refresh()");await pg.wait_for_timeout(300);await mark('filter qr')
         await pg.evaluate("U.f.qr='';refresh()")
-        for t in ['fav','lists','help','chara','coords']:
+        for t in ['fav','friend','chara','coords']:
             await pg.click(f'#tabs [data-t="{t}"]');await pg.wait_for_timeout(250);await mark('nav '+t)
         print('after nav coords',await pg.evaluate("U.ser"))
         # マイキャラのまま開きなおしてから「コーデ」
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(200)
-        await pg.reload();await pg.wait_for_selector('.mc',timeout=60000);await pg.wait_for_timeout(1500);await mark('reload on chara')
+        await pg.reload();await pg.wait_for_selector('.mctabs, #list .empty',timeout=60000);await pg.wait_for_timeout(1500);await mark('reload on chara')
         await pg.click('#tabs [data-t="coords"]');await pg.wait_for_timeout(400);await mark('coords after reload')
         print('after reload, press コーデ ->',await pg.evaluate("U.ser"),await pg.evaluate("document.querySelectorAll('#list .card').length"))
         # QRを追加して保存（プリマジのコーデ）

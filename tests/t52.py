@@ -43,7 +43,7 @@ async def main():
         print('name fc',await pg.input_value('#svname'))
         await pg.fill('#svname','あいこ');await pg.click('#svsave');await pg.wait_for_timeout(800)
         await shot(pg,'04list')
-        await pg.click('.mqb.add');await pg.wait_for_timeout(200)
+        await pg.click('.mctabs [data-s="1"]');await pg.wait_for_timeout(200);await pg.click('#mcsva');await pg.wait_for_timeout(200)
         print('quick add opened',await pg.evaluate("!!document.getElementById('mf_save')"))
         await pg.set_input_files('#mf_save',S2);await pg.wait_for_timeout(1500);await pg.click('#svsave');await pg.wait_for_timeout(800)
         st=await pg.evaluate("myCharas().map(c=>[c.name,!!c.save,!!c.fc,!!c.thumb,c.rows.length])");print('charas',st)
@@ -52,20 +52,18 @@ async def main():
         await pg.click('#mcadd');await pg.set_input_files('#mf_fc',FY);await pg.wait_for_timeout(1500)
         print('dup',await pg.evaluate("(document.querySelector('.svmsg')||{}).textContent"));await pg.click('#svx')
         # QRを出す
-        await pg.click('.mqb.fc >> nth=0');await shot(pg,'05zoomfc')
+        await pg.click('.mctabs [data-s="0"]');await pg.wait_for_timeout(200);await pg.click('.fcc[data-id] >> nth=0');await shot(pg,'05zoomfc')
         res=await pg.evaluate("""(async()=>{const im=document.querySelector('#zoom.open .holo img');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
           const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return {same:!!q&&btoa(String.fromCharCode(...q.binaryData))===myCharas()[0].fc.qr,ver:q&&q.version,use:document.querySelector('#zoom .use').textContent}})()""")
         print('zoom fc',res)
-        await pg.click('.zseg button[data-k="save"]');await shot(pg,'06zoomsave')
+        print('one qr only',await pg.evaluate("document.querySelectorAll('#zoom img[alt=QR]').length"));await pg.click('#zx');await pg.click('#mcsv');await shot(pg,'06zoomsave')
         print('zoom save title',await pg.evaluate("[document.querySelector('#zoom .svzh small').textContent,document.querySelector('#zoom .use').textContent]"))
-        await pg.click('.svpick button >> nth=1');await pg.wait_for_timeout(200)
-        print('switch',await pg.evaluate("[document.querySelector('#zoom .svzh b').textContent,document.querySelector('.zseg [aria-pressed=true]').textContent]"))
         await pg.click('#zx')
         # なまえをかえる（ほかの行もそろう）
-        await pg.click('.sved >> nth=1');await pg.fill('#svname','あい');await pg.click('#svsave');await pg.wait_for_timeout(800)
+        await pg.click('.mctabs [data-s="1"]');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.fill('#svname','あい');await pg.click('#svsave');await pg.wait_for_timeout(800)
         print('renamed',await pg.evaluate("S.added.filter(isCharaRow).map(a=>a.name)"))
         # 同じ名前はだめ
-        await pg.click('.sved >> nth=1');await pg.fill('#svname','ももたん');await pg.click('#svsave');await pg.wait_for_timeout(500)
+        await pg.click('.mctabs [data-s="1"]');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.fill('#svname','ももたん');await pg.click('#svsave');await pg.wait_for_timeout(500)
         print('clash',await pg.evaluate("(document.querySelector('.svmsg')||{}).textContent"));await pg.fill('#svname','あいこ');await pg.click('#svsave');await pg.wait_for_timeout(600)
         # 上のタブ：マイキャラ ⇄ ほかのシリーズ
         await pg.click('#seg [data-k="おねがいアイプリ"]');await pg.wait_for_timeout(300)
@@ -118,9 +116,9 @@ async def main():
         await pg.evaluate("U.ser='マイコーデ';refresh()");await shot(pg,'12myhead')
         print('my head',await pg.evaluate("[$('prog').innerHTML.length,!!$('chips')]"))
         # 使いかた
-        await pg.click('#tabs [data-t="help"]');await pg.evaluate("document.querySelectorAll('.manual details').forEach(d=>d.open=true)");await pg.evaluate("[...document.querySelectorAll('.manual summary')].find(s=>s.textContent.includes('種類')).scrollIntoView()");await shot(pg,'13help')
+        await pg.click('#tabs [data-t="fav"]');await pg.click('#tohelp');await pg.evaluate("document.querySelectorAll('.manual details').forEach(d=>d.open=true)");await pg.evaluate("[...document.querySelectorAll('.manual summary')].find(s=>s.textContent.includes('種類')).scrollIntoView()");await shot(pg,'13help')
         # 消す
-        await pg.click('#tabs [data-t="chara"]');await pg.click('.sved >> nth=1');await pg.click('#svdel');await pg.click('#svy');await pg.wait_for_timeout(600)
+        await pg.click('#tabs [data-t="chara"]');await pg.click('.mctabs [data-s="1"]');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.click('#svdel');await pg.click('#svy');await pg.wait_for_timeout(600)
         print('after delete',await pg.evaluate("myCharas().map(c=>c.name)"),'cache',await pg.evaluate("IS_GAS"))
         print('errs',errs)
         await b.close()

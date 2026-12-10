@@ -1,0 +1,135 @@
+import os as _os
+FIX=_os.path.abspath(_os.environ.get('AIPRI_FIX',_os.path.join(_os.path.dirname(__file__),'fixtures')))
+LIB=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'lib')
+CHROME={'executable_path':'/usr/bin/google-chrome'} if _os.path.exists('/usr/bin/google-chrome') else {}
+# 2026-12-10 の要望（docs/roadmap_2026-12-10.md）の確認
+import asyncio
+from playwright.async_api import async_playwright
+REAL=open(FIX+'/realrows.json').read()
+async def route(r):
+    u=r.request.url
+    if 'qrcode-generator' in u: return await r.fulfill(path=LIB+'/qrcode.js',content_type='application/javascript')
+    if 'jsqr' in u.lower(): return await r.fulfill(path=LIB+'/jsQR.js',content_type='application/javascript')
+    if 'aipri.jp' in u or 'akamaized' in u or 'jsdelivr' in u: return await r.abort()
+    await r.continue_()
+OK=[]
+def ck(name,cond,info=''):
+    OK.append((name,bool(cond)));print(('○ ' if cond else '× ')+name,info)
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True)
+        pg=await ctx.new_page();await pg.route('**/*',route)
+        await pg.add_init_script('window.__REAL='+REAL);await pg.add_init_script(path=FIX+'/gasmock_real.js')
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.goto('http://localhost:8767/index.html');await pg.wait_for_selector('.card',timeout=120000);await pg.wait_for_timeout(4000)  # はじめの読みこみ（pull）が終わるのを待つ
+        E=pg.evaluate
+        # ⑬⑱ 拡大しない
+        ck('viewport 固定',await E("document.querySelector('meta[name=viewport]').content.includes('user-scalable=no')"))
+        # ②㉓ 4列
+        ck('一覧は4列',await E("getComputedStyle(document.querySelector('#list .grid')).gridTemplateColumns.split(' ').length")==4)
+        # ⑭ 下のメニュー
+        nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
+        ck('下のメニュー',nav==['コーデ','お気に入り','マイキャラ','フレンドカード'],nav)
+        ck('えらぶのメルカリ・リストは出ない',await E("[...document.querySelectorAll('#pickbar .pacts button')].filter(b=>!b.hidden).map(b=>b.dataset.a).join(',')")=='fav,own,more')
+        # ③ すべて
+        await E("U.ser='すべて';U.grp='__all';U.q='';refresh()");await pg.wait_for_timeout(300)
+        n_all=await E("shown.length");n_sum=await E("COORDS.filter(c=>c.series!=='マイキャラ').length")
+        ck('すべてタブ',n_all==n_sum and n_all>100,(n_all,n_sum))
+        await E("U.q='マリン';refresh()");sers=await E("[...new Set(shown.map(c=>c.series))]")
+        ck('すべてで検索（複数シリーズ）',len(sers)>=1 and await E("shown.length")>0,sers)
+        await E("U.q='';U.ser='おねがいアイプリ';refresh()")
+        # ⑲㉒ もってる：グレー・枚数なし
+        ck('もってないはグレー',await E("!!document.querySelector('#list .card.off')"))
+        ck('枚数が出ない',await E("![...document.querySelectorAll('#list .own')].some(x=>/まい/.test(x.textContent))"))
+        ck('ならべかえ もってないが先',await E("SORTS.some(x=>x[0]==='notown')"))
+        await E("U.sort='notown';refresh()");first=await E("shown.slice(0,3).map(c=>owned(c))");await E("U.sort='';refresh()")
+        ck('もってないが先にならぶ',first==[False,False,False],first)
+        # ㉑ タグ → 一覧
+        await E("(()=>{const c=COORD_BY['OA1-001'];shown=[c];openView(0);setC(c,{tags:[...cstate(c).tags,'テストタグ']})})()");await pg.wait_for_timeout(200)
+        await pg.click('#view [data-gotag="テストタグ"]');await pg.wait_for_timeout(400)
+        ck('タグから一覧へ',await E("U.ser==='すべて'&&U.f.tag.includes('テストタグ')&&shown.length>=1&&!$('view').classList.contains('open')"))
+        await E("U.f.tag=[];refresh()")
+        # コーデ画面
+        await E("(()=>{const i=shown.findIndex(c=>qrs(c).some(hasQr));openView(i)})()");await pg.wait_for_timeout(500)
+        ck('使ったボタンなし',await E("!document.querySelector('#vmark')"))
+        ck('関連コーデ',await E("document.querySelectorAll('#view .relc').length")>0,await E("document.querySelectorAll('#view .relc').length"))
+        k0=await E("shown[cur].key");await pg.click('#view .relc >> nth=0');await pg.wait_for_timeout(300)
+        ck('関連をおすと開く',await E("shown[cur].key")!=k0)
+        await E("(()=>{const i=shown.findIndex(c=>qrs(c).some(hasQr));cur=i;renderView()})()");await pg.wait_for_timeout(300)
+        # ⑪ 使えない
+        await pg.click('#view .qbox[data-z] >> nth=0');await pg.wait_for_timeout(300)
+        await pg.click('#zoom [data-ng="商標"]');await pg.wait_for_timeout(200)
+        ck('使用不可の透かし（大）',await E("!!document.querySelector('#zoom .ngmark.big')"))
+        ck('見えないタグで保存',await E("cstate(zc).tags.some(t=>t.startsWith('NG商標:'))"))
+        await pg.click('#zx');await pg.wait_for_timeout(200)
+        ck('コーデ画面にも透かし',await E("!!document.querySelector('#view .qbox.ng .ngmark')"))
+        ck('タグ一覧に NG は出ない',await E("!allTags().filter(t=>!sysTag(t)).some(t=>t.startsWith('NG'))"))
+        await E("setNg(shown[cur],qrs(shown[cur]).filter(hasQr)[0],'')");await pg.wait_for_timeout(200)
+        ck('使えないを外す',await E("!cstate(shown[cur]).tags.some(t=>t.startsWith('NG'))"))
+        # ⑩ アイテムのQR：絵と名前
+        it=await E("(()=>{const c=COORDS.find(c=>c.parts.some(x=>hasQr(x)&&hasArt(x)));if(!c)return null;shown=[c];openView(0);const i=qrs(c).findIndex(x=>hasQr(x)&&hasArt(x)&&!c.cardQrs.includes(x));openZoom(c,i);return c.key})()")
+        await pg.wait_for_timeout(1500)
+        if it: ck('アイテムの絵と名前',await E("!!document.querySelector('#zoom .zitem b')&&!!document.querySelector('#zoom .holo.sm')"),it)
+        await E("closeZoom()")
+        # ㉕ お気に入り：ジャンルなし・ならべかえ
+        await E("closeView()");await E("COORDS.filter(c=>c.series==='おねがいアイプリ').slice(0,3).forEach(c=>setC(c,{fav:true}))");await pg.click('#tabs [data-t="fav"]');await pg.wait_for_timeout(300)
+        ck('お気に入りに見出しなし',await E("document.querySelectorAll('#list .gh').length")==0)
+        before=await E("shown.map(c=>c.key)")
+        await pg.click('#favmv');await pg.click('#list .card >> nth=2');await pg.click('#list .card >> nth=0');await pg.wait_for_timeout(200)
+        after=await E("shown.map(c=>c.key)")
+        ck('お気に入りのならべかえ',after[0]==before[2],(before[:3],after[:3]))
+        ck('こまったときの記録へ行ける',await E("!!$('tohelp')"))
+        # ⑭ フレンドカード
+        await pg.click('#tabs [data-t="friend"]');await pg.wait_for_timeout(300)
+        ck('フレンドカードの画面',await E("U.tab==='friend'&&(document.querySelectorAll('#list .card').length>0||!!document.querySelector('#list .empty'))"))
+        # ⑧⑨ QRをたす：文字読み取りなし・全部の選択肢・えらばなくても保存
+        await pg.click('#tabs [data-t="coords"]');await E("U.ser='ついか';refresh()");await pg.wait_for_timeout(200)
+        ck('わたしのQRコレクション',await E("(document.querySelector('#list .coltitle')||{}).textContent==='わたしのQRコレクション'"))
+        await E("window.__calls=[];openAdd({series:'おねがいアイプリ'})");await pg.wait_for_timeout(300)
+        ck('画像のまま入れる',await E("!!$('afileimg')"))
+        await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-A'),x:.2,y:.3,w:.2,h:.2},{qr:btoa('T76-B'),x:.6,y:.3,w:.2,h:.2}]")
+        await pg.set_input_files('#afile',FIX+'/mycoord.jpg');await pg.wait_for_function("document.querySelectorAll('#sheet .qpick').length===2",timeout=20000)
+        ck('文字読み取りを呼ばない',await E("!(window.__calls||[]).some(x=>String(x).startsWith('ocr'))"),await E("window.__calls"))
+        opts=await E("[...document.querySelectorAll('#sheet .qpick .opts[data-i=\"0\"] .opt')].map(b=>b.dataset.v)")
+        ck('パーツは全部の選択肢',all(x in opts for x in ['フルコーデ','アウター','ワンピ','トップス','ボトムス','シューズ','アクセ']),opts)
+        ck('えらばなくても保存できる',await E("!$('aok').disabled"))
+        await pg.click('#sheet .qpick .opts[data-i="0"] .opt[data-v="アクセ"]');await pg.fill('#sheet [data-sub="0"]','黒');await E("document.querySelector('#sheet [data-sub=\"0\"]').dispatchEvent(new Event('change'))")
+        n0=await E("S.added.length");await pg.click('#aok');await pg.wait_for_timeout(1500)
+        rows=await E(f"S.added.slice({n0}).map(a=>a.part)")
+        ck('アクセ（黒）で保存',rows[:1]==['アクセ（黒）'] and len(rows)==2,rows)
+        # ⑫㉔ まとめて消す
+        c=await E("(()=>{const a=S.added[S.added.length-1];const c=COORDS.find(c=>qrs(c).some(x=>x.addId===a.id));shown=[c];cur=0;openView(0);return c&&c.key})()");await pg.wait_for_timeout(300)
+        await pg.click('#vdel');await pg.wait_for_timeout(200)
+        if await E("!!$('mall')"): await pg.click('#mall')
+        else: await pg.click('#sheet .chk[data-id] >> nth=0')
+        await pg.click('#mdel');await pg.wait_for_timeout(1500)
+        ck('まとめて消す',await E(f"S.added.length")==n0,await E("S.added.length"))
+        await E("closeView()")
+        # ⑯ クリーニング
+        await E("openAdd({series:'おねがいアイプリ'});window.decodeAllPlus=async im=>[]");await pg.set_input_files('#afile',FIX+'/mycoord.jpg');await pg.wait_for_selector('#atclean',timeout=20000)
+        ck('クリーニングのボタン',True)
+        await pg.click('#atclean');await pg.wait_for_timeout(2500);ck('クリーニングしても落ちない',await E("!!$('atclean')||document.querySelectorAll('#sheet .qpick').length>0"))
+        await E("closeSheet()")
+        # ① マイキャラ：タブ・Webフレンドコード
+        await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
+        if await E("!!$('mcadd')&&!document.querySelector('.mctabs')"):
+            await E("S.added=[...S.added,{id:'t76s',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-A'),created:1},{id:'t76t',series:'マイキャラ',name:'テストB',coord:'',part:'フレコ',chara:'',link:'',qr:btoa('FC-B'),created:2}];build();refresh()")
+        await pg.wait_for_timeout(300)
+        ck('マイキャラのタブ',await E("document.querySelectorAll('.mctabs [data-s]').length")>=1)
+        await pg.click('#fcadd');await pg.wait_for_timeout(200)
+        await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-FC'),x:.5,y:.5,w:.3,h:.3}]")
+        await pg.set_input_files('#fcf',FIX+'/mycoord.jpg');await pg.wait_for_timeout(800)
+        await pg.fill('#fcn','グミの服');await pg.click('#fcw .opt >> text=いのり');await pg.click('#fcok');await pg.wait_for_timeout(1200)
+        fc=await E("S.added.filter(a=>a.qr===btoa('T76-FC')).map(a=>[a.part,a.coord,a.chara])")
+        ck('Webフレンドコードをたす（公式キャラ）',fc==[['フレコ','グミの服','いのり']],fc)
+        ck('一覧のQRはぼかし',(await E("getComputedStyle(document.querySelector('.fcc .fcq img')).filter")).startswith('blur'))
+        await pg.click('.fcc[data-id] >> nth=-1');await pg.wait_for_timeout(300)
+        ck('QRは1つだけ',await E("document.querySelectorAll('#zoom.open img[alt=QR]').length")==1)
+        ck('Webフレンドコードの名前',await E("document.querySelector('#zoom .svzh small').textContent.startsWith('Webフレンドコード')"))
+        await pg.screenshot(path='/tmp/t76_chara.png');await E("closeZoom()")
+        await pg.click('#tabs [data-t="coords"]');await E("U.ser='おねがいアイプリ';refresh()");await pg.wait_for_timeout(300);await pg.screenshot(path='/tmp/t76_list.png')
+        bad=[n for n,o in OK if not o]
+        print('ng',bad)
+        print('errors',errs if not bad else errs+['ng:'+','.join(bad)])
+        await b.close()
+asyncio.run(main())
