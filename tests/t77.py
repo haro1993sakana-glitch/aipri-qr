@@ -29,8 +29,8 @@ async def main():
         ck('キャラをつなぐ（名前・サイン）',ch[0]=='まつり' and ch[1]=='みゃむ' and ch[2] not in ('',None),ch)
         before=await E("COORDS.filter(c=>!c.chara&&!MINE_SERS.includes(c.series)).length")
         ck('キャラのないコーデがへった',before<245,before)
-        # ㉚ フレカの番号
-        ck('フレカの番号は①',await E("cardLabel({who:'チィ',no:'AP1-001-1'})")=='フレカ（チィ） ①')
+        # ㉚ フレンドカードの番号
+        ck('フレンドカードの番号は①',await E("cardLabel({who:'チィ',no:'AP1-001-1'})")=='フレンドカード（チィ） ①')
         # ⑥ グミをイベントで
         ev=await E("(()=>{const c=COORDS.find(c=>/グミ/.test(c.group)&&/クリスマス|サンタ/.test(c.name));return c?[c.name,evOf(c),gName(c,'group')]:null})()")
         ck('グミのクリスマスは自動でまとまる',ev is None or ev[1]=='クリスマス',ev)

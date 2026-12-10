@@ -461,7 +461,6 @@
   .chk input{width:22px;height:22px;accent-color:var(--accent)}
   .own{position:absolute;right:5px;bottom:5px;min-width:26px;height:26px;border-radius:13px;padding:0 6px;background:var(--done);color:#fff;
     font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;font-variant-numeric:tabular-nums}
-  .own.dup{background:var(--dup)}
   .own.part{background:#fff;color:var(--done);box-shadow:0 0 0 2px var(--done) inset,0 0 0 2px #fff}
   .own svg.i{width:12px;height:12px;stroke-width:3;margin-right:2px}
   .own{font-size:10px;font-weight:900;gap:1px;height:22px;padding:0 7px}
@@ -802,7 +801,7 @@
   .svmsg{background:#FFF1F5;color:#B4245E;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.6;margin:12px 0 0}
   .svdel{width:100%;border:0;background:none;color:#C9264C;font-size:13px;font-weight:700;padding:16px 0 4px;display:flex;align-items:center;justify-content:center;gap:4px}
   .svdel svg.i{width:16px;height:16px}
-  /* 追加：だれのフレカ・フレコ */
+  /* 追加：だれのフレンドカード・Webフレンドコード */
   .who{margin-top:8px}
   .who small{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin-bottom:6px}
   .opt.sm{padding:5px 11px;font-size:12px}
@@ -1410,84 +1409,53 @@ const RARE_ORDER=['★1','★2','★3','★4','ミラクル',...PM_RARE];
 const MANUAL=`<div class="manual">
 <p class="lead">アイプリのQRとカードを、まとめて見られるアプリです。知りたいところをおしてね。</p>
 <details open><summary>コーデをさがす</summary><div class="body"><ol>
-<li>上の「ひみつ・おねがい・プリマジ・バース・マイコーデ・マイキャラ・ついか」でえらびます（横にスクロールできます）。</li>
-<li>その下の「1だん・2だん…」で、だんごとにしぼれます。</li>
-<li>虫めがねの欄に、コーデ名の一部（例：マリン）・キャラ・色・タグを入れると探せます。</li>
-<li>「しぼる」で、もってる／キャラ／属性／レアリティ／チャンス／QRのあるなし／タグ／ゲームで使ったか、を組み合わせられます。</li>
-<li>↑↓のボタンで、カード番号・レア・もってる枚数の順に並べかえられます。</li>
-<li>一覧を<b>左右にスワイプ</b>すると、となりの「だん」へ。さいごのだんの次は、となりのシリーズ（ひみつ→おねがい→…）へ進みます。</li>
+<li>下の「図鑑」で、上の「すべて・ひみつ・おねがい・プリマジ・バース」をえらびます。</li>
+<li>「だん：ぜんぶ ▼」をおすと、だんを一覧でえらべます。</li>
+<li>虫めがねの欄に、コーデ名の一部・キャラ・色・タグを入れると探せます。お気に入り・マイキャラ・フレンドカードにも、それぞれ虫めがねがあります。</li>
+<li>「しぼる」でもってる・キャラ・属性などを組み合わせ、「ならべかえ」で順番をかえられます。</li>
+<li>一覧を<b>左右にスワイプ</b>すると、となりのだん・シリーズへ進みます。</li>
+<li>右上の ⚙️ で、よこにならべる数（3・4・5）と、カードの名前を出すかをえらべます。</li>
 </ol></div></details>
 <details><summary>QRを読ませる</summary><div class="body"><ol>
-<li>コーデをおすと、着画のまわりにそのコーデのQRがならびます。</li>
-<li>QRをおすと大きくなります。左右にスワイプすると、となりのQRへ。</li>
-<li><b>黄色のわく</b>は「フレカ」（カードのうらのハートのQRなど）で、カードのキャラをバースでよびだせます。</li>
-<li>虹色のわくは、パーツ（アウター・ワンピ・シューズ・アクセなど）のQRです。</li>
+<li>コーデをおすと、そのコーデのQRがならびます。QRをおすと大きくなり、左右にスワイプでとなりのQRへ。</li>
+<li><b>黄色のわく</b>はフレンドカード（カードのうらのハートのQRなど）、虹色のわくはパーツ（アウター・トップスなど）のQRです。</li>
 <li>大きくしたQRの下に、<b>どこで使えるか</b>が出ます。</li>
-<li>おねがいアイプリのカードは、コーデの画面の下に<b>カードのうら</b>が出ます。公式のうらの画像のQRはダミーなので、カードのうらの写真やスクショを読ませると、QRのところだけ本物になります。大きくしたとき「カードで見る」にすると、カードのままQRを出せます。</li>
+<li>おねがいアイプリのカードは、下に<b>カードのうら</b>が出ます。うらの写真やスクショを読ませると、QRのところが本物になります。</li>
 </ol></div></details>
 <details><summary>QRの種類と使えるところ</summary><div class="body"><ul>
-<li><b>フレコ（フレンドコード）</b><span class="use both">アイプリ・バース どっちでも使える</span><br>マイキャラのフレンドコード。画像のキャラ（マイキャラや公式キャラ）をよびだせます。これがあればアイプリでもバースでも使えて安心。</li>
-<li><b>フレカ（カードのQR）</b><span class="use verse">バースだけで使える</span><br>カードのうらのハートのQRや、フレンドカードのQR。カードのキャラをバースでよびだせます。アイプリのゲーム機でかざしても使えません。チャンスのカードなら、チャンスコードにも使えます。</li>
-<li><b>コーデのQR（アクセ・トップスなど）</b><span class="use verse">バースだけで使える</span><br>アイプリ・プリマジのカードのQR。バースできがえるときに使います。</li>
+<li><b>Webフレンドコード</b><span class="use both">アイプリ・バース どっちでも使える</span><br>マイキャラをよびだせます。</li>
+<li><b>フレンドカード</b><span class="use verse">バースだけで使える</span><br>カードのうらのハートのQRなど。カードのキャラをバースでよびだせます。チャンスのカードなら、チャンスコードにも使えます。</li>
+<li><b>コーデのQR（アクセ・トップスなど）</b><span class="use verse">バースだけで使える</span><br>バースできがえるときに使います。</li>
 <li><b>セーブカード</b><span class="use game">ゲーム機でログイン</span><br>マイキャラでゲームをあそぶときに、アイプリのゲーム機に読ませます。</li>
-</ul><div class="note">グミのカードのように、きがえのQR（アウター・ワンピ・シューズ）とフレカ（チャンス＋ほかのキャラ3人）がならんだカードなら、その1まいでコーデチェンジとキャラのよびだしができます。</div></div></details>
-<details><summary>マイキャラ（セーブカードとフレコ）</summary><div class="body"><ol>
-<li>上のタブの「マイキャラ」か、下のまん中の「マイキャラ」をおします。</li>
-<li>「マイキャラをついかする」で、キャラの名前と、<b>セーブカード</b>（ゲーム機でログイン）・<b>フレコ</b>（アイプリ・バースでよびだす）のスクショをえらびます。どちらか1つだけでもOKです。QRとキャラの名前は自動で読みとります。</li>
-<li>フレコのカードの絵から、まるいアイコンを自動でつくります。「アイコンの画像をえらぶ」で好きな写真にもできます（ドラッグで位置、バーで大きさ）。</li>
-<li>あとからセーブカードやフレコを足すときは、キャラのカードの「スクショから入れる」をおします。</li>
-<li>ゲームのときは、キャラの「セーブカード」か「フレコ」をおすと、QRが大きく出ます。上のボタンでセーブカードとフレコを、下のアイコンでキャラを切りかえられます。</li>
-<li>名前・アイコン・QRのとりかえは、右上のえんぴつでできます。</li>
-</ol><div class="note">セーブカードはログインに使う大事なコードです。このアプリ（じぶんのGoogleドライブ）の中にだけ保存されます。スクショそのものは保存しません。電波がなくても出せます。</div></div></details>
+</ul></div></details>
+<details><summary>マイキャラ・マイコーデ</summary><div class="body"><ol>
+<li>下の「マイキャラ」で、キャラの名前と、<b>セーブカード</b>・<b>Webフレンドコード</b>のスクショを入れます。どちらか1つだけでもOKです。</li>
+<li>Webフレンドコードのカードの絵から、まるいアイコンを自動でつくります。好きな写真にもできます。</li>
+<li>セーブカードのQRは、右上の「セーブ」で大きく出ます。2つ以上あるときは、えらんだ1つだけが出ます。</li>
+<li>マイコーデ（じぶんで組み合わせたコーデ）も、マイキャラの画面にあります。「コーデを作る」「画像からたす」で入れます。</li>
+</ol><div class="note">セーブカードはログインに使う大事なコードです。じぶんのGoogleドライブの中にだけ保存され、スクショそのものは保存しません。</div></div></details>
 <details><summary>もってるカードを記録する</summary><div class="body"><ol>
-<li>カードを開いて「＋」「−」で枚数を入れます。2まい以上はダブりとして数えます。</li>
-<li>まとめて入れるときは、右上の「もってる」をおします。カードをタップするたびに、もってる・もってないが切りかわります。</li>
-<li>だんのカードが全部そろうと「コンプリート！」、パラレル・シークレットまでそろうと「パーフェクト！」のお祝いが出ます。</li>
-<li>一覧の「えらぶ」をおすと、タップでいくつでもえらべます。下のメニューがボタンにかわり、えらんだものをまとめて、お気に入り・もってるにできます（タグ・チャンス・イベントは「ほか」）。お気に入りともってるは、もう一度おすと元にもどります。キャラなどでしぼってからえらぶと探しやすいです。</li>
-<li>だんの見出しの「ぜんぶもってる」で、そのだんを一気に入れられます。終わったら「もってる」をもう一度おします。</li>
-<li>一覧の右下の数字の見かた：ひみつ・おねがいは<b>もっているまい数</b>（0まい・1まい・2まい）。プリマジ・バースは<b>集まっているQRの数</b>（「QR 1/4」なら4つのパーツのうち1つのQRがある）。プリマジのカードをもってるかは、コーデを開いた画面の「カード：」で記録します。</li>
+<li>カードを開いて「もってる／もってない」をおします。おねがいアイプリは、パラレル・シークレットまでぜんぶ記録できます。</li>
+<li>まとめて入れるときは、上の「もってる」をおして、カードをタップします。だんの見出しの「ぜんぶもってる」でも入れられます。</li>
+<li>「えらぶ」で、えらんだものをまとめて、お気に入り・もってるにできます。</li>
+<li>だんがそろうと「コンプリート！」のお祝いが出ます。</li>
 </ol></div></details>
 <details><summary>見つけたQR・カードをついかする</summary><div class="body"><ol>
-<li>コーデの画面の「見つけたQRをつける」か、一覧のいちばん下の「一覧にないカード・QRをついかする」をおします。</li>
-<li>「QRの画像・スクショをえらぶ」で画像をえらびます。キャラのまわりにQRがならんだ画像でも、QRを全部読みとります。</li>
-<li>読みとったQRは、<b>もとの画像の中のどこにあったか</b>が赤いわくで出ます。そのQRが「アクセ」「トップス」などのどれかをえらびます。</li>
-<li>QRの近くに「アクセ」「トップス」などの文字がある画像なら、自動でえらばれます（数秒かかります）。画像にコーデ名が書いてあれば、そのコーデにも自動でつなげます。</li>
-<li>ぜんぶえらぶと「保存する」がおせます。</li>
-<li>画像があらくても大丈夫です。読みとれたQRは、アプリがきれいなQRに作りなおして表示します。</li>
-<li>カードのうらのハートのQRなどは「フレカ」をえらびます。チャンスのカードなら、「チャンスマークがある」にもチェックします。</li>
-<li>グミのカードのように、ほかのキャラのフレカもならんでいるときは、「フレカ」をえらんだあと「だれのフレカ？」でキャラをえらびます。アウター・ワンピもえらべます。</li>
-<li>カードの表の写真や、よび名は「くわしく」の中にあります（なくてもOK）。</li>
+<li>下のまん中の「＋」か、コーデの画面の「見つけたQRをつける」をおします。</li>
+<li>画像をえらぶと、QRを全部読みとり、画像のどこにあったかを赤いわくで出します。</li>
+<li>それぞれのQRが「アクセ」「トップス」「フレンドカード」などのどれかをえらんで保存します。QRの近くに文字がある画像なら、自動でえらばれます。</li>
+<li>公式の一覧にないカードは「入れる場所」で「ミラクル・イベント」「グミ」「プロモ・限定」などをえらびます。</li>
 </ol></div></details>
-<details><summary>マイコーデ（じぶんで組み合わせたコーデ）</summary><div class="body"><ol>
-<li>上の「マイコーデ」タブ →「マイコーデをついかする」をおします（追加画面の「じぶんで組み合わせた『マイコーデ』として保存」でもOK）。</li>
-<li>コーデの絵とQRがならんだ画像をえらぶと、QRを何こでも全部読みとります。</li>
-<li>QRごとに「アクセ」「トップス」「ボトムス」「シューズ」などをえらびます。同じ種類が2つあれば「アクセ1・アクセ2」になります。えらばなければ「アイテム1・2…」になります。</li><li>マイキャラのフレンドコードのQRは「フレコ」をえらんで、「だれのフレコ？」でキャラをえらびます。マイキャラに入っているフレコと同じQRなら、自動でえらばれます。まだマイキャラに入っていないフレコは、マイキャラにも入ります。</li>
-<li>名前を入れて保存すると、画像のまわりにQRがならんだ画面で見られます。</li>
-</ol></div></details>
-<details><summary>ミラクルカード・グミ・限定カード</summary><div class="body"><ol>
-<li>公式の一覧にあるカードは、ミラクルカードやグミもアプリに入っています。まず虫めがねで名前やカード番号を探してください。</li>
-<li>見つからないときは「ついかする」から追加します。「入れる場所」で「ミラクル・イベント」「グミ」「プロモ・限定」「シークレット」をえらぶと、その見出しの下にならびます。</li>
-<li>カードの表の写真だけでも追加できます。</li>
-</ol></div></details>
-<details><summary>チャンスのカード</summary><div class="body"><ul>
-<li>チャンスとわかっているカードには、黄色の「チャンス」がついています。</li>
-<li>わかっていないカードは、コーデの画面の「チャンスのカードにする」で自分でつけられます。もう一度おすと外れます。</li>
-<li>「しぼる」の「チャンスのコーデだけ」で、チャンスのカードだけ見られます。</li>
-</ul></div></details>
-<details><summary>お気に入り・リスト・タグ・ゲームで使った</summary><div class="body"><ul>
-<li>ハートでお気に入りに入ります。下の「お気に入り」でまとめて見られます。</li>
-<li>「リスト」で、自分だけのまとまり（例：つぎに読むQR）を作れます。</li>
-<li>「タグ」をつけると、検索やしぼりこみで使えます。</li>
-<li>「ゲームで使った？」は、アイプリひろばなどで<b>そのQRを読ませて、コーデをもらったか</b>の記録です（アプリにQRが入っているかとは別）。QRを大きくした画面でもおせます。しぼりこみで「まだ使っていないコーデ」だけ見られます。</li>
+<details><summary>お気に入り・チャンス・タグ</summary><div class="body"><ul>
+<li>ハートでお気に入りに入ります。下の「お気に入り」で見られます。</li>
+<li>チャンスのカードには黄色の「チャンス」がつきます。自分でつけることもできます。</li>
+<li>「タグ」や「ゲームで使った？」をつけると、しぼりこみで使えます。</li>
 </ul></div></details>
 <details><summary>開くのがおそいとき</summary><div class="body"><ul>
-<li>LINE などのアプリの中で開くと、毎回データを読みこみなおすので時間がかかります。<b>Safari で開いて</b>、共有ボタンから「ホーム画面に追加」しておくと、次からすぐ開けます。</li>
-<li>はじめて開いたときと、データが新しくなった直後だけは少し時間がかかります。</li>
-<li>Safari の「プライベート」では、毎回読みこみなおしになります。</li>
+<li>LINE などの中ではなく、<b>Safari で開いて</b>「ホーム画面に追加」しておくと、次からすぐ開けます。</li>
 </ul></div></details>
 <details><summary>データはどこに残るの？</summary><div class="body"><ul>
-<li>追加したQR・カード、もってる枚数、お気に入りやタグは、ぜんぶGoogleドライブに保存されます。スマホを変えても消えません。</li>
-<li>週に1回、自動でバックアップもとっています。</li>
+<li>追加したQR・もってる・お気に入り・タグは、ぜんぶGoogleドライブに保存されます。スマホを変えても消えません。</li>
 </ul><p class="note">画面がおかしいときは、いったんページを閉じて開きなおしてください。</p></div></details>
 </div>`;
 const SORTS=[['','いつもの順'],['id','カード番号 小さい順'],['id-d','カード番号 大きい順'],['rare-d','レア 高い順'],['rare','レア 低い順'],['notown','もってないが先'],['own-d','もってるが先']];
@@ -1514,7 +1482,7 @@ function filtered(){
     if(f.chance&&!isCh(c))return false;
     if(f.rare.length&&!f.rare.includes(rareLabel(c)))return false;
     if(f.qr==='has'&&!qrCount(c))return false;if(f.qr==='no'&&qrCount(c))return false;
-    if(f.own==='own'&&!owned(c))return false;if(f.own==='not'&&(owned(c)||!c.ownIds.length))return false;if(f.own==='dup'&&!(c.ownIds.length===1&&cnt(c.ownIds[0])>1))return false;
+    if(f.own==='own'&&!owned(c))return false;if(f.own==='not'&&(owned(c)||!c.ownIds.length))return false;
     if(f.tag.length&&!f.tag.every(t=>s.tags.includes(t)||t.startsWith('イベント:')&&evOf(c)===t.slice(5)))return false;
     if(f.state==='done'&&!s.done)return false;if(f.state==='todo'&&s.done)return false;
     if(q&&!q.split(/\s+/).every(w=>hay(c).includes(w)))return false;
@@ -1531,7 +1499,7 @@ function badges(c){const b=[];if(isCh(c))b.push('<span class="bd ch">チャン�
 const qrMode=c=>c.series==='ワッチャプリマジ'||c.series==='アイプリバース';
 function qrBadge(c){const q=qrCount(c),t=qrs(c).length;
   return `<span class="own ${q&&q===t?'':q?'part':'none'}">${q&&q===t?ic('check'):''}QR ${q}/${t}</span>`}
-// カード：1まいのカードは「0まい／1まい／2まい」、パーツが分かれるものは「もってる数/ぜんぶ」
+// カード：1まいのカードは「もってる」の印、パーツが分かれるものは「もってる数/ぜんぶ」
 function ownBadge(c,n){
   if(!c.ownIds.length||c.series!=='おねがいアイプリ')return '';
   if(c.ownIds.length===1)return n?`<span class="own">${ic('check')}</span>`:'';
@@ -1615,7 +1583,7 @@ function renderHeader(){
   const chips=[{key:'__all',label:'ぜんぶ',list:pool,on:!searching&&U.grp==='__all'},...groups.map(g=>({key:g,label:g,list:pool.filter(c=>c.group===g),on:!searching&&U.grp===g}))];
   const af=[...U.f.chara.map(v=>['chara',v,v]),...U.f.attr.map(v=>['attr',v,v]),...U.f.tag.map(v=>['tag',v,'#'+v]),...U.f.rare.map(v=>['rare',v,v]),
     ...(U.f.chance?[['chance','1','チャンス']]:[]),...(U.f.qr?[['qr',U.f.qr,U.f.qr==='has'?'QRあり':'QRまだ']]:[]),
-    ...(U.f.own?[['own',U.f.own,{own:'もってる',not:'もってない',dup:'ダブり'}[U.f.own]]]:[]),...(U.f.state?[['state',U.f.state,U.f.state==='done'?'ゲームで使った':'まだ使ってない']]:[])];
+    ...(U.f.own?[['own',U.f.own,{own:'もってる',not:'もってない'}[U.f.own]]]:[]),...(U.f.state?[['state',U.f.state,U.f.state==='done'?'ゲームで使った':'まだ使ってない']]:[])];
   const canPick=pool.length>0,hasOwn=U.ser==='おねがいアイプリ'&&pool.some(c=>c.ownIds.length);
   hd.innerHTML=`${segHtml}
     ${pool.length&&U.ser!=='すべて'&&(groups.length>1||!MINE_SERS.includes(U.ser))?grpBtn(chips):''}
@@ -1906,7 +1874,7 @@ function closeZoom(){$('zoom').classList.remove('open','svmode');keepAwake(false
 function openCharaQr(i,kind){
   const l=myCharas(),ch=l[i];if(!ch)return;if(!ch[kind])kind=ch.save?'save':'fc';const a=ch[kind];if(!a)return;
   const z=$('zoom');z.classList.add('svmode');
-  z.innerHTML=`<div class="svzh">${svIcon(ch,i)}<div><b>${esc(ch.name||'マイキャラ')}</b><small>${kind==='fc'?'フレコ（フレンドコード）':'セーブカード'}</small></div></div>
+  z.innerHTML=`<div class="svzh">${svIcon(ch,i)}<div><b>${esc(ch.name||'マイキャラ')}</b><small>${kind==='fc'?'Webフレンドコード':'セーブカード'}</small></div></div>
     ${ch.save&&ch.fc?`<div class="zseg" role="group" aria-label="出すQR">${['save','fc'].map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${KIND[k].label}</button>`).join('')}</div>`:''}
     <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="${esc(ch.name||'')}の${KIND[kind].label}のQR"></div></div>
     ${useTag(KIND[kind].use,kind==='fc'?'このキャラをよびだせる':'')}
@@ -1950,52 +1918,22 @@ function artCrop(im,q){
   const d=Math.max(8,q.h*H*1.05),z=Math.min(4,Math.max(1,S0/d/base)),s=base*z;
   return {im,S:S0,base,z,x:(W/2-q.x*W)*s,y:(H/2-cy*H)*s};
 }
-// スクショから、QRの上にある名前の部分だけを切りだして文字を読む（QRそのものは送らない）
-function nameCrop(im,q,kind){
-  const W=im.naturalWidth,H=im.naturalHeight;
-  const [a,b]=kind==='fc'?[3.25,2.4]:[1.65,0.56];
-  const x0=Math.max(0,q.x-q.w*1.4),x1=Math.min(1,q.x+q.w*1.4),y0=Math.max(0,q.y-q.h*a),y1=Math.max(y0+0.01,q.y-q.h*b);
-  const sw=(x1-x0)*W,sh=(y1-y0)*H,sc=Math.min(2,1400/Math.max(sw,1));
-  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(sw*sc));cv.height=Math.max(1,Math.round(sh*sc));
-  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,x0*W,y0*H,sw,sh,0,0,cv.width,cv.height);
-  return cv.toDataURL('image/jpeg',0.85).split(',')[1];
-}
-// QRが1つだけのスクショなので、まず画像全体をそのまま読む（だめなときだけ、こまかく分けて探す）
-function decodeQuick(im){
-  if(typeof jsQR!=='function')return [];
-  const W=im.naturalWidth,H=im.naturalHeight,sc=Math.min(1,1200/Math.max(W,H)),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc));
-  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
-  const r=jsQR(g.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
-  if(!r||!r.location||!r.binaryData||!r.binaryData.length)return [];
-  const L=r.location,xs=[L.topLeftCorner.x,L.topRightCorner.x,L.bottomLeftCorner.x,L.bottomRightCorner.x],ys=[L.topLeftCorner.y,L.topRightCorner.y,L.bottomLeftCorner.y,L.bottomRightCorner.y];
-  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  return [{qr:btoa(String.fromCharCode(...r.binaryData)),x:(x0+x1)/2/w,y:(y0+y1)/2/h,w:(x1-x0)/w,h:(y1-y0)/h}];
-}
-// 読んだ文字から名前をえらぶ：「WEBセーブカード」の次の行。なければ、ひらがな・カタカナ・漢字の入った行
-function saveNameFrom(text){
-  const raw=String(text||'').normalize('NFKC').split(/\n/).map(t=>t.replace(/[^\p{L}\p{N}ー〜~・☆★♪]/gu,'').trim());
-  const ok=t=>t&&!/セーブ|WEB|カード|コード|フレンド|AIPRI|Verse|^ID/i.test(t);
-  const h=raw.findIndex(t=>/セーブカ|WEBセ/i.test(t));
-  const after=h>=0?raw.slice(h+1).filter(ok):[];
-  const jp=raw.filter(ok).filter(t=>/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(t));
-  return (after[0]||jp[0]||raw.filter(ok)[0]||'').slice(0,16);
-}
 function openCharaEdit(ch,first){
   const all=myCharas(),idx=ch?all.findIndex(x=>x.key===ch.key):all.length;
   const slot=k=>({qr:ch&&ch[k]?ch[k].qr:'',row:ch?ch[k]:null,im:null,q:null});
-  const st={name:ch?ch.name:'',thumb:ch?ch.thumb:'',slots:{save:slot('save'),fc:slot('fc')},reading:'',ocr:false,ocrP:null,msg:'',crop:null,busy:false,ask:false};
+  const st={name:ch?ch.name:'',thumb:ch?ch.thumb:'',slots:{save:slot('save'),fc:slot('fc')},reading:'',msg:'',crop:null,busy:false,ask:false};
   const tok='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const mine=()=>$('scrim').classList.contains('open')&&!!document.querySelector('#sheet [data-sv="'+tok+'"]');
   const keep=()=>{if(!mine())return;const f=$('svname');if(f)st.name=f.value};
   const slotBox=k=>{const s=st.slots[k],K=KIND[k];
-    return `<div class="slot ${s.qr?'ok':''}"><div class="slh"><b>${k==='fc'?'フレコ<small>（フレンドコード）</small>':'セーブカード'}</b>${useTag(K.use)}</div>
+    return `<div class="slot ${s.qr?'ok':''}"><div class="slh"><b>${k==='fc'?'Webフレンドコード':'セーブカード'}</b>${useTag(K.use)}</div>
       ${s.qr?`<div class="slok">${ic('check')}<span>${s.row&&s.row.qr===s.qr?'入っています':'QRを読みとりました'}</span>
           <label class="slbtn">とりかえる<input type="file" accept="image/&#42;" id="mf_${k}"></label><button class="slbtn" data-rm="${k}">外す</button></div>`
         :`<button class="wide pick slpick">${ic('camera')}${st.reading===k?'読みとり中…':K.label+'のスクショをえらぶ'}<input type="file" accept="image/&#42;" id="mf_${k}" ${st.reading?'disabled':''}></button>
           <p class="hint" style="margin:6px 2px 0">${K.how}</p>`}</div>`};
   const draw=()=>{
     const head=`<h3 data-sv="${tok}">${ch?`${esc(ch.name||'マイキャラ')}をへんしゅう`:'マイキャラをついか'}</h3>`;
-    if(st.ask){sheet(`${head}<p style="margin:0 0 4px;line-height:1.7">「${esc(ch.name||'マイキャラ')}」をこのアプリから消しますか？<br><span class="hint">セーブカードとフレコが消えます。ゲームのデータは消えません。あとでスクショからもう一度入れられます。</span></p>
+    if(st.ask){sheet(`${head}<p style="margin:0 0 4px;line-height:1.7">「${esc(ch.name||'マイキャラ')}」をこのアプリから消しますか？<br><span class="hint">セーブカードとWebフレンドコードが消えます。ゲームのデータは消えません。あとでスクショからもう一度入れられます。</span></p>
       <div class="row"><button id="svn">やめる</button><button class="ok" id="svy" style="background:#C9264C">消す</button></div>`,()=>{
       $('svn').onclick=()=>{st.ask=false;draw()};
       $('svy').onclick=async()=>{let n=0;try{for(const a of ch.rows){await gs('deleteQr',a.id);S.added=S.added.filter(x=>x!==a);n++}cacheAdded();closeSheet();refresh();toast('消しました')}
@@ -2012,8 +1950,8 @@ function openCharaEdit(ch,first){
     sheet(`${head}
       <div class="svform">${svIcon({name:st.name,thumb:st.thumb},idx)}
         <div class="icbtns"><label class="slbtn">${ic('camera')}${st.thumb?'アイコンをかえる':'アイコンの画像をえらぶ'}<input type="file" accept="image/&#42;" id="svicon"></label>
-          ${fcArt?`<button class="slbtn" id="svart">${ic('cards')}フレコの絵から</button>`:''}</div></div>
-      <h4>キャラの名前</h4><input class="field" type="text" id="svname" maxlength="16" value="${esc(st.name)}" placeholder="${st.ocr?'名前を読みとり中…':'例：ゆーたん'}" aria-label="キャラの名前">
+          ${fcArt?`<button class="slbtn" id="svart">${ic('cards')}カードの絵から</button>`:''}</div></div>
+      <h4>キャラの名前</h4><input class="field" type="text" id="svname" maxlength="16" value="${esc(st.name)}" placeholder="例：ゆーたん" aria-label="キャラの名前">
       ${slotBox('save')}${slotBox('fc')}
       ${st.msg?`<p class="svmsg">${esc(st.msg)}</p>`:''}
       <div class="row"><button id="svx">やめる</button><button class="ok" id="svsave" ${st.busy||st.reading?'disabled style="opacity:.4"':''}>${st.busy?'保存中…':'保存する'}</button></div>
@@ -2033,10 +1971,7 @@ function openCharaEdit(ch,first){
     st.slots[k]={...st.slots[k],qr:pick.qr,im:k==='fc'?im:null,q:k==='fc'?pick:null};
     // フレコのカードの絵から、アイコンを自動でつくる（アイコンがまだないとき）
     if(k==='fc'&&!st.thumb){const cr=artCrop(im,pick);if(cr)try{st.thumb=cropOut(cr)}catch(e){}}
-    const wantName=!st.name.trim();if(wantName)st.ocr=true;
     draw();toast(`${KIND[k].label}のQRを読みとりました`);
-    if(wantName)st.ocrP=(async()=>{let nm='';try{const t=await gs('ocrImages',[nameCrop(im,pick,k)]);nm=saveNameFrom(t&&t[0])}catch(err){}
-      keep();st.ocr=false;if(!st.name.trim()&&nm)st.name=nm;if(mine()&&!st.crop)draw()})();
   };
   const bindForm=()=>{
     $('svx').onclick=closeSheet;
@@ -2047,11 +1982,9 @@ function openCharaEdit(ch,first){
     if($('svart'))$('svart').onclick=()=>{keep();const cr=artCrop(st.slots.fc.im,st.slots.fc.q);if(cr){st.crop=cr;draw()}};
     if($('svdel'))$('svdel').onclick=()=>{keep();st.ask=true;draw()};
     $('svsave').onclick=async()=>{if(st.busy||st.reading)return;keep();
-      if(!st.slots.save.qr&&!st.slots.fc.qr){st.msg='セーブカードかフレコの、どちらかを入れてね。';draw();return}
+      if(!st.slots.save.qr&&!st.slots.fc.qr){st.msg='セーブカードかWebフレンドコードの、どちらかを入れてね。';draw();return}
       st.busy=true;st.msg='';draw();
       try{
-        // 名前の読みとり中に押したときは、読みとりが終わるのを待つ
-        if(st.ocr&&!st.name.trim()&&st.ocrP)await st.ocrP;
         const nm=st.name.trim()||('マイキャラ'+(idx+1));
         const clash=myCharas().find(x=>x.key===norm(nm)&&!(ch&&x.key===ch.key));
         if(clash){st.busy=false;st.msg=`「${clash.name}」はもういます。べつの名前にするか、「${clash.name}」の「スクショから入れる」から入れてね。`;draw();return}
@@ -2105,7 +2038,7 @@ function qrTight(it){if(it.q)return 'data:image/png;base64,'+it.q;if(it.qp)retur
 function backCard(c,it,big){
   const b=backOf(c);if(!b)return '';const q=it?qrTight(it):'';const B=b.box;
   return `<div class="cback ${big?'big':''}"><img class="cbimg" src="${esc(b.url)}" alt="${esc(c.name)}のカードのうら" referrerpolicy="no-referrer" onerror="this.closest('.cbsec,.cback').classList.add('nobk')">
-    <div class="cbq ${q?'':'none'}" style="left:${(B.x*100).toFixed(3)}%;top:${(B.y*100).toFixed(3)}%;width:${(B.w*100).toFixed(3)}%;height:${(B.h*100).toFixed(3)}%;padding:${q?(B.p*100).toFixed(3)+'%':'0'}">${q?`<img src="${q}" alt="フレカのQR">`:`<span>${ic('plus')}<small>QRを<br>つける</small></span>`}</div></div>`;
+    <div class="cbq ${q?'':'none'}" style="left:${(B.x*100).toFixed(3)}%;top:${(B.y*100).toFixed(3)}%;width:${(B.w*100).toFixed(3)}%;height:${(B.h*100).toFixed(3)}%;padding:${q?(B.p*100).toFixed(3)+'%':'0'}">${q?`<img src="${q}" alt="フレンドカードのQR">`:`<span>${ic('plus')}<small>QRを<br>つける</small></span>`}</div></div>`;
 }
 // ⑦ 関連＝正規化カード名が完全一致（キャラ違い・別弾・パラレル等）＋色ちがい等でベース名が一致（自分自身は key で除外）
 const FAM_COL=/(ピンク|ブルー|イエロー|グリーン|パープル|オレンジ|レッド|ホワイト|ブラック|ネイビー|ゴールド|シルバー|ミント|ラベンダー|アクア|スカイ|ベージュ|ブラウン|グレー|レインボー|ローズ|ライム|ターコイズ|クリーム|チェリー|サックス|ルビー|サファイア|エメラルド|アメジスト|ワイン|ボルドー|コーラル|ピーチ|スノー|ノワール|ブラン|ルージュ|シアン|マゼンタ|モノクロ)$/;
@@ -2190,7 +2123,7 @@ function renderView(){
     ${list.length?`${useBoard?board():plain()}
       ${c.series==='マイコーデ'?'<p class="hint" style="margin:6px 2px 0">QRの番号は、画像の左上から順です。</p>':''}`:''}
     ${!list.length&&!backOf(c)?`<div class="empty" style="padding:28px 10px"><b>このコーデのQRはまだありません</b>見つけたら「見つけたQRをつける」から追加できます。</div>`:''}
-    ${backOf(c)?(()=>{const bq=backQrOf(c);return `<div class="cbsec"><div class="cbh"><b>カードのうら</b>${useTag('verse','フレカ')}</div>
+    ${backOf(c)?(()=>{const bq=backQrOf(c);return `<div class="cbsec"><div class="cbh"><b>カードのうら</b>${useTag('verse','フレンドカード')}</div>
       <button class="cbbtn" id="vback" aria-label="${bq?'うらのQRを大きくする':'うらのQRをつける'}">${backCard(c,bq)}</button>
       <p class="hint" style="margin:8px 2px 0;text-align:center">${bq?'公式のうらの画像に、読みとったQRを重ねています。おすと大きくなります。':'公式の画像のQRはダミーです。カードのうらの写真やスクショを読ませると、QRのところだけ本物になります。'}</p></div>`})():''}
     <div class="tags">${s.tags.filter(t=>!sysTag(t)).map(t=>`<button class="tag" data-gotag="${esc(t)}">#${esc(t)}</button>`).join('')}<button class="tag add" id="vtag">${ic('plus')}タグ</button><label class="tag add" id="vpic">${ic('camera')}絵をかえる<input type="file" accept="image/&#42;" id="vpicf" hidden></label>
@@ -2481,7 +2414,7 @@ function openFilter(){
     const grp=(k,vals,lab=v=>v)=>`<div class="opts" data-k="${k}">${vals.map(v=>`<button class="opt" data-v="${esc(v)}" aria-pressed="${f[k].includes(v)}">${k==='chara'?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(lab(v))}</button>`).join('')}</div>`;
     const one=(id,vals,cur)=>`<div class="opts" id="${id}">${vals.map(([v,l])=>`<button class="opt" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
     sheet(`<h3>しぼりこみ</h3>
-      ${pool.some(c=>c.ownIds.length)?`<h4>もってる？</h4>${one('fo',[['','ぜんぶ'],['own','もってる'],['not','もってない'],['dup','ダブり']],f.own)}`:''}
+      ${pool.some(c=>c.ownIds.length)?`<h4>もってる？</h4>${one('fo',[['','ぜんぶ'],['own','もってる'],['not','もってない']],f.own)}`:''}
       ${ch.length?`<h4>キャラ</h4>${grp('chara',ch)}`:''}
       ${at.length?`<h4>属性</h4>${grp('attr',at)}`:''}
       ${rs.length?`<h4>レアリティ</h4>${grp('rare',rs)}`:''}
@@ -2683,10 +2616,10 @@ const ALL_QP=['フルコーデ','アウター','ワンピ','トップス','ボ�
 const pRoot=p=>String(p||'').replace(/[（(].*$/,'');
 const partBase=p=>String(p||'').split(':')[0];
 const partWho=p=>String(p||'').split(':').slice(1).join(':');
-const partLabel=p=>{const b=partBase(p),w=partWho(p);return b==='カード'?'フレカ'+(w?'（'+w+'）':''):b==='フレコ'?(w?w+'のWebフレンドコード':'Webフレンドコード'):(p||'QR')};
+const partLabel=p=>{const b=partBase(p),w=partWho(p);return b==='カード'?'フレンドカード'+(w?'（'+w+'）':''):b==='フレコ'?(w?w+'のWebフレンドコード':'Webフレンドコード'):(p||'QR')};
 // QRの使えるところ：フレコだけアイプリでもバースでも。カードのQR（コーデ・フレカ）はバースだけ
 const useOfPart=(p,isCard)=>partBase(p)==='フレコ'?useTag('both','キャラをよびだす'):useTag('verse',isCard||partBase(p)==='カード'?'キャラをよびだす':'きがえ');
-const cardLabel=it=>'フレカ'+(it.who?'（'+it.who+'）':'')+(it.no&&/-\d$/.test(it.no)?' '+('①②③④⑤⑥⑦⑧⑨'[+it.no.slice(-1)-1]||it.no.slice(-1)):'');
+const cardLabel=it=>'フレンドカード'+(it.who?'（'+it.who+'）':'')+(it.no&&/-\d$/.test(it.no)?' '+('①②③④⑤⑥⑦⑧⑨'[+it.no.slice(-1)-1]||it.no.slice(-1)):'');
 function openAdd(ctx){
   ctx=ctx||{};
   const c=ctx.coord||null,item=ctx.item||null;
@@ -2718,7 +2651,7 @@ function openAdd(ctx){
   const whoOpts=q=>{const b=partBase(q.part);
     if(b==='フレコ')return {ttl:'だれのWebフレンドコード？',none:'えらばない',l:myCharas().map(x=>x.name).filter(Boolean)};
     if(b==='カード'){const sers=isMy()||!CHARA_BY[o.series]?['おねがいアイプリ','ひみつのアイプリ','アイプリバース']:[o.series];
-      return {ttl:'だれのフレカ？（グミなどで、ほかのキャラのフレカがあるとき）',none:isMy()?'えらばない':'このカードのキャラ',l:[...new Set(sers.flatMap(x=>CHARA_BY[x]||[]).map(baseChara))].filter(Boolean)}}
+      return {ttl:'だれのフレンドカード？（グミなど、ほかのキャラのものがあるとき）',none:isMy()?'えらばない':'このカードのキャラ',l:[...new Set(sers.flatMap(x=>CHARA_BY[x]||[]).map(baseChara))].filter(Boolean)}}
     return null};
   // QRの近くの文字（アクセ・トップスなど）と、画像のコーデ名を読む
   const readLabels=async(im,fresh)=>{
@@ -2761,13 +2694,13 @@ function openAdd(ctx){
       ${o.qrs.map((q,i)=>`<div class="qpick">
         <div class="qloc">${q.loc?`<img src="${q.loc}" alt="画像の${esc(q.pos||'')}のQR">`:''}<span class="qno">${i+1}</span></div>
         <div><b class="qpos">${i+1}. ${esc(q.pos||'')}${q.pos?'の':''}QR</b>
-        ${item?`<div style="font-size:13px;margin-top:4px">${esc(partLabel(q.part))}につけます</div>`:`${q.lab?`<div class="hint" style="margin:2px 0 4px">${partBase(q.lab)==='フレコ'?`マイキャラの「${esc(partWho(q.lab))}」のフレコと同じQRです`:`画像の文字「${esc(partLabel(q.lab))}」から自動でえらびました`}</div>`:''}<div class="opts" data-i="${i}">${[...opts,...(q.part&&!opts.includes(pRoot(partBase(q.part)))?[pRoot(partBase(q.part))]:[])].map(p=>`<button class="opt" data-v="${p}" aria-pressed="${pRoot(partBase(q.part))===p}">${partLabel(p)}</button>`).join('')}</div>
+        ${item?`<div style="font-size:13px;margin-top:4px">${esc(partLabel(q.part))}につけます</div>`:`${q.lab?`<div class="hint" style="margin:2px 0 4px">${partBase(q.lab)==='フレコ'?`マイキャラの「${esc(partWho(q.lab))}」のWebフレンドコードと同じQRです`:`画像の文字「${esc(partLabel(q.lab))}」から自動でえらびました`}</div>`:''}<div class="opts" data-i="${i}">${[...opts,...(q.part&&!opts.includes(pRoot(partBase(q.part)))?[pRoot(partBase(q.part))]:[])].map(p=>`<button class="opt" data-v="${p}" aria-pressed="${pRoot(partBase(q.part))===p}">${partLabel(p)}</button>`).join('')}</div>
         ${q.part&&!['カード','フレコ'].includes(partBase(q.part))?`<div class="subnm"><small>よび名（なくてもOK）</small><input class="field sm" type="text" data-sub="${i}" value="${esc((String(q.part).match(/[（(](.*)[）)]$/)||[])[1]||'')}" placeholder="例：黒・金"></div>`:''}
         ${(()=>{const w=whoOpts(q);if(!w||(!w.l.length&&partBase(q.part)==='フレコ'))return '';const cur=partWho(q.part);
           return `<div class="who"><small>${esc(w.ttl)}</small><div class="opts" data-w="${i}">${[['',w.none],...w.l.map(x=>[x,x])].map(([v,l])=>`<button class="opt sm" data-v="${esc(v)}" aria-pressed="${cur===v}">${esc(l)}</button>`).join('')}</div></div>`})()}`}
         <button class="x" data-rm="${i}">このQRは入れない</button></div></div>`).join('')}
       ${o.qrs.length&&!tap?`${qrImg&&!item?`<button class="x" id="atagain" style="display:block;margin:2px auto 4px">読めなかったQRがある（画像をタップしてえらぶ）</button>`:''}<button class="wide pick ghostpick">${ic('camera')}${reading?'読みとり中…<span id="areadstep"></span>':'ほかの画像も読む'}<input type="file" accept="image/&#42;" id="afile" ${reading?'disabled':''}></button>`:''}
-      ${needCh()?`<label class="chk"><input type="checkbox" id="ach2" ${o.ch?'checked':''}>フレカのカードに「チャンス」マークがある</label>`:''}
+      ${needCh()?`<label class="chk"><input type="checkbox" id="ach2" ${o.ch?'checked':''}>フレンドカードに「チャンス」マークがある</label>`:''}
       ${!c&&!item&&!linked?`<div class="mytog"><button class="opt" id="amy" aria-pressed="${isMy()}">${isMy()?ic('check')+'マイコーデとして保存する':'じぶんで組み合わせた「マイコーデ」として保存'}</button></div>`:''}
       ${isMy()&&!c?`<h4>マイコーデの名前</h4><input class="field" type="text" id="aco" value="${esc(o.coord)}" placeholder="例：ゆずりの黒ドレス">
 `:''}
@@ -2886,7 +2819,7 @@ function openAdd(ctx){
           cacheAdded();build();closeSheet();
           if(!c&&!item){const lastId=S.added[S.added.length-1].id;const at=COORDS.find(x=>qrs(x).some(q=>q.addId===lastId)||x.addCard===lastId);
             if(at){shown=[at];openView(0)}}
-          toast((recs.length>1?`QRを${saved}こ保存しました`:'保存しました')+(toChara.length?`。${toChara.join('・')}のフレコはマイキャラにも入れました`:''));refresh();
+          toast((recs.length>1?`QRを${saved}こ保存しました`:'保存しました')+(toChara.length?`。${toChara.join('・')}のWebフレンドコードはマイキャラにも入れました`:''));refresh();
         }catch(err){console.error(err);logErr('save',err&&err.message||err,'QRの保存 '+saved+'こ目のあと');busy=false;if(saved){build();refresh()}draw();toast(saved?`${saved}こまで保存できました。のこりは電波を確認して、もう一度ためしてください`:'保存できませんでした。電波を確認して、もう一度ためしてください')}};
     })};
   draw();
@@ -3001,7 +2934,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-10k';
+const APP_VER='2026-12-10l';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
