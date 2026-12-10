@@ -61,7 +61,7 @@ async def main():
         k0=await E("shown[cur].key");await pg.click('#view .relc >> nth=0');await pg.wait_for_timeout(300)
         ck('関連をおすと開く',await E("shown[cur].key")!=k0)
         await E("(()=>{closeView();U.ser='おねがいアイプリ';U.grp='__all';refresh();const i=shown.findIndex(c=>qrs(c).some(hasQr));openView(i)})()");await pg.wait_for_timeout(300)
-        await E("(()=>{const i=shown.findIndex(c=>qrs(c).some(hasQr));cur=i;renderView()})()");await pg.wait_for_timeout(300)
+        await E("(()=>{const i=shown.findIndex(c=>qrs(c).some(hasQr));openView(i)})()");await pg.wait_for_timeout(300)
         # ⑪ 使えない
         await pg.click('#view .qbox[data-z] >> nth=0');await pg.wait_for_timeout(300)
         await pg.click('#zoom [data-ng="商標"]');await pg.wait_for_timeout(200)
