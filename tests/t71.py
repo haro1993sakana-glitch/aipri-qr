@@ -35,7 +35,7 @@ async def main():
             setTimeout(()=>o.withSuccessHandler(r=>{window.__in--;ok&&ok(r)}).withFailureHandler(e=>{window.__in--;ng&&ng(e)})[k](...a),120)}});
           google.script.run=mk(null,null)})()""")
         await pg.evaluate("""(()=>{U.ser='おねがいアイプリ';U.grp='__all';U.f.chara=['ぐみ'];U.tab='coords';refresh()})()""");await pg.wait_for_timeout(300)
-        await pg.click('#pickbtn');await pg.wait_for_timeout(200)
+        await pg.evaluate('togglePick()');await pg.wait_for_timeout(200)
         for i in range(5):
             await pg.click('#list .card[data-i="%d"]'%i);await pg.wait_for_timeout(60)
         print('bar',await pg.evaluate("document.querySelector('#pickbar').innerText.replace(/\\n/g,' ')"))

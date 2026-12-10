@@ -30,7 +30,7 @@ async def main():
         # ぐみでしぼる
         await pg.evaluate("""(()=>{U.ser='おねがいアイプリ';U.grp='__all';U.f.chara=['ぐみ'];U.tab='coords';refresh()})()""");await pg.wait_for_timeout(300)
         print('しぼった',await pg.evaluate("shown.length"),await pg.evaluate(st))
-        await pg.click('#pickbtn');await pg.wait_for_timeout(300);print('えらぶ ON',await pg.evaluate(st))
+        await pg.evaluate('togglePick()');await pg.wait_for_timeout(300);print('えらぶ ON',await pg.evaluate(st))
         for i in [0,1,2]:
             await pg.click('#list .card[data-i="%d"]'%i);await pg.wait_for_timeout(120)
         print('3まいタップ',await pg.evaluate(st))
@@ -52,7 +52,7 @@ async def main():
         await pg.click('#ownbtn');await pg.wait_for_timeout(200);print('もってるモード',await pg.evaluate(st),await pg.evaluate("U.editing"))
         await pg.evaluate("scrollTo(0,0)");await pg.wait_for_timeout(300)
         await pg.click('#ownbtn');await pg.wait_for_timeout(200)
-        await pg.click('#pickbtn');await pg.wait_for_timeout(200);print('もどる',await pg.evaluate(st))
+        await pg.evaluate('togglePick()');await pg.wait_for_timeout(200);print('もどる',await pg.evaluate(st))
         # 下のメニューで別の画面へ → えらぶは終わる、えらんだものはのこる
         print('えらぶ中の下のメニュー',await pg.evaluate("getComputedStyle(document.querySelector('nav.bottom')).display"),'pick',await pg.evaluate("U.pick.size"))
         await pg.evaluate("(()=>{U.tab='coords';refresh()})()");await pg.wait_for_timeout(200)

@@ -23,9 +23,9 @@ async def main():
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto('http://localhost:8767/index.html');await pg.wait_for_selector('.card',timeout=120000);await pg.wait_for_timeout(4000)  # はじめの読みこみ（pull）が終わるのを待つ
         E=pg.evaluate
-        # 上のタブは5つ・下のメニュー
+        # 上のタブは6つ（12b でついか）・下のメニュー
         seg=await E("[...document.querySelectorAll('#seg button')].map(b=>b.textContent.trim())")
-        ck('上のタブは5つ',seg==['すべて','ひみつ','おねがい','プリマジ','バース'],seg)
+        ck('上のタブは6つ',seg==['すべて','ひみつ','おねがい','プリマジ','バース','ついか'],seg)
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
         ck('下のメニュー',nav==['図鑑','お気に入り','＋','マイキャラ','フレンドカード'],nav)
         # スワイプの行き先に マイキャラ・マイコーデ が入らない
