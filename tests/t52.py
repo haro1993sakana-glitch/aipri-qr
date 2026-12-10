@@ -26,7 +26,7 @@ async def main():
         await pg.goto('http://localhost:8767/index.html');await pg.wait_for_selector('.card',timeout=120000)
         # マイキャラ（下のメニュー）
         await pg.click('#tabs [data-t="chara"]');await shot(pg,'01empty')
-        print('nav',await pg.evaluate("[U.tab,U.ser,document.querySelector('#tabs [aria-current]').dataset.t,document.querySelector('#seg [aria-pressed=true]').textContent]"))
+        print('nav',await pg.evaluate("[U.tab,U.ser,document.querySelector('#tabs [aria-current]').dataset.t,(document.querySelector('#seg [aria-pressed=true]')||{textContent:'(上のタブなし)'}).textContent]"))
         # ももたん：セーブカード＋フレコ
         await pg.click('#mcadd')
         await pg.evaluate("window.__ocr=['ILE\\nWEBセーブカード\\nももたん']")
@@ -56,7 +56,7 @@ async def main():
         res=await pg.evaluate("""(async()=>{const im=document.querySelector('#zoom.open .holo img');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
           const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return {same:!!q&&btoa(String.fromCharCode(...q.binaryData))===myCharas()[0].fc.qr,ver:q&&q.version,use:document.querySelector('#zoom .use').textContent}})()""")
         print('zoom fc',res)
-        print('one qr only',await pg.evaluate("document.querySelectorAll('#zoom img[alt=QR]').length"));await pg.click('#zx');await pg.click('#mcsv');await shot(pg,'06zoomsave')
+        print('one qr only',await pg.evaluate("document.querySelectorAll('#zoom img[alt=QR]').length"));await pg.click('#zx');await pg.click('#svtop');await shot(pg,'06zoomsave')
         print('zoom save title',await pg.evaluate("[document.querySelector('#zoom .svzh small').textContent,document.querySelector('#zoom .use').textContent]"))
         await pg.click('#zx')
         # なまえをかえる（ほかの行もそろう）

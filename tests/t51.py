@@ -51,8 +51,8 @@ async def main():
         OFF['v']=True;await ctx.set_offline(True)
         await pg.reload();await pg.wait_for_timeout(800)
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(500)
-        print('offline charas',await pg.evaluate("[...document.querySelectorAll('.mctabs [data-k] span')].map(b=>b.textContent)"),await pg.evaluate("document.querySelectorAll('.fcc[data-id],#mcsv').length"))
-        await pg.click('#mcsv');await pg.wait_for_timeout(500)
+        print('offline charas',await pg.evaluate("[...document.querySelectorAll('.mctabs [data-k] span')].map(b=>b.textContent)"),await pg.evaluate("document.querySelectorAll('.fcc[data-id],#svtop:not([hidden])').length"))
+        await pg.click('#svtop');await pg.wait_for_timeout(500)
         print('offline QR same',await pg.evaluate("""(async()=>{const im=document.querySelector('#zoom.open .holo img');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
           const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return !!q&&btoa(String.fromCharCode(...q.binaryData))==='%s'})()"""%OLDQR))
         src=await pg.evaluate("document.querySelector('#zoom.open .holo img').src")
