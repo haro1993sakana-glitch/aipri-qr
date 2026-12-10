@@ -104,11 +104,20 @@
   .gmore{height:1px}
   .subnm{margin-top:6px}.subnm small{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}.field.sm{padding:8px 10px;font-size:14px}
   .coltitle{font-size:17px;margin:2px 2px 10px}
-  .mctabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px}
-  .mctabs button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:5px 12px 5px 5px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule);font-weight:800;font-size:13px}
+  .mctabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 6px;margin-bottom:6px}
+  .mctabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:4px 10px 4px 5px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule);font-weight:800;font-size:12.5px}
+  .mctabs button[data-k="__all"]{padding:5px 12px}
+  .mctabs button small{font-size:10.5px;opacity:.7;font-variant-numeric:tabular-nums}
   .mctabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
-  .mctabs .mctadd{padding:8px 10px}
-  .mctabs .svic{width:28px;height:28px;font-size:13px}
+  .mctabs .mcmore{padding:5px 11px;background:var(--paper);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,white)}
+  .mctabs .svic{width:24px;height:24px;font-size:12px}
+  .mcplist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;margin:6px 0}
+  .mcpi{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:8px 12px;background:var(--paper);text-align:left;font-weight:800;font-size:14px}
+  .mcpi[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .mcpi small{margin-left:auto;font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+  .mcpi .svic{width:30px;height:30px;font-size:13px}
+  .fclock{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:13px;font-weight:700}
+  .fclock small{font-size:11px;color:var(--mute)}
   .mchead{display:flex;align-items:center;gap:8px;margin:4px 2px}.mchead b{font-size:19px}
   .mch4{margin:10px 2px 6px;font-size:14px}
   .fcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -120,9 +129,11 @@
   .mchead small{margin-left:auto;color:var(--mute);font-size:12px}
   .fcc b{font-size:11px;line-height:1.3}.fcc small{font-size:10px;color:var(--mute)}
   .fcc.add{justify-content:center;color:var(--mute);min-height:110px}
-  .mcsave{margin-top:22px;opacity:.85}.mcsave .mqb{width:100%}
+  .mcsave{margin-top:22px;opacity:.9;display:flex;flex-direction:column;gap:8px}.mcsave .mqb{width:100%}
+  .mcsave h4{margin:0 2px;font-size:12px;color:var(--mute);font-weight:800}
   .fcprev{width:50%;margin:0 auto 8px}.fcprev img{width:100%}
-  nav.bottom .navadd span{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-size:28px;font-weight:700;line-height:1;margin-top:-6px;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
+  nav.bottom .navadd{padding:0;overflow:visible}
+  nav.bottom .navadd span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-size:25px;font-weight:700;line-height:1;margin-top:-2px;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
   .qbox.selable .in{outline:3px dashed #C9264C;outline-offset:-3px}.qbox.selable.on .in{outline-style:solid;background:#FFE4EC}
   .selck{position:absolute;right:6px;top:6px;z-index:2;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #C9264C;display:flex;align-items:center;justify-content:center;color:#fff}
   .qbox.on .selck,.on>.selck{background:#C9264C}.selck svg.i{width:14px;height:14px;stroke-width:3}
@@ -168,12 +179,12 @@
   .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 
   /* ---------- bottom bar ---------- */
-  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:1fr 1fr 48px 1fr 1fr;
     background:color-mix(in srgb,var(--sleeve) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border-top:1px solid var(--rule);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
-  nav.bottom button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;
-    font-size:11px;font-weight:700;color:var(--mute)}
-  nav.bottom svg.i{width:23px;height:23px}
+    border-top:1px solid var(--rule);padding:4px 5px calc(env(safe-area-inset-bottom) + 4px)}
+  nav.bottom button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px 4px;
+    font-size:clamp(9px,2.5vw,10.5px);font-weight:700;line-height:1.1;letter-spacing:-.03em;white-space:nowrap;min-width:0;overflow:hidden;color:var(--mute)}
+  nav.bottom svg.i{width:21px;height:21px}
   .manual{padding:4px 2px 24px}
   .manual>p.lead{font-size:14px;line-height:1.7;color:var(--ink);margin:4px 0 14px}
   .manual details{background:var(--sleeve);border-radius:var(--r-md);box-shadow:0 0 0 1px var(--rule);margin-bottom:10px;overflow:hidden}
@@ -608,11 +619,12 @@
   .empty b{color:var(--ink)}
 
   /* 下のメニュー：うかぶカプセル */
-  nav.bottom{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);border-top:0;border-radius:28px;
-    background:rgba(255,255,255,.9);box-shadow:0 12px 30px -12px rgba(236,74,147,.45),0 0 0 1px var(--rule);padding:6px}
-  nav.bottom button{border-radius:22px;padding:7px 0 6px;color:var(--mute);transition:background .15s}
+  nav.bottom{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);border-top:0;border-radius:26px;
+    background:rgba(255,255,255,.9);box-shadow:0 12px 30px -12px rgba(236,74,147,.45),0 0 0 1px var(--rule);padding:4px 5px}
+  nav.bottom button{border-radius:20px;padding:5px 2px 4px;color:var(--mute);transition:background .15s}
   nav.bottom button[aria-current="page"]{color:var(--accent);background:#FFEAF3}
   nav.bottom button[aria-current="page"] svg.i{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+  @media(max-width:350px){nav.bottom button{font-size:8.5px;letter-spacing:-.05em}}
   main{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
   .toast{background:var(--ink);bottom:calc(env(safe-area-inset-bottom) + 96px);box-shadow:0 10px 20px -10px rgba(75,44,70,.6)}
 
@@ -717,7 +729,8 @@
   .use.both{background:#FFE3F0;color:#C2186B}
   .use.verse{background:#E8F1FF;color:#2D63C8}
   .use.game{background:#EEEAFF;color:#5B45D6}
-  #zoom.svmode{gap:14px}
+  #zoom.svmode{gap:12px;overflow-y:auto;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+  #zoom.svmode .rel{width:100%;max-width:440px;margin:4px 0 0}
   #zoom.svmode .holo img{width:min(84vw,52vh,440px)}
   .svzh{display:flex;align-items:center;gap:14px}
   .svzh .svic{width:58px;height:58px;font-size:24px;box-shadow:0 0 0 3px #fff,0 0 0 5px #FFD1E5}
@@ -1682,67 +1695,112 @@ function charaQrUrl(b64){
   }catch(e){QR_CACHE[k]=kept[b64]||''}
   return QR_CACHE[k];
 }
+const fcWho=a=>String((a&&(a.chara||a.name))||'').trim();
+const MC_TOP=6;
+function charaChipIcon(name,accMap){const hit=accMap.get(name);return hit?svIcon(hit.ch,hit.i):`<span class="svic" style="${cvar(name)};background:var(--c,#C9AEFF)">${esc([...(name||'？')][0])}</span>`}
 function renderCharas(el){
-  const l=myCharas();l.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
-  if(!l.length){el.innerHTML=`<div class="empty"><b>マイキャラはまだいません</b></div><button class="ghost" id="mcadd">${ic('plus')}マイキャラをたす</button>`;$('mcadd').onclick=()=>openCharaEdit(null);return}
-  const acc=new Set(l.map(x=>x.name));
-  const fcs=l.flatMap(ch=>ch.rows.filter(a=>kindOf(a)==='fc').map(a=>({a,ch})));
-  const offi=[...new Set(fcs.map(x=>x.a.chara).filter(x=>x&&!acc.has(x)))];
-  // タブ：マイキャラ（セーブデータ）＋ 公式キャラ（いのり・ぐみ…）
-  const tabs=[...l.map((ch,i)=>({k:'a:'+ch.name,label:ch.name||'マイキャラ',ic:svIcon(ch,i),ch})),...offi.map(x=>({k:'c:'+x,label:x,ic:`<span class="svic" style="${cvar(x)};background:var(--c,#C9AEFF)">${esc([...x][0])}</span>`,chara:x}))];
-  let t=tabs.find(x=>x.k===U.mcSel)||tabs[0];
-  const rows=t.ch?fcs.filter(x=>x.ch===t.ch&&(!x.a.chara||x.a.chara===t.ch.name)):fcs.filter(x=>x.a.chara===t.chara);
-  el.innerHTML=`<div class="mctabs">${tabs.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${x.k===t.k}">${x.ic}<span>${esc(x.label)}</span></button>`).join('')}<button class="mctadd" id="mcadd" aria-label="マイキャラをたす">${ic('plus')}</button></div>
-    <div class="mchead"><b>${esc(t.label)}</b>${t.ch?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}<small>${rows.length}コーデ</small></div>
-    <div class="fcgrid">${rows.map(({a,ch})=>`<button class="fcc" data-id="${esc(a.id)}"><span class="fcph">${a.thumb?`<img src="${esc(a.thumb)}" alt="">`:`<span class="ph">${esc(a.coord||'コーデ')}</span>`}</span><b>${esc(a.coord||'なまえなし')}</b>${t.ch?(a.chara?`<small>${esc(a.chara)}</small>`:''):`<small>${esc(ch.name)}</small>`}</button>`).join('')}
+  const accs=myCharas();accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
+  const accMap=new Map(accs.map((ch,i)=>[ch.name,{ch,i}]));
+  const fcs=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(a=>{const who=fcWho(a);
+    const ch=accs.find(x=>x.rows.includes(a))||accs[0]||{name:a.name||who||'マイキャラ',thumb:a.thumb||'',rows:[a]};return {a,ch,who}});
+  if(!accs.length&&!fcs.length){
+    el.innerHTML=`<div class="empty"><b>マイキャラはまだいません</b></div><div class="mybtns"><button class="wide pink" id="fcadd">${ic('plus')}コーデをたす</button><button class="wide ghostpick" id="mcadd">${ic('plus')}マイキャラをたす</button></div>`;
+    $('fcadd').onclick=()=>editFc(null,null,'',false);$('mcadd').onclick=()=>openCharaEdit(null);return;
+  }
+  const cntMap=new Map();
+  fcs.forEach(x=>{if(x.who)cntMap.set(x.who,(cntMap.get(x.who)||0)+1)});
+  const charaList=[...cntMap.entries()].map(([name,count])=>({name,count,k:'c:'+name,acc:accMap.get(name)||null}))
+    .sort((a,b)=>(b.count-a.count)||((a.acc?0:1)-(b.acc?0:1))||a.name.localeCompare(b.name,'ja'));
+  let sel=U.mcSel||'__all';if(sel.startsWith('a:'))sel='c:'+sel.slice(2);
+  const active=charaList.find(x=>x.k===sel)||null;
+  let vis=charaList.slice(0,MC_TOP);
+  if(active&&!vis.includes(active))vis=[...charaList.slice(0,Math.max(0,MC_TOP-1)),active];
+  const moreN=charaList.length-vis.length;
+  const rows=active?fcs.filter(x=>x.who===active.name):fcs;
+  const setSel=k=>{U.mcSel=k;ls.set('aipri5-mcsel',k);renderMain()};
+  const openMore=()=>sheet(`<h3>キャラをえらぶ（${charaList.length}人）</h3><div class="mcplist">
+    <button class="mcpi" data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${fcs.length}コーデ</small></button>
+    ${charaList.map(x=>`<button class="mcpi" data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap)}<span>${esc(x.name)}</span><small>${x.count}コーデ</small></button>`).join('')}</div>
+    <div class="row"><button id="mcpc">とじる</button></div>`,()=>{
+    $('sheet').querySelectorAll('.mcpi').forEach(b=>b.onclick=()=>{closeSheet();setSel(b.dataset.k)});
+    $('mcpc').onclick=closeSheet});
+  const saveHtml=active&&active.acc
+    ?(active.acc.ch.save?`<button class="mqb save" id="mcsv">${ic('qr')}<span><b>セーブデータ</b><small>ゲーム機でログイン</small></span></button>`
+      :`<button class="mqb add" id="mcsva">${ic('plus')}<span><b>セーブデータ</b><small>スクショから入れる</small></span></button>`)
+    :`${accs.length?`<h4>セーブデータ</h4>`:''}${accs.map((ch,i)=>ch.save
+      ?`<button class="mqb save" data-svi="${i}">${ic('qr')}<span><b>${esc(ch.name||'マイキャラ')}</b><small>ゲーム機でログイン</small></span></button>`
+      :`<button class="mqb add" data-sva="${i}">${ic('plus')}<span><b>${esc(ch.name||'マイキャラ')}</b><small>セーブデータをスクショから入れる</small></span></button>`).join('')}
+      <button class="mqb add" id="mcadd">${ic('plus')}<span><b>セーブデータ・マイキャラをたす</b><small>新しいアカウントやセーブカード</small></span></button>`;
+  el.innerHTML=`<div class="mctabs">
+      <button data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${fcs.length}</small></button>
+      ${vis.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap)}<span>${esc(x.name)}</span><small>${x.count}</small></button>`).join('')}
+      ${moreN>0?`<button class="mcmore" id="mcmore">＋ほか${moreN}人</button>`:''}
+    </div>
+    <div class="mchead"><b>${esc(active?active.name:'ぜんぶ')}</b>${active&&active.acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}<small>${rows.length}コーデ</small></div>
+    <div class="fcgrid">${rows.map(({a})=>{const who=fcWho(a);return `<button class="fcc" data-id="${esc(a.id)}"><span class="fcph">${a.thumb?`<img src="${esc(a.thumb)}" alt="">`:`<span class="ph">${esc(a.coord||'コーデ')}</span>`}</span><b>${esc(a.coord||'なまえなし')}</b>${!active&&who?`<small>${esc(who)}</small>`:''}</button>`}).join('')}
       <button class="fcc add" id="fcadd"><span class="fcph">${ic('plus')}</span><b>コーデをたす</b></button></div>
-    ${t.ch?`<div class="mcsave">${t.ch.save?`<button class="mqb save" id="mcsv">${ic('qr')}<span><b>セーブデータ</b><small>ゲーム機でログイン</small></span></button>`:`<button class="mqb add" id="mcsva">${ic('plus')}<span><b>セーブデータ</b><small>スクショから入れる</small></span></button>`}</div>`:''}`;
-  el.querySelectorAll('.mctabs [data-k]').forEach(b=>b.onclick=()=>{U.mcSel=b.dataset.k;ls.set('aipri5-mcsel',U.mcSel);renderMain()});
-  $('mcadd').onclick=()=>openCharaEdit(null);
-  if($('mced'))$('mced').onclick=()=>openCharaEdit(t.ch);
+    <div class="mcsave">${saveHtml}</div>`;
+  el.querySelectorAll('.mctabs [data-k]').forEach(b=>b.onclick=()=>setSel(b.dataset.k));
+  if($('mcmore'))$('mcmore').onclick=openMore;
+  if($('mcadd'))$('mcadd').onclick=()=>openCharaEdit(null);
+  if($('mced')&&active&&active.acc)$('mced').onclick=()=>openCharaEdit(active.acc.ch);
   const rowOf=id=>fcs.find(x=>x.a.id===id);
-  el.querySelectorAll('.fcc[data-id]').forEach(b=>{b.onclick=()=>{const r=rowOf(b.dataset.id);if(r)openOneQr(r.ch,l.indexOf(r.ch),r.a)};
+  el.querySelectorAll('.fcc[data-id]').forEach(b=>{b.onclick=()=>{const r=rowOf(b.dataset.id);if(r)openOneQr(r.ch,accs.indexOf(r.ch),r.a)};
     let tm=0;b.addEventListener('touchstart',()=>{tm=setTimeout(()=>{tm=0;const r=rowOf(b.dataset.id);if(r)editFc(r.ch,r.a)},600)},{passive:true});
     ['touchend','touchmove','touchcancel'].forEach(ev=>b.addEventListener(ev,()=>{if(tm){clearTimeout(tm);tm=0}},{passive:true}))});
-  $('fcadd').onclick=()=>editFc(t.ch||l[0],null,t.chara||'');
-  if($('mcsv'))$('mcsv').onclick=()=>openOneQr(t.ch,l.indexOf(t.ch),t.ch.save);
-  if($('mcsva'))$('mcsva').onclick=()=>{openCharaEdit(t.ch);const f=$('mf_save');if(f)f.click()};
+  $('fcadd').onclick=()=>active?editFc(active.acc?active.acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,'',false);
+  if($('mcsv')&&active&&active.acc)$('mcsv').onclick=()=>openOneQr(active.acc.ch,active.acc.i,active.acc.ch.save);
+  if($('mcsva')&&active&&active.acc)$('mcsva').onclick=()=>{openCharaEdit(active.acc.ch);const f=$('mf_save');if(f)f.click()};
+  el.querySelectorAll('[data-svi]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.svi];if(ch)openOneQr(ch,+b.dataset.svi,ch.save)});
+  el.querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}});
 }
 // ⑭ QRは1つだけ大きく出す（となりのQRをまちがえて読ませないよう、ほかは出さない）
 function openOneQr(ch,i,a){
   const kind=kindOf(a),z=$('zoom');z.classList.add('svmode');
-  z.innerHTML=`<div class="svzh">${svIcon(ch,i)}<div><b>${esc(kind==='fc'?(a.coord||a.chara||ch.name||''):(ch.name||'マイキャラ'))}</b><small>${kind==='fc'?'Webフレンドコード'+(a.chara?'・'+esc(a.chara):''):'セーブデータ'}</small></div></div>
+  const who=kind==='fc'?fcWho(a):(ch&&ch.name||'');
+  const accs=myCharas(),accMap=new Map(accs.map((x,j)=>[x.name,{ch:x,i:j}]));
+  const icon=kind==='fc'?charaChipIcon(who,accMap):svIcon(ch,i);
+  const fcObj=kind==='fc'?fcCoords().find(x=>x.key==='FC:'+a.id):null;
+  z.innerHTML=`<div class="svzh">${icon}<div><b>${esc(kind==='fc'?(a.coord||who||''):(ch.name||'マイキャラ'))}</b><small>${kind==='fc'?'Webフレンドコード'+(who?'・'+esc(who):''):'セーブデータ'}</small></div></div>
     <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>
     ${useTag(KIND[kind].use)}
-    <div class="zs">${kind==='fc'?`<button id="zed">${ic('pen')}なおす</button>`:''}<button id="zx">${ic('x')}とじる</button></div>`;
-  z.classList.add('open');keepAwake(true);$('zx').onclick=closeZoom;if($('zed'))$('zed').onclick=()=>{closeZoom();editFc(ch,a)};
+    <div class="zs">${kind==='fc'?`<button id="zed">${ic('pen')}なおす</button>`:''}<button id="zx">${ic('x')}とじる</button></div>
+    ${fcObj?relSectionHtml(fcObj):''}`;
+  z.classList.add('open');z.scrollTop=0;keepAwake(true);$('zx').onclick=closeZoom;if($('zed'))$('zed').onclick=()=>{closeZoom();editFc(ch,a)};
+  z.querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
 }
-// Webフレンドコードをたす・なおす：名前（コーデ）と、だれ（マイキャラ・公式キャラ）
-function editFc(ch,row,preChara){
+// Webフレンドコードをたす・なおす：名前（コーデ）と、キャラ（選択中のキャラがあれば自動紐づけ）
+function editFc(ch,row,preChara,lockChara){
   const accs=myCharas();
-  const o={qr:row?row.qr:'',coord:row?(row.coord||''):'',chara:row?(row.chara||''):(preChara||''),acc:ch?ch.name:(accs[0]&&accs[0].name)||'',thumb:row?(row.thumb||''):''};let busy=false,reading=false;
-  const whoL=[...new Set([...accs.map(x=>x.name).filter(Boolean),...CHARAS.map(baseChara)])];
+  const fcRows=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(fcWho).filter(Boolean);
+  const o={qr:row?row.qr:'',coord:row?(row.coord||''):'',chara:row?(fcWho(row)):(preChara||''),thumb:row?(row.thumb||''):''};let busy=false,reading=false;
+  const whoL=[...new Set([...accs.map(x=>x.name).filter(Boolean),...fcRows,...CHARAS.map(baseChara),...userCharas(),...(o.chara?[o.chara]:[])])];
   const draw=()=>{const keepY=$('scrim').classList.contains('open')?$('sheet').scrollTop:0;
+    const locked=!!(lockChara&&o.chara&&!row);
     sheet(`<h3>${row?'コーデをなおす':'コーデをたす'}</h3>
       <div class="fcedit"><label class="fcph big">${o.thumb?`<img src="${esc(o.thumb)}" alt="">`:`<span class="ph">${ic('camera')}<br>コーデの写真</span>`}<input type="file" accept="image/&#42;" id="fcp" hidden></label>
         <div class="fcqr">${o.qr?`<img src="${charaQrUrl(o.qr)}" alt="QR">`:'<span class="ph">QRまだ</span>'}</div></div>
       <button class="wide pick ${o.qr?'ghostpick':'pink'}">${ic('qr')}${reading?'読みとり中…':o.qr?'Webフレンドコードをえらびなおす':'Webフレンドコードのスクショを読む'}<input type="file" accept="image/&#42;" id="fcf" ${reading?'disabled':''}></button>
       <h4>コーデのなまえ</h4><input class="field" id="fcn" type="text" value="${esc(o.coord)}" placeholder="例：フレッシュレモンピンク">
-      <h4>だれが着てる？</h4><div class="opts" id="fcw">${whoL.map(x=>`<button class="opt sm" data-v="${esc(x)}" aria-pressed="${o.chara===x}">${esc(x)}</button>`).join('')}</div>
-      ${accs.length>1?`<h4>どのセーブデータ？</h4><div class="opts" id="fca">${accs.map(x=>`<button class="opt sm" data-v="${esc(x.name)}" aria-pressed="${o.acc===x.name}">${esc(x.name)}</button>`).join('')}</div>`:''}
+      ${locked?`<div class="fclock"><span>キャラ：<b>${esc(o.chara)}</b></span><small>自動で紐づきます</small></div>`
+        :`<h4>キャラ</h4><div class="opts" id="fcw">${whoL.map(x=>`<button class="opt sm" data-v="${esc(x)}" aria-pressed="${o.chara===x}">${esc(x)}</button>`).join('')}</div>
+          <input class="field sm" type="text" id="fcwx" value="${esc(o.chara&&!whoL.includes(o.chara)?o.chara:'')}" placeholder="ほかのキャラ名を入れる" style="margin-top:6px">`}
       <div class="row">${row?`<button class="danger" id="fcdel">消す</button>`:`<button id="fcc">やめる</button>`}<button class="ok" id="fcok" ${o.qr&&!busy?'':'disabled style="opacity:.4"'}>${busy?'保存中…':'保存'}</button></div>`,()=>{
-      if(keepY)$('sheet').scrollTop=keepY;const keep=()=>{o.coord=$('fcn').value.trim()};
+      if(keepY)$('sheet').scrollTop=keepY;
+      const keep=()=>{o.coord=$('fcn').value.trim();if($('fcwx')){const xv=$('fcwx').value.trim();if(xv)o.chara=xv}};
       $('fcp').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();try{const im=await readImage(f),u=smallPic(im);if(u){o.thumb=u;draw()}else toast('この写真は大きすぎました')}catch(err){toast('写真を開けませんでした')}};
       $('fcf').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();reading=true;draw();
         try{const im=await readImage(f);let got=await decodeAllPlus(im,()=>{});
           if(!got.length){for(const bb of [0,-30,30]){const cl=await cleanImage(im,bb);if(cl){got=await decodeAllPlus(cl,()=>{});if(got.length)break}}}
           reading=false;if(got.length){o.qr=got[0].qr;toast('読みとりました')}else toast('QRを読みとれませんでした');draw()}catch(err){reading=false;draw();toast('画像を開けませんでした')}};
-      $('fcw').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();o.chara=o.chara===b.dataset.v?'':b.dataset.v;draw()};
-      if($('fca'))$('fca').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();o.acc=b.dataset.v;draw()};
+      if($('fcw'))$('fcw').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();o.chara=o.chara===b.dataset.v?'':b.dataset.v;draw()};
+      if($('fcwx'))$('fcwx').oninput=e=>{const v=e.target.value.trim();o.chara=v;$('sheet').querySelectorAll('#fcw .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))};
       if($('fcc'))$('fcc').onclick=closeSheet;
       if($('fcdel'))$('fcdel').onclick=()=>{closeSheet();deleteAdded([row.id])};
       $('fcok').onclick=async()=>{if(!o.qr||busy)return;keep();busy=true;draw();
-        const pay={series:CHARA_SER,name:o.acc,coord:o.coord,part:'フレコ',chara:o.chara,link:'',qr:o.qr,photo:'',thumb:o.thumb,group:'',ch:false};
+        const accMatch=accs.find(x=>x.name===o.chara);
+        const saveName=accMatch?accMatch.name:(row&&row.name?row.name:(accs[0]&&accs[0].name)||o.chara||'マイキャラ');
+        const pay={series:CHARA_SER,name:saveName,coord:o.coord,part:'フレコ',chara:o.chara,link:'',qr:o.qr,photo:'',thumb:o.thumb,group:'',ch:false};
         try{if(row){pay.id=row.id;await gs('addQr',pay);Object.assign(row,pay)}else{const id=await gs('addQr',pay);S.added=[...(S.added||[]),{...pay,id,created:Date.now()}]}
           cacheAdded();build();closeSheet();refresh();toast('保存しました')}catch(err){busy=false;draw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}};
     })};
@@ -1970,22 +2028,47 @@ function famBase(c){const n=relName(c);if(!n)return '';
   return famIndex().find(b=>{if(!n.startsWith(b))return false;const t=n.slice(b.length);return !t||(FAM_COL.test(t)&&t.replace(FAM_COL,'')==='')||t.length<=5})||''}
 // 真ん中の絵のうち、じぶんで入れたもの（絵をかえる・カードの写真）の行
 const picIdOf=c=>{const r=(S.added||[]).find(a=>a.part==='絵'&&a.link===c.key);return r?r.id:(c.addCard||'')};
+function fcCoords(){
+  const l=myCharas();
+  return (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc'&&String(a.coord||'').trim()).map(a=>{
+    const who=fcWho(a);
+    const ch=l.find(x=>x.rows.includes(a))||l[0]||{name:a.name||who||'マイキャラ',thumb:a.thumb||'',rows:[a]};
+    return {key:'FC:'+a.id,series:CHARA_SER,group:'マイキャラ',name:a.coord.trim(),chara:who,img:'',cardImg:a.thumb||'',myPic:'',look:'',mylook:'',cardArt:null,itemArt:null,ownIds:[],cardQrs:[],parts:[],_fc:a,_ch:ch};
+  });
+}
+const allRelPool=()=>COORDS.filter(x=>x&&x.key&&x.series!==CHARA_SER).concat(fcCoords());
 function relatedOf(c){if(!c)return [];const n=relName(c),b=famBase(c);if(!n&&!b)return [];
   const seen=new Set([c.key]);
-  return COORDS.filter(x=>{if(!x||!x.key||seen.has(x.key)||MINE_SERS.includes(x.series))return false;
+  return allRelPool().filter(x=>{if(!x||!x.key||seen.has(x.key))return false;
     const xn=relName(x);const hit=(!!n&&xn===n)||(!!b&&famBase(x)===b);
     if(hit)seen.add(x.key);return hit})
     .sort((x,y)=>{const ex=(!!n&&relName(x)===n?0:1)-(!!n&&relName(y)===n?0:1);if(ex)return ex;
-      return (x.series===c.series?0:1)-(y.series===c.series?0:1)}).slice(0,24)}
+      return (x.series===c.series?0:1)-(y.series===c.series?0:1)}).slice(0,36)}
 const serLabel=s=>{const o=SERIES.find(y=>y.key===s);return o?o.label:s};
-function relMeta(c,x,list){
-  const all=[c,...list],xn=relName(x),xc=baseChara(x.chara);
-  const sameChara=!!xn&&all.filter(y=>y&&y.key!==x.key&&relName(y)===xn&&baseChara(y.chara)===xc).length>0;
+const grpTag=x=>{const sl=serLabel(x.series),g=String(x.group||'').trim();if(!g)return sl;return g.startsWith(sl)?g:(sl+' '+g)};
+function relMeta(c,x){
   const parts=[];
   if(x.chara)parts.push(x.chara);
-  if(x.series!==c.series)parts.push(serLabel(x.series)+(x.group?' '+x.group:''));
-  else if(x.group&&(!x.chara||x.group!==c.group||sameChara))parts.push(x.group);
+  if(x._fc||x.series===CHARA_SER)parts.push('マイキャラ');
+  else if(x.series==='マイコーデ')parts.push('マイコーデ');
+  else parts.push(grpTag(x));
   return parts.join('・');
+}
+function relSectionHtml(c){
+  const r=relatedOf(c);if(!r.length)return '';
+  return `<div class="rel"><b>関連</b><div class="relrow">${r.map(x=>{const m=relMeta(c,x);return `<button class="relc" data-rel="${esc(x.key)}" style="${cvar(x.chara)}"><div class="sleeve ${isLookImg(x)?'look':isItemImg(x)&&coordImg(x)?'':'card59'}">${picTag(x,'')||`<span class="ph">${esc(x.name)}</span>`}</div><span>${esc(nameOf(x)||x.name)}</span>${m?`<small class="relm">${x.chara?`<i class="dot" style="${cvar(x.chara)}"></i>`:''}<em>${esc(m)}</em></small>`:''}</button>`}).join('')}</div></div>`;
+}
+function openRelKey(k){
+  if(String(k).startsWith('FC:')){
+    const a=(S.added||[]).find(x=>isCharaRow(x)&&kindOf(x)==='fc'&&('FC:'+x.id)===k);if(!a)return;
+    const l=myCharas(),who=fcWho(a);
+    const ch=l.find(x=>x.rows.includes(a))||l[0]||{name:a.name||who||'マイキャラ',thumb:a.thumb||'',rows:[a]};
+    openOneQr(ch,Math.max(0,l.indexOf(ch)),a);return;
+  }
+  if($('zoom').classList.contains('open'))closeZoom();
+  const c=COORD_BY[k];if(!c)return;
+  if($('view').classList.contains('open')){U.vkey=k;renderView();$('view').scrollTop=0}
+  else{let i=shown.findIndex(x=>x.key===k);if(i<0){shown=[...shown,c];i=shown.length-1}openView(i)}
 }
 function renderView(){
   // 一覧が作りなおされても（保存・同期のあと）、開いているコーデはかえない
@@ -2025,7 +2108,7 @@ function renderView(){
       <button class="b-list" id="vlist">${ic('plus')}リスト</button>
 </div>
     <button class="wide ghostadd" id="vadd">${ic('camera')}QRをたす</button>
-    ${(()=>{const r=relatedOf(c);return r.length?`<div class="rel"><b>関連</b><div class="relrow">${r.map(x=>{const m=relMeta(c,x,r);return `<button class="relc" data-rel="${esc(x.key)}" style="${cvar(x.chara)}"><div class="sleeve ${isLookImg(x)?'look':isItemImg(x)&&coordImg(x)?'':'card59'}">${picTag(x,'')||`<span class="ph">${esc(x.name)}</span>`}</div><span>${esc(nameOf(x)||x.name)}</span>${m?`<small class="relm">${x.chara?`<i class="dot" style="${cvar(x.chara)}"></i>`:''}<em>${esc(m)}</em></small>`:''}</button>`}).join('')}</div></div>`:''})()}
+    ${relSectionHtml(c)}
     <div class="steps"><button id="vprev" ${cur<=0?'disabled':''}>${ic('back')}まえ</button><button id="vnext" ${cur>=shown.length-1?'disabled':''}>つぎ${ic('next')}</button></div>`;
   $('vclose').onclick=closeView;
   $('vedit').onclick=()=>editName(c);
@@ -2038,9 +2121,8 @@ function renderView(){
     const im=b.querySelector('img[src]');if(!im)return;
     sheet(`<div class="bigpic"><img src="${esc(im.src)}" alt=""></div><div class="row"><label class="ok" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('camera')}絵をかえる<input type="file" accept="image/&#42;" id="bpf" hidden></label><button id="bpc">とじる</button></div>`,()=>{
       $('bpc').onclick=closeSheet;$('bpf').onchange=e=>{const f=e.target.files[0];closeSheet();if(f)changePic(c,f)}})});
-  // ⑦ 関連のコーデ（同名・色ちがい）を横スワイプで
-  $('view').querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>{const k=b.dataset.rel,i=shown.findIndex(x=>x.key===k);
-    U.vkey=k;renderView();$('view').scrollTop=0});
+  // ⑦ 関連のコーデ（公式×マイキャラ、同名・色ちがい）を横スワイプで
+  $('view').querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
   $('vpicf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)changePic(c,f)};
   $('vadd').onclick=()=>openAdd({coord:c});
   if($('vback'))$('vback').onclick=()=>{const bq=backQrOf(c);if(bq)openZoom(c,list.indexOf(bq),true);else openAdd({coord:c})};
@@ -2826,7 +2908,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-10f';
+const APP_VER='2026-12-10g';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
