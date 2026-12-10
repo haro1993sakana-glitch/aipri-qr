@@ -2065,7 +2065,24 @@ function renderView(){
   $('vnext').onclick=()=>{if(cur<shown.length-1){U.vkey=shown[cur+1].key;renderView();$('view').scrollTop=0}};
 }
 let sx=null,sy=null;
-$('view').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+function inHScroll(target,root){
+  let el=target&&target.nodeType===1?target:target&&target.parentElement;
+  if(!el)return false;
+  if(el.closest&&el.closest('.rel,.relrow,.sibs'))return true;
+  while(el&&el!==root){
+    if(el.scrollWidth>el.clientWidth+1){
+      const ox=getComputedStyle(el).overflowX;
+      if(ox==='auto'||ox==='scroll')return true;
+    }
+    el=el.parentElement;
+  }
+  return false;
+}
+$('view').addEventListener('touchstart',e=>{
+  if(!e.touches||e.touches.length!==1||inHScroll(e.target,$('view'))){sx=null;return}
+  sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+},{passive:true});
+$('view').addEventListener('touchcancel',()=>{sx=null},{passive:true});
 $('view').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const b=$(dx<0?'vnext':'vprev');if(b&&!b.disabled)b.click()}});
 let zc=null,zi=0;
@@ -2809,7 +2826,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-10e';
+const APP_VER='2026-12-10f';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
