@@ -2165,8 +2165,7 @@ function editFc(ch,row,preChara,lockChara){
       const keep=()=>{o.coord=$('fcn').value.trim();if($('fcwx')){const xv=$('fcwx').value.trim();if(xv)o.chara=xv}};
       $('fcp').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();try{const im=await readImage(f),u=smallPic(im);if(u){o.thumb=u;draw()}else toast('この写真は大きすぎました')}catch(err){toast('写真を開けませんでした')}};
       $('fcf').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();reading=true;draw();
-        try{const im=await readImage(f);let got=await decodeAllPlus(im,()=>{});
-          if(!got.length){for(const bb of [0,-30,30]){const cl=await cleanImage(im,bb);if(cl){got=await decodeAllPlus(cl,()=>{});if(got.length)break}}}
+        try{const im=await readImage(f);const got=await decodeShot(im);
           reading=false;if(got.length){o.qr=got[0].qr;toast('読みとりました')}else toast('QRを読みとれませんでした');draw()}catch(err){reading=false;draw();toast('画像を開けませんでした')}};
       if($('fcw'))$('fcw').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();o.chara=o.chara===b.dataset.v?'':b.dataset.v;draw()};
       if($('fcwx'))$('fcwx').oninput=e=>{const v=e.target.value.trim();o.chara=v;$('sheet').querySelectorAll('#fcw .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))};
@@ -2274,7 +2273,7 @@ function openCharaEdit(ch,first){
   const readSlot=async(k,f)=>{keep();st.reading=k;st.msg='';draw();
     let im=null,got=[];
     const text=g=>{try{return ALNUM.test(atob(g.qr))}catch(_){return false}};
-    try{im=await readImage(f);got=decodeQuick(im);if(!got.some(text))got=got.concat(decodeAll(im))}catch(err){got=[]}
+    try{im=await readImage(f);got=await decodeShot(im)}catch(err){got=[]}
     st.reading='';if(!mine())return;
     if(!got.length){st.msg='QRが読みとれませんでした。QRが大きくうつったスクショでためしてね。';draw();return}
     const pick=(got.filter(text).length?got.filter(text):got).sort((p,q)=>q.w*q.h-p.w*p.h)[0];
@@ -2862,6 +2861,11 @@ async function decodeAllPlus(im,onStep){
     decodeAll(im).forEach(f=>{if(!found.some(x=>x.qr===f.qr))found.push(f)})}
   return qrSort(found);
 }
+// スクショの中の QR をつよく読む（Webフレンドコード・セーブカード）。読めなければ白黒にしてもう一度（editFc・readSlot で共通）
+// 15a：readSlot は 2026-12-10l に消えた decodeQuick を呼んでいて、いつも「読みとれませんでした」になっていた
+async function decodeShot(im){let got=await decodeAllPlus(im,()=>{});
+  if(!got.length)for(const bb of [0,-30,30]){const cl=await cleanImage(im,bb);if(cl){got=await decodeAllPlus(cl,()=>{});if(got.length)break}}
+  return got}
 // タップしたところのまわりを、いろいろな広さで読む（ぼやけたQR用）
 async function decodeAt(im,nx,ny){
   const W=im.naturalWidth,H=im.naturalHeight,m=Math.min(W,H);
@@ -3325,7 +3329,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11i';
+const APP_VER='2026-12-11j';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

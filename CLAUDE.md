@@ -59,7 +59,8 @@
 - 記録（お気に入り・タグなど）は、アプリの中では項目（`S.items[id]` の name・fav・done・tags・ord・ev・songs・ng・ch・chara）。保存先は2つ：v2＝4シート（`saveCardV2` など、`gas/コード.gs` の「v2」）、v1＝前のシート（`saveItem` は name・tags・fav・done だけなので、見えないタグに変える `legacyEncode`）。新しい項目は両方（`legacyEncode`/`legacyDecode` と GAS の `itemToCardRow_`/`cardRowToItem_`、列がなければ extra_json）に足す（`docs/decisions.md` 2026-12-11）。
 
 ## テスト
-- `bash tests/run_all.sh`（ぜんぶ）／`bash tests/run_all.sh t73`（1つ）。くわしくは `tests/README.md`。
+- `bash tests/run_all.sh`（ぜんぶ・4つ同時で4分くらい）／`bash tests/run_all.sh t73`（1つ）／`AIPRI_JOBS=1`（1つずつ）。くわしくは `tests/README.md`。
+- 正常なら必ずぜんぶ ○（落ちたままのテストを置いておかない）。テストは時間で待たず、終わるまで待つ（同時に流すとおそくなるため）。
 - 素材（家族の写真・データ）は公開しないので、ドライブ「98_アイプリ / 開発」から `tests/fixtures/` に展開して使う。
 - QR 読みとりは jsQR（CDN）、QR を作るのは qrcode-generator（CDN）。テストでは `tests/lib/` の同じものを使う。
 - ラベル文字は GAS の `ocrImages`（ドライブの文字認識）。
