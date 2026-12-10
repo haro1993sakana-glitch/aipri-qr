@@ -1,9 +1,9 @@
 // アイプリQR：電波がなくても開けるように、画面と道具をスマホに保存しておく
-const SHELL = 'aipri-shell-v4';
-const IMGS = 'aipri-img-v1';
+const SHELL = 'aipri-shell-v5';
+const IMGS = 'aipri-img-v2';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
-const IMG_MAX = 600;
+const IMG_MAX = 3000;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all(SHELL_FILES.map(u =>
@@ -51,9 +51,14 @@ self.addEventListener('fetch', e => {
     e.respondWith(staleWhileRevalidate(req, SHELL)); return;
   }
   if (req.destination === 'image') {
-    e.respondWith(caches.open(IMGS).then(c => c.match(req).then(hit => hit || fetch(req).then(r => {
-      if (r && (r.ok || r.type === 'opaque')) { c.put(req, r.clone()); trimImages(); }
-      return r;
-    }).catch(() => hit || Response.error()))));
+    // 絵：保存してあればそれを出し、うらで取りなおす（中身の見えない opaque の応答がこわれていても、つぎは直る）
+    e.respondWith(caches.open(IMGS).then(c => c.match(req).then(hit => {
+      const net = fetch(req).then(r => {
+        if (r && (r.ok || r.type === 'opaque')) { c.put(req, r.clone()); trimImages(); }
+        return r;
+      });
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      return net.catch(() => Response.error());
+    })));
   }
 });

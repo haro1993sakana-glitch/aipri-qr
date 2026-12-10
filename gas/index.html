@@ -117,6 +117,9 @@
   .mctabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
   .mctabs .mcmore{padding:5px 11px;background:var(--paper);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,white)}
   .mctabs .svic{width:24px;height:24px;font-size:12px}
+  .mcic{position:relative;flex:none;display:inline-flex;margin-right:6px}.mcic .svic{width:36px;height:36px;font-size:15px}
+  .icbadge{position:absolute;right:-5px;bottom:-4px;width:20px;height:20px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 0 0 2px #fff}
+  .icbadge svg.i{width:12px;height:12px}
   /* 12b 絵のすぐ下の「絵をかえる」・ごみ箱 */
   .cimgw{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
   .vpicb{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 10px;background:var(--sleeve);box-shadow:inset 0 0 0 1.5px var(--rule);font-size:12px;font-weight:800;color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -240,9 +243,12 @@
   .mixs{border:0;background:var(--paper);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
   .mixs b{font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mixs small{font-size:10px;color:var(--mute)}
   .mixa{width:100%;aspect-ratio:1;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mute)}.mixa img{width:90%;height:90%;object-fit:contain}
-  .mplist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:55vh;overflow:auto}
-  .mpi{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;border:0;background:var(--paper);border-radius:12px;padding:6px;text-align:left}
-  .mpi b{display:block;font-size:13px}.mpi small{font-size:11px;color:var(--mute)}
+  .mplist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;max-height:58vh;overflow:auto}
+  @media(min-width:600px){.mplist{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .mpi{display:flex;flex-direction:column;gap:2px;border:0;background:var(--paper);border-radius:12px;padding:5px;text-align:left;min-width:0}
+  .mpi .mixa{position:relative}
+  .mpi .qrb{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:9px;font-weight:800;background:var(--ink);color:#fff;border-radius:6px;padding:1px 4px}
+  .mpi b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.3}.mpi small{font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .favbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px;font-size:13px;font-weight:700;color:var(--mute)}
   .favbar .fbtn{flex:0 0 auto}
   .linkbtn{display:block;margin:28px auto 8px;border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline}
@@ -681,7 +687,13 @@
   .grpbtn b{color:var(--accent)}
 
   /* さがす・しぼる */
-  body.mini header .brand,body.mini header .search.wide-s,body.mini header .tools,body.mini header .note{display:none}
+  body.mini header .brand,body.mini header .note{display:none}
+  .qrow{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .qrow .search.wide-s{margin-top:0!important;flex:1}
+  .qrow .fbtn.ib{flex:none;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;position:relative}
+  .qrow .fbtn.ib svg.i{width:19px;height:19px}
+  .qrow .fbtn.ib .n{position:absolute;top:-3px;right:-3px}
+  body.mini header .qrow{margin-top:6px}
   body.mini header .seg{margin-top:0}
   body.mini header{padding-top:calc(env(safe-area-inset-top) + 8px)}
   .search.wide-s{display:flex;margin-top:12px;height:44px}
@@ -772,6 +784,7 @@
   .citem,.prt,.addbox,.ocrnote{background:#FFF7FB}
 
   /* つかいかた・リスト */
+  .ldel{margin-left:auto;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--ink2)}
   .manual details,.lrow{box-shadow:var(--shadow);border-radius:20px}
   .manual summary::after{content:"＋";width:26px;height:26px;border-radius:50%;background:#FFEAF3;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
   .manual details[open] summary::after{content:"−"}
@@ -1170,7 +1183,7 @@ async function pumpThumbs(){
   if(TQ.busy)return;TQ.busy=true;
   try{while(TQ.want.size){const fname=TQ.want.values().next().value;TQ.want.delete(fname);TQ.done.add(fname);
     const f=MAN.find(x=>x.name===fname);if(!f)continue;
-    try{const d=JSON.parse(await partText(f));d.forEach(it=>{if(it.t&&!THUMB[it.id])THUMB[it.id]=b64Url(it.t,'image/webp')});patchThumbs()}catch(e){TQ.done.delete(fname)}
+    try{const d=JSON.parse(await partText(f));d.forEach(it=>{if(it.t&&!THUMB[it.id])THUMB[it.id]=b64Url(it.t,'image/webp')});patchThumbs()}catch(e){TQ.done.delete(fname);TQ.retry=TQ.retry||{};if((TQ.retry[fname]=(TQ.retry[fname]||0)+1)<=3)setTimeout(()=>needThumbs(fname),5000*TQ.retry[fname])}
   }}finally{TQ.busy=false}
 }
 function art(it){if(!it)return '';if(THUMB[it.id])return THUMB[it.id];
@@ -1450,7 +1463,17 @@ const isLookImg=c=>!cardPic(c)&&!!lookOf(c);
 const isItemImg=c=>!cardPic(c)&&!lookOf(c);
 // まだ読みこんでいない絵のアイテム（あとで img に入れる）
 const pendingArt=c=>{if(coordImg(c))return null;const it=c.cardArt||c.itemArt;return it&&it.ht?it:null};
-function picTag(c,alt){const u=coordImg(c);if(u)return `<img src="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+// 12c：外の絵が読めないときは、つぎの候補（店の絵・着画・アイテムの絵）→ さいごは名前、の順に切りかえる（imgNext）
+function picAlts(c,u){const it=c.cardArt||c.itemArt;
+  const l=[picUrl(c.myPic),c.img,picUrl(c.cardImg),META.hImg[c.key],META.oImg[c.key],c.cardArt&&THUMB[c.cardArt.id],lookPic(c),c.itemArt&&THUMB[c.itemArt.id]].filter(x=>x&&x!==u&&!/\s/.test(x));
+  const fa=it&&it.ht&&it.ht!==1&&!THUMB[it.id]?` data-fa="${esc(it.id)}" data-fh="${esc(it.ht)}"`:'';
+  return ` data-alt="${esc([...new Set(l)].join(' '))}"${fa} data-nm="${esc(c.name||'')}" onerror="imgNext(this)"`}
+function imgNext(im){const l=(im.dataset.alt||'').split(' ').filter(Boolean),n=l.shift();im.dataset.alt=l.join(' ');
+  if(n){im.src=n;return}
+  im.onerror=null;im.removeAttribute('onerror');im.removeAttribute('src');im.style.display='none';
+  if(im.dataset.fa){im.dataset.ai=im.dataset.fa;needThumbs(im.dataset.fh);return}
+  const p=im.parentNode;if(p&&!p.querySelector(':scope>.ph'))p.insertAdjacentHTML('beforeend',`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(im.dataset.nm||'')}</span>`)}
+function picTag(c,alt){const u=coordImg(c);if(u)return `<img src="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${picAlts(c,u)}>`;
   const p=pendingArt(c);return p?`<img data-ai="${esc(p.id)}" alt="${esc(alt||'')}" style="display:none" decoding="async">`:''}
 const qrs=c=>[...c.cardQrs,...c.parts];
 const qrCount=c=>qrs(c).filter(hasQr).length;
@@ -1622,7 +1645,9 @@ function armMore(){
   if(GV.io){GV.io.disconnect();GV.io=null}
   const m=$('gmore');if(!m)return;
   const more=()=>{const g=document.querySelector('#list .grid');if(!g)return;const from=Math.min(GV.n,GV.list.length),to=Math.min(from+chunkN()*2,GV.list.length);
-    g.insertAdjacentHTML('beforeend',gridPart(from,to));GV.n=to;if(to>=GV.list.length){GV.io&&GV.io.disconnect();GV.io=null;m.remove()}};
+    g.insertAdjacentHTML('beforeend',gridPart(from,to));GV.n=to;if(to>=GV.list.length){GV.io&&GV.io.disconnect();GV.io=null;m.remove();return}
+    // 12c：よこ6〜10まいだと、足したあとも目印が見えたままで、つぎの知らせが来ない。いったん外してつけなおす
+    if(GV.io)requestAnimationFrame(()=>{if(GV.io&&m.isConnected){GV.io.unobserve(m);GV.io.observe(m)}})};
   if('IntersectionObserver' in window){GV.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'2000px 0px'});GV.io.observe(m)}
   else{GV.n=GV.list.length;const g=document.querySelector('#list .grid');if(g)g.innerHTML=gridPart(0,GV.list.length);m.remove()}
 }
@@ -1672,13 +1697,11 @@ function renderHeader(){
   const canPick=pool.length>0,hasOwn=U.ser==='おねがいアイプリ'&&pool.some(c=>c.ownIds.length);
   hd.innerHTML=`${segHtml}
     ${pool.length&&U.ser!=='すべて'&&(groups.length>1||!MINE_SERS.includes(U.ser))?grpBtn(chips):''}
-    <label class="search wide-s">${ic('search')}<input id="q" type="search" placeholder="コーデ名・キャラ・色・タグでさがす" value="${esc(U.q)}" autocomplete="off" aria-label="さがす"></label>
-    <div class="tools ${canPick&&hasOwn?'t4':''}">
-      <button class="fbtn" id="fbtn" aria-pressed="${!!nFilters()}">${ic('filter')}しぼる${nFilters()?`<span class="n">${nFilters()}</span>`:''}</button>
-      <button class="fbtn" id="sbtn" aria-pressed="${!!U.sort}">${ic('sort')}${canPick&&hasOwn?'ならべる':'ならべかえ'}</button>
-      ${hasOwn?`<button class="fbtn ownbtn" id="ownbtn" aria-pressed="${U.editing}">${ic('own')}${U.editing?'編集おわり':'もってる'}</button>`:''}
-      ${canPick?`<button class="fbtn" id="pickbtn" aria-pressed="${U.picking}">${ic('check')}えらぶ</button>`:''}</div>
-    ${U.picking?`<div class="pickhint"><span>タップでえらんで、下のボタンでまとめて変えられます。</span>${canPick?'<button id="pkall">表示中をぜんぶ</button>':''}</div>`:''}
+    <div class="qrow"><label class="search wide-s">${ic('search')}<input id="q" type="search" placeholder="コーデ名・キャラ・色・タグでさがす" value="${esc(U.q)}" autocomplete="off" aria-label="さがす"></label>
+      <button class="fbtn ib" id="fbtn" aria-label="しぼる" title="しぼる" aria-pressed="${!!nFilters()}">${ic('filter')}${nFilters()?`<span class="n">${nFilters()}</span>`:''}</button>
+      <button class="fbtn ib" id="sbtn" aria-label="ならべかえ" title="ならべかえ" aria-pressed="${!!U.sort}">${ic('sort')}</button>
+      ${hasOwn?`<button class="fbtn ib ownbtn" id="ownbtn" aria-label="${U.editing?'編集おわり':'もってる'}" title="もってる" aria-pressed="${U.editing}">${ic(U.editing?'check':'own')}</button>`:''}</div>
+    ${U.picking?`<div class="pickhint"><span>えらんでいます。タップで追加・外す。</span>${canPick?'<button id="pkall">表示中をぜんぶ</button>':''}<button id="pkend" class="off">やめる</button></div>`:''}
     ${U.editing?'<div class="editbar">タップで「もってる・もってない」を切りかえ中です。だんごとに「ぜんぶもってる」も使えます。終わったら「編集おわり」をおしてください。</div>':''}
     ${af.length?`<div class="afs">${af.map(([k,v,l])=>`<button class="af" data-k="${k}" data-v="${esc(v)}">${k==='chara'?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(l)}${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</button>`).join('')}</div>`:''}`;
   if($('grpbtn'))$('grpbtn').onclick=()=>openGrp(chips);
@@ -1687,7 +1710,7 @@ function renderHeader(){
   $('fbtn').onclick=openFilter;
   $('sbtn').onclick=openSort;
   if($('ownbtn'))$('ownbtn').onclick=()=>{U.editing=!U.editing;if(U.editing)U.picking=false;refresh()};
-  if($('pickbtn'))$('pickbtn').onclick=()=>{if(U.picking){endPick();return}U.picking=true;U.editing=false;refresh()};
+  if($('pkend'))$('pkend').onclick=endPick;
   if($('pkall'))$('pkall').onclick=()=>{const l=shown;const al=l.length&&l.every(c=>U.pick.has(c.key));l.forEach(c=>al?U.pick.delete(c.key):U.pick.add(c.key));refresh()};
   hd.querySelectorAll('.af').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
     if(['state','qr','own'].includes(k))U.f[k]='';else if(k==='chance')U.f.chance=false;else U.f[k]=U.f[k].filter(x=>x!==v);refresh()});
@@ -1705,6 +1728,7 @@ function renderMain(){
     el.innerHTML=addBtn+(list.length?grid(list,U.q.trim()||U.f.tag.length||U.ser==='ついか'?'':U.ser==='すべて'?'series':searching||U.grp==='__all'?'group':(list.some(evOf)?'ev':'')):((U.ser==='ついか'||U.ser==='マイコーデ')&&!poolOf(U.ser).length?'':'<div class="empty"><b>見つかりませんでした</b>ことばを短くするか、しぼりこみを外してみてください。</div>'));
     if($('mixb'))$('mixb').onclick=()=>openMix();
     if($('totrash'))$('totrash').onclick=openTrash;
+    if(U.ser!=='マイコーデ')bindLongPick(el);
     if($('addqr'))$('addqr').onclick=()=>openAdd(U.ser==='マイコーデ'?{series:'マイコーデ'}:undefined);
   }else if(U.tab==='help'){
     shown=[];const el2=ls.get('aipri5-errlog',[]);
@@ -1717,7 +1741,9 @@ function renderMain(){
     const all=favOrdered(COORDS.filter(c=>cstate(c).fav)),q=qWords(U.qs.fav).length,list=all.filter(c=>qHit(c,U.qs.fav));
     if(q&&U.reorder==='fav')U.reorder='';
     const ro=U.reorder==='fav';
-    el.innerHTML=all.length&&!list.length?noHit:list.length?`<div class="favbar"><span>${ro?'ドラッグでならべかえ':list.length+'こ'}</span>${q?'':reorderBar('fav',list.length)}</div><div class="rbox ${ro?'reorder':''}" id="favbox">${grid(list,'')}</div>`:`<div class="empty"><b>お気に入りはまだありません</b>コーデを開いて ♡ を押すと、ここに集まります。</div>`;
+    const nl=Object.keys(S.lists||{}).length,mlb=ro?'':`<button class="fbtn" id="tolists">${ic('list')}マイリスト${nl?'（'+nl+'）':''}</button>`;
+    el.innerHTML=(all.length&&!list.length?`<div class="favbar"><span></span>${mlb}</div>`+noHit:list.length?`<div class="favbar"><span>${ro?'ドラッグでならべかえ':list.length+'こ'}</span>${mlb}${q?'':reorderBar('fav',list.length)}</div><div class="rbox ${ro?'reorder':''}" id="favbox">${grid(list,'')}</div>`:`<div class="favbar"><span></span>${mlb}</div><div class="empty"><b>お気に入りはまだありません</b>コーデを開いて ♡ を押すと、ここに集まります。</div>`);
+    if($('tolists'))$('tolists').onclick=()=>{U.tab='list';U.openList=null;scrollTo(0,0);refresh()};
     el.insertAdjacentHTML('beforeend',`<button class="linkbtn" id="tohelp">こまったときの記録・バージョン</button>`);
     bindReorderBtns(el);
     if(ro)bindReorder($('favbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('fav',all.map(c=>c.key),keys,moved);renderMain()});
@@ -1744,6 +1770,24 @@ function syncPick(){
 }
 function pickGroup(b){const l=GV.list.filter(c=>gName(c,GV.group)===b.dataset.g);const al=l.every(c=>U.pick.has(c.key));l.forEach(c=>al?U.pick.delete(c.key):U.pick.add(c.key));refresh()}
 function endPick(){U.picking=false;U.pick.clear();refresh()}
+// 12c：図鑑はカードを長おし（約0.5秒）で「えらぶ」に入る（お気に入り・マイキャラの長おし＝ならべかえ とは別の画面）
+function startPick(c){U.picking=true;U.editing=false;if(c)U.pick.add(c.key);refresh()}
+function togglePick(){if(U.picking)endPick();else startPick()}
+function bindLongPick(box){
+  if(!box||box._lp)return;box._lp=1;let tm=0,x0=0,y0=0;
+  const stop=()=>{if(tm){clearTimeout(tm);tm=0}};
+  const go=card=>{tm=0;if(U.picking||U.editing||U.tab!=='coords'||U.ser==='マイキャラ'||U.ser==='マイコーデ')return;const c=shown[+card.dataset.i];if(!c)return;
+    box._skip={card,t:Date.now()};try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}startPick(c)};
+  // 長おしのあとに来る click（指をはなしたとき）だけを捨てる。つぎのタップはふつうに えらぶ
+  box.addEventListener('click',e=>{const k=box._skip;if(!k)return;box._skip=null;if(Date.now()-k.t<1500&&e.target.closest('.card')&&+e.target.closest('.card').dataset.i===+k.card.dataset.i){e.stopPropagation();e.preventDefault()}},true);
+  box.addEventListener('touchstart',e=>{const c=e.target.closest('.card');stop();if(e.touches.length>1||!c)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;tm=setTimeout(()=>go(c),500)},{passive:true});
+  box.addEventListener('touchmove',e=>{if(tm&&Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>8)stop()},{passive:true});
+  ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,stop,{passive:true}));
+  box.addEventListener('mousedown',e=>{const c=e.target.closest('.card');stop();if(!c||e.button)return;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>go(c),500)});
+  box.addEventListener('mousemove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)stop()});
+  box.addEventListener('mouseup',stop);
+  box.addEventListener('contextmenu',e=>{if(e.target.closest('.card')&&U.tab==='coords')e.preventDefault()});
+}
 function groupAll(b){const g=b.dataset.g,l=shown.filter(c=>c.group===g&&c.ownIds.length);const on=!l.every(owned);
   const m={},info={};l.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});setCounts(m,info);toast(on?`${l.length}こを「もってる」にしました`:`${l.length}こを外しました`)}
 const coordOf=id=>COORD_BY[id]||COORD_BY[COORD_OF_ITEM[id]];
@@ -1815,12 +1859,13 @@ function renderLists(el){
   }
   U.openList=null;
   const rows=Object.entries(S.lists).sort((a,b)=>(a[1].created||0)-(b[1].created||0));
-  el.innerHTML=`<div class="lists">${rows.map(([id,l])=>{const cs=listCoords(l);
+  el.innerHTML=`<div class="lhead"><button class="icon-btn" id="lfav" aria-label="お気に入りへ">${ic('back')}</button><h2>マイリスト</h2></div><div class="lists">${rows.map(([id,l])=>{const cs=listCoords(l);
       return `<button class="lrow" data-id="${esc(id)}"><div class="stack">${[0,1,2].map(k=>cs[k]&&(coordImg(cs[k])||pendingArt(cs[k]))?picTag(cs[k],''):'<span></span>').join('')}</div>
-        <div><div class="t">${esc(l.name)}</div><div class="c">${cs.length}こ</div></div>${ic('next')}</button>`}).join('')}
+        <div><div class="t">${esc(l.name)}</div><div class="c">${cs.length}こ</div></div><span class="ldel" data-del="${esc(id)}" role="button" aria-label="へんしゅう・消す">${ic('more')}</span></button>`}).join('')}
     <button class="ghost" id="newl">${ic('plus')}新しいリストをつくる</button></div>
     ${rows.length?'':'<p class="hint" style="text-align:center;margin-top:16px">「今日やる」「ゆずのお気に入り」のように、<br>好きな名前でいくつでも作れます。</p>'}`;
-  el.querySelectorAll('.lrow').forEach(b=>b.onclick=()=>{U.openList=b.dataset.id;scrollTo(0,0);refresh()});
+  el.querySelectorAll('.lrow').forEach(b=>b.onclick=e=>{if(e.target.closest('.ldel')){editList(b.dataset.id);return}U.openList=b.dataset.id;scrollTo(0,0);refresh()});
+  $('lfav').onclick=()=>{U.tab='fav';scrollTo(0,0);refresh()};
   $('newl').onclick=()=>newList();
 }
 // ---------- マイキャラ（キャラごとに、セーブカード＝ゲーム機でログイン と フレコ＝アイプリ・バースでよびだす をまとめる） ----------
@@ -1858,7 +1903,10 @@ function charaQrUrl(b64){
 }
 const fcWho=a=>String((a&&(a.chara||a.name))||'').trim();
 const MC_TOP=6;
-function charaChipIcon(name,accMap){const hit=accMap.get(name);return hit?svIcon(hit.ch,hit.i):`<span class="svic" style="${cvar(name)};background:var(--c,#C9AEFF)">${esc([...(name||'？')][0])}</span>`}
+// 12c：アイコン未設定なら、そのキャラの マイコーデ・Webフレンドコードの1まいめの絵（auto）を出す。なければ文字
+function charaChipIcon(name,accMap,auto){const hit=accMap.get(name);if(hit&&hit.ch.thumb)return svIcon(hit.ch,hit.i);
+  if(auto)return `<span class="svic auto" style="${cvar(name)};background:var(--c,#C9AEFF)"><img src="${esc(auto)}" alt="" onerror="this.remove()"></span>`;
+  return hit?svIcon(hit.ch,hit.i):`<span class="svic" style="${cvar(name)};background:var(--c,#C9AEFF)">${esc([...(name||'？')][0])}</span>`}
 // マイキャラの画面（11g）：えらんだキャラの Webフレンドコードとマイコーデを、図鑑と同じ一覧（.grid）にまとめて出す
 // マイコーデは c.chara がマイキャラの名前と同じなら、そのキャラの中に出る（キャラなし・公式キャラのものは「ぜんぶ」だけ）
 function fcPseudo(a,ch){const who=fcWho(a);
@@ -1879,8 +1927,9 @@ function renderCharas(el){
   const all=mcOrdered([...fcs.map(x=>fcPseudo(x.a,x.ch)),...mys]);
   const fq=qWords(U.qs.chara);
   const hit=x=>x._fc?(!fq.length||fq.every(w=>[x._fc.coord,x._fc.chara,x._fc.name,whoOf(x)].join(' ').includes(w))):qHit(x,U.qs.chara);
-  const cntMap=new Map();
-  all.forEach(x=>{const w=whoOf(x);if(w)cntMap.set(w,(cntMap.get(w)||0)+1)});
+  const cntMap=new Map(),autoIc=new Map();
+  all.forEach(x=>{const w=whoOf(x);if(w)cntMap.set(w,(cntMap.get(w)||0)+1);
+    if(w&&!autoIc.has(w)){let u='';try{u=(x._fc&&x._fc.thumb)||coordImg(x)}catch(e){}if(u)autoIc.set(w,u)}});
   // セーブデータだけのマイキャラ（コード0件）もチップに出す（名前の変更・削除の入口をなくさない）
   accs.forEach(ch=>{const n=String(ch.name||'').trim();if(n&&!cntMap.has(n))cntMap.set(n,0)});
   const charaList=[...cntMap.entries()].map(([name,count])=>({name,count,k:'c:'+name,acc:accMap.get(name)||null}))
@@ -1898,7 +1947,7 @@ function renderCharas(el){
   const setSel=k=>{U.mcSel=k;ls.set('aipri5-mcsel',k);renderMain()};
   const openMore=()=>sheet(`<h3>キャラをえらぶ（${charaList.length}人）</h3><div class="mcplist">
     <button class="mcpi" data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${all.length}コーデ</small></button>
-    ${charaList.map(x=>`<button class="mcpi" data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap)}<span>${esc(x.name)}</span><small>${x.count}コーデ</small></button>`).join('')}</div>
+    ${charaList.map(x=>`<button class="mcpi" data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap,autoIc.get(x.name))}<span>${esc(x.name)}</span><small>${x.count}コーデ</small></button>`).join('')}</div>
     <div class="row"><button id="mcpc">とじる</button></div>`,()=>{
     $('sheet').querySelectorAll('.mcpi').forEach(b=>b.onclick=()=>{closeSheet();setSel(b.dataset.k)});
     $('mcpc').onclick=closeSheet});
@@ -1912,11 +1961,11 @@ function renderCharas(el){
   const adds=fq.length||ro?'':`<div class="mcadds"><button id="fcadd">${ic('plus')}Webフレンドコード</button><button id="mixb">${ic('cards')}コーデを作る</button><button id="addqr">${ic('camera')}画像からたす</button></div>`;
   el.innerHTML=`${`<div class="mctabs">
       <button data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${all.length}</small></button>
-      ${vis.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap)}<span>${esc(x.name)}</span><small>${x.count}</small></button>`).join('')}
+      ${vis.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap,autoIc.get(x.name))}<span>${esc(x.name)}</span><small>${x.count}</small></button>`).join('')}
       ${moreN>0?`<button class="mcmore" id="mcmore">＋ほか${moreN}人</button>`:''}
       <button class="mcplus" id="mcplus" aria-label="セーブデータ・マイキャラをたす">＋</button>
     </div>`}
-    <div class="mchead"><b>${esc(active?active.name:all.length||accs.length?'ぜんぶ':'マイキャラはまだいません')}</b>${active&&active.acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>${fq.length?'':reorderBar('mc',rows.length)}</div>
+    <div class="mchead">${active?`<span class="mcic">${charaChipIcon(active.name,accMap,autoIc.get(active.name))}${active.acc?`<button class="icbadge" id="mcicb" aria-label="アイコンの画像をえらぶ">${ic('camera')}</button>`:''}</span>`:''}<b>${esc(active?active.name:all.length||accs.length?'ぜんぶ':'マイキャラはまだいません')}</b>${active&&active.acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>${fq.length?'':reorderBar('mc',rows.length)}</div>
     ${adds}
     ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:fq.length?noHit:''}
 `;
@@ -1925,6 +1974,7 @@ function renderCharas(el){
   if($('mcmore'))$('mcmore').onclick=openMore;
   $('mcplus').onclick=openAccAdd;
   if($('mced')&&active&&active.acc)$('mced').onclick=()=>openCharaEdit(active.acc.ch);
+  if($('mcicb'))$('mcicb').onclick=()=>{openCharaEdit(active.acc.ch);const f=$('svicon');if(f)f.click()};
   bindReorderBtns(el);
   if(ro)bindReorder($('mcbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('mc',all.map(x=>x.key),keys,moved);renderMain()});
   // 長おし：Webフレンドコードは「なおす」、マイコーデは「ならべかえ」
@@ -1969,7 +2019,7 @@ function renderSvTop(){
   const b=$('svtop');if(!b)return;const l=myCharas().map((ch,i)=>({ch,i})).filter(x=>x.ch.save);
   b.hidden=!l.length;
   b.onclick=()=>{if(l.length===1){openOneQr(l[0].ch,l[0].i,l[0].ch.save);return}
-    sheet(`<h3>どのセーブデータ？</h3><div class="mcplist">${l.map(x=>`<button class="mcpi" data-i="${x.i}">${svIcon(x.ch,x.i)}<span>${esc(x.ch.name||'マイキャラ')}</span><small>ゲーム機でログイン</small></button>`).join('')}</div>
+    sheet(`<h3>どのセーブデータ？</h3><div class="mcplist">${l.map(x=>`<button class="mcpi" data-i="${x.i}">${svIcon(x.ch,x.i)}<span>${esc(x.ch.name||'マイキャラ')}</span></button>`).join('')}</div>
       <div class="row"><button id="svtc">とじる</button></div>`,()=>{
       $('sheet').querySelectorAll('.mcpi[data-i]').forEach(x=>x.onclick=()=>{const it=l.find(y=>y.i===+x.dataset.i);closeSheet();if(it)openOneQr(it.ch,it.i,it.ch.save)});
       $('svtc').onclick=closeSheet})};
@@ -2440,7 +2490,7 @@ function openMix(opts){
   m.name=nextName();
   const draw=()=>{const n=Object.keys(m.pick).length;
     sheet(`<h3>じぶんでコーデを作る</h3><input class="field" id="mxn" type="text" value="${esc(m.name)}" placeholder="コーデの名前">
-      <div class="mixgrid">${MIX_SLOTS.map(p=>{const v=m.pick[p];return `<button class="mixs" data-p="${p}">${v?`<span class="mixa">${hasArt(v.x)&&art(v.x)?`<img src="${art(v.x)}" alt="">`:`<img src="${qrSrc(v.x)}" alt="" style="width:60%">`}</span><b>${esc(v.x.name||v.c.name)}</b>`:`<span class="mixa">${ic('plus')}</span><b>${p.replace(/2$/,'')}</b>`}<small>${p.replace(/2$/,'（2こめ）')}</small></button>`}).join('')}</div>
+      <div class="mixgrid">${MIX_SLOTS.map(p=>{const v=m.pick[p];return `<button class="mixs" data-p="${p}">${v?`<span class="mixa">${mixImg(v.x)}</span><b>${esc(v.x.name||v.c.name)}</b>`:`<span class="mixa">${ic('plus')}</span><b>${p.replace(/2$/,'')}</b>`}<small>${p.replace(/2$/,'（2こめ）')}</small></button>`}).join('')}</div>
       <div class="row"><button id="mxc">やめる</button><button class="ok" id="mxok" ${n&&!busy?'':'disabled style="opacity:.4"'}>${busy?'保存中…':n+'こで保存'}</button></div>`,()=>{
       const keep=()=>{m.name=$('mxn').value.trim()||m.name};
       $('sheet').querySelectorAll('.mixs').forEach(b=>b.onclick=()=>{keep();mixPick(b.dataset.p,v=>{if(v)m.pick[b.dataset.p]=v;else if(v===null)delete m.pick[b.dataset.p];draw()})});
@@ -2454,12 +2504,14 @@ function openMix(opts){
     })};
   draw();
 }
+// 12c：アイテムの絵。まだ読みこんでいなければ QR を出しておき、絵が来たら patchThumbs が入れかえる
+function mixImg(x){const u=hasArt(x)&&art(x);return u?`<img src="${u}" alt="" loading="lazy">`:`${hasArt(x)?`<img data-ai="${esc(x.id)}" alt="" style="display:none">`:''}<img class="ph" src="${qrSrc(x)}" alt="" style="width:60%">`}
 function mixPick(slot,done){
   const part=slot.replace(/2$/,'');let q='';
   const all=COORDS.filter(c=>c.series!=='マイコーデ').flatMap(c=>c.parts.filter(x=>hasQr(x)&&pRoot(partBase(x.part||''))===part).map(x=>({x,c})));
-  const draw=()=>{const w=q.trim();const l=(w?all.filter(v=>(v.x.name+v.c.name+v.c.chara+v.c.series).includes(w)):all).slice(0,60);
+  const draw=()=>{const w=q.trim();const l=(w?all.filter(v=>(v.x.name+v.c.name+v.c.chara+v.c.series).includes(w)):all).slice(0,120);
     sheet(`<h3>${esc(part)}をえらぶ</h3><input class="field" type="search" id="mpq" placeholder="名前・キャラでさがす" value="${esc(q)}" autocomplete="off">
-      <div class="mplist">${l.map((v,i)=>`<button class="mpi" data-i="${all.indexOf(v)}"><span class="mixa">${hasArt(v.x)&&art(v.x)?`<img src="${art(v.x)}" alt="">`:`<img src="${qrSrc(v.x)}" alt="" style="width:60%">`}</span><span><b>${esc(v.x.name||v.c.name)}</b><small>${esc(v.c.series)}・${esc(v.c.chara||'')}</small></span></button>`).join('')||'<p class="hint">QRのある'+esc(part)+'が見つかりませんでした</p>'}</div>
+      <div class="mplist">${l.map((v,i)=>`<button class="mpi" data-i="${all.indexOf(v)}"><span class="mixa">${mixImg(v.x)}<i class="qrb">QR</i></span><b>${esc(v.x.name||v.c.name)}</b><small>${esc(v.c.chara||'')}${v.c.chara?'・':''}${esc((SERIES.find(z=>z.key===v.c.series)||{}).label||v.c.series)}</small></button>`).join('')||'<p class="hint">QRのある'+esc(part)+'が見つかりませんでした</p>'}</div>
       <div class="row"><button id="mpn">えらばない</button><button class="ok" id="mpb">もどる</button></div>`,()=>{
       $('mpq').oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;draw();const el=$('mpq');el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}};
       $('sheet').querySelectorAll('.mpi').forEach(b=>b.onclick=()=>done(all[+b.dataset.i]));
@@ -3158,7 +3210,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11f';
+const APP_VER='2026-12-11g';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

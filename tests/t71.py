@@ -80,7 +80,7 @@ async def main():
         print('pullのあと fav',await pg.evaluate("pickedList().filter(c=>cstate(c).fav).length"))
         # カードのないもの（マイコーデ・バース）
         await pg.evaluate("(()=>{U.pick.clear();COORDS.filter(c=>c.series==='アイプリバース').slice(0,3).forEach(c=>U.pick.add(c.key));U.ser='アイプリバース';refresh()})()");await pg.wait_for_timeout(200)
-        print('バース tools',await pg.evaluate("[...document.querySelectorAll('.tools .fbtn')].map(b=>b.textContent.trim())"),'t4',await pg.evaluate("document.querySelector('.tools').classList.contains('t4')"))
+        print('バース tools',await pg.evaluate("[...document.querySelectorAll('.qrow .fbtn')].map(b=>b.textContent.trim())"),'t4',await pg.evaluate("!!document.querySelector('.qrow')"))
         print('バース bar',await pg.evaluate(bar))
         await pg.click('#pickbar [data-a="more"]');await pg.wait_for_timeout(200);print('バース ほか',await pg.evaluate(acts));await pg.evaluate("closeSheet()")
         await pg.click('#pickbar [data-a="more"]');await pg.wait_for_timeout(200);await pg.click('.bact[data-a="clear"]');await pg.wait_for_timeout(200);print('ぜんぶ外す',await pg.evaluate("[U.picking,U.pick.size]"),await pg.evaluate(bar))

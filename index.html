@@ -687,7 +687,7 @@
   .grpbtn b{color:var(--accent)}
 
   /* さがす・しぼる */
-  body.mini header .brand,body.mini header .grpbtn,body.mini header .note{display:none}
+  body.mini header .brand,body.mini header .note{display:none}
   .qrow{display:flex;align-items:center;gap:6px;margin-top:8px}
   .qrow .search.wide-s{margin-top:0!important;flex:1}
   .qrow .fbtn.ib{flex:none;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;position:relative}
@@ -1183,7 +1183,7 @@ async function pumpThumbs(){
   if(TQ.busy)return;TQ.busy=true;
   try{while(TQ.want.size){const fname=TQ.want.values().next().value;TQ.want.delete(fname);TQ.done.add(fname);
     const f=MAN.find(x=>x.name===fname);if(!f)continue;
-    try{const d=JSON.parse(await partText(f));d.forEach(it=>{if(it.t&&!THUMB[it.id])THUMB[it.id]=b64Url(it.t,'image/webp')});patchThumbs()}catch(e){TQ.done.delete(fname)}
+    try{const d=JSON.parse(await partText(f));d.forEach(it=>{if(it.t&&!THUMB[it.id])THUMB[it.id]=b64Url(it.t,'image/webp')});patchThumbs()}catch(e){TQ.done.delete(fname);TQ.retry=TQ.retry||{};if((TQ.retry[fname]=(TQ.retry[fname]||0)+1)<=3)setTimeout(()=>needThumbs(fname),5000*TQ.retry[fname])}
   }}finally{TQ.busy=false}
 }
 function art(it){if(!it)return '';if(THUMB[it.id])return THUMB[it.id];
@@ -1463,7 +1463,17 @@ const isLookImg=c=>!cardPic(c)&&!!lookOf(c);
 const isItemImg=c=>!cardPic(c)&&!lookOf(c);
 // まだ読みこんでいない絵のアイテム（あとで img に入れる）
 const pendingArt=c=>{if(coordImg(c))return null;const it=c.cardArt||c.itemArt;return it&&it.ht?it:null};
-function picTag(c,alt){const u=coordImg(c);if(u)return `<img src="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+// 12c：外の絵が読めないときは、つぎの候補（店の絵・着画・アイテムの絵）→ さいごは名前、の順に切りかえる（imgNext）
+function picAlts(c,u){const it=c.cardArt||c.itemArt;
+  const l=[picUrl(c.myPic),c.img,picUrl(c.cardImg),META.hImg[c.key],META.oImg[c.key],c.cardArt&&THUMB[c.cardArt.id],lookPic(c),c.itemArt&&THUMB[c.itemArt.id]].filter(x=>x&&x!==u&&!/\s/.test(x));
+  const fa=it&&it.ht&&it.ht!==1&&!THUMB[it.id]?` data-fa="${esc(it.id)}" data-fh="${esc(it.ht)}"`:'';
+  return ` data-alt="${esc([...new Set(l)].join(' '))}"${fa} data-nm="${esc(c.name||'')}" onerror="imgNext(this)"`}
+function imgNext(im){const l=(im.dataset.alt||'').split(' ').filter(Boolean),n=l.shift();im.dataset.alt=l.join(' ');
+  if(n){im.src=n;return}
+  im.onerror=null;im.removeAttribute('onerror');im.removeAttribute('src');im.style.display='none';
+  if(im.dataset.fa){im.dataset.ai=im.dataset.fa;needThumbs(im.dataset.fh);return}
+  const p=im.parentNode;if(p&&!p.querySelector(':scope>.ph'))p.insertAdjacentHTML('beforeend',`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(im.dataset.nm||'')}</span>`)}
+function picTag(c,alt){const u=coordImg(c);if(u)return `<img src="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${picAlts(c,u)}>`;
   const p=pendingArt(c);return p?`<img data-ai="${esc(p.id)}" alt="${esc(alt||'')}" style="display:none" decoding="async">`:''}
 const qrs=c=>[...c.cardQrs,...c.parts];
 const qrCount=c=>qrs(c).filter(hasQr).length;
@@ -1635,7 +1645,9 @@ function armMore(){
   if(GV.io){GV.io.disconnect();GV.io=null}
   const m=$('gmore');if(!m)return;
   const more=()=>{const g=document.querySelector('#list .grid');if(!g)return;const from=Math.min(GV.n,GV.list.length),to=Math.min(from+chunkN()*2,GV.list.length);
-    g.insertAdjacentHTML('beforeend',gridPart(from,to));GV.n=to;if(to>=GV.list.length){GV.io&&GV.io.disconnect();GV.io=null;m.remove()}};
+    g.insertAdjacentHTML('beforeend',gridPart(from,to));GV.n=to;if(to>=GV.list.length){GV.io&&GV.io.disconnect();GV.io=null;m.remove();return}
+    // 12c：よこ6〜10まいだと、足したあとも目印が見えたままで、つぎの知らせが来ない。いったん外してつけなおす
+    if(GV.io)requestAnimationFrame(()=>{if(GV.io&&m.isConnected){GV.io.unobserve(m);GV.io.observe(m)}})};
   if('IntersectionObserver' in window){GV.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'2000px 0px'});GV.io.observe(m)}
   else{GV.n=GV.list.length;const g=document.querySelector('#list .grid');if(g)g.innerHTML=gridPart(0,GV.list.length);m.remove()}
 }
@@ -1765,7 +1777,9 @@ function bindLongPick(box){
   if(!box||box._lp)return;box._lp=1;let tm=0,x0=0,y0=0;
   const stop=()=>{if(tm){clearTimeout(tm);tm=0}};
   const go=card=>{tm=0;if(U.picking||U.editing||U.tab!=='coords'||U.ser==='マイキャラ'||U.ser==='マイコーデ')return;const c=shown[+card.dataset.i];if(!c)return;
-    U._noClick=Date.now()+600;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}startPick(c)};
+    box._skip={card,t:Date.now()};try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}startPick(c)};
+  // 長おしのあとに来る click（指をはなしたとき）だけを捨てる。つぎのタップはふつうに えらぶ
+  box.addEventListener('click',e=>{const k=box._skip;if(!k)return;box._skip=null;if(Date.now()-k.t<1500&&e.target.closest('.card')&&+e.target.closest('.card').dataset.i===+k.card.dataset.i){e.stopPropagation();e.preventDefault()}},true);
   box.addEventListener('touchstart',e=>{const c=e.target.closest('.card');stop();if(e.touches.length>1||!c)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;tm=setTimeout(()=>go(c),500)},{passive:true});
   box.addEventListener('touchmove',e=>{if(tm&&Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>8)stop()},{passive:true});
   ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,stop,{passive:true}));
@@ -3196,7 +3210,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11f';
+const APP_VER='2026-12-11g';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
