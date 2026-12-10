@@ -1,0 +1,2 @@
+# Windows でも bash で流せるように、シェルスクリプトは LF のまま
+*.sh text eol=lf

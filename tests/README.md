@@ -20,6 +20,8 @@ bash tests/run_all.sh t73 t74    # えらんだものだけ
 - 8767 と 8769 で簡易サーバーを立てる（`tests/fixtures/` に画面のファイルをコピーして配る）。
 - 最後に「とおった：○　だめ：なし」と出れば OK。
 - 画面の写真は `/tmp/t*.png` に出る。
+- Windows（Git Bash）でも流せる（`run_all.sh` が `PYTHONUTF8=1` と `cygpath` を使う）。写真は `C:	mp` に出るので、先に `mkdir -p /c/tmp` しておく。
+- 素材の JSON：`primagi_*`・`meta_*` は「アプリ用データ（準備中・さわらないでね）」にある（名前に ` (1)` がついていたら外す）。
 
 ## 何を確かめているか
 | テスト | 中身 |

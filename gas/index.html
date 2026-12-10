@@ -130,6 +130,7 @@
   .fcc b{font-size:11px;line-height:1.3}.fcc small{font-size:10px;color:var(--mute)}
   .fcc.add{justify-content:center;color:var(--mute);min-height:110px}
   .mcsave{margin-top:22px;opacity:.9;display:flex;flex-direction:column;gap:8px}.mcsave .mqb{width:100%}
+  .mcsvrow{display:flex;align-items:center;gap:6px}.mcsvrow .mqb{flex:1;min-width:0}.mcsvrow .sved{position:static;flex:none}
   .mcsave h4{margin:0 2px;font-size:12px;color:var(--mute);font-weight:800}
   .fcprev{width:50%;margin:0 auto 8px}.fcprev img{width:100%}
   nav.bottom .navadd{padding:0;overflow:visible}
@@ -1709,9 +1710,14 @@ function renderCharas(el){
   }
   const cntMap=new Map();
   fcs.forEach(x=>{if(x.who)cntMap.set(x.who,(cntMap.get(x.who)||0)+1)});
+  // セーブデータだけのマイキャラ（コード0件）もチップに出す（名前の変更・削除の入口をなくさない）
+  accs.forEach(ch=>{const n=String(ch.name||'').trim();if(n&&!cntMap.has(n))cntMap.set(n,0)});
   const charaList=[...cntMap.entries()].map(([name,count])=>({name,count,k:'c:'+name,acc:accMap.get(name)||null}))
     .sort((a,b)=>(b.count-a.count)||((a.acc?0:1)-(b.acc?0:1))||a.name.localeCompare(b.name,'ja'));
-  let sel=U.mcSel||'__all';if(sel.startsWith('a:'))sel='c:'+sel.slice(2);
+  // まだ何もえらんでいなくて、Webフレンドコードが0件（セーブデータだけ）なら、さいしょのマイキャラを開く。コードがあれば ぜんぶ
+  const firstAcc=charaList.find(x=>x.acc);
+  let sel=U.mcSel||'__all';
+  if(!U.mcSel&&!fcs.length&&firstAcc){sel=firstAcc.k;U.mcSel=sel;ls.set('aipri5-mcsel',sel)}  // 自動でえらんだキャラもおぼえる（コードをたしても ぜんぶ にもどらない）if(sel.startsWith('a:'))sel='c:'+sel.slice(2);
   const active=charaList.find(x=>x.k===sel)||null;
   let vis=charaList.slice(0,MC_TOP);
   if(active&&!vis.includes(active))vis=[...charaList.slice(0,Math.max(0,MC_TOP-1)),active];
@@ -1727,9 +1733,9 @@ function renderCharas(el){
   const saveHtml=active&&active.acc
     ?(active.acc.ch.save?`<button class="mqb save" id="mcsv">${ic('qr')}<span><b>セーブデータ</b><small>ゲーム機でログイン</small></span></button>`
       :`<button class="mqb add" id="mcsva">${ic('plus')}<span><b>セーブデータ</b><small>スクショから入れる</small></span></button>`)
-    :`${accs.length?`<h4>セーブデータ</h4>`:''}${accs.map((ch,i)=>ch.save
+    :`${accs.length?`<h4>セーブデータ</h4>`:''}${accs.map((ch,i)=>`<div class="mcsvrow">${ch.save
       ?`<button class="mqb save" data-svi="${i}">${ic('qr')}<span><b>${esc(ch.name||'マイキャラ')}</b><small>ゲーム機でログイン</small></span></button>`
-      :`<button class="mqb add" data-sva="${i}">${ic('plus')}<span><b>${esc(ch.name||'マイキャラ')}</b><small>セーブデータをスクショから入れる</small></span></button>`).join('')}
+      :`<button class="mqb add" data-sva="${i}">${ic('plus')}<span><b>${esc(ch.name||'マイキャラ')}</b><small>セーブデータをスクショから入れる</small></span></button>`}<button class="sved" data-sve="${i}" aria-label="${esc(ch.name||'マイキャラ')}をへんしゅう">${ic('pen')}</button></div>`).join('')}
       <button class="mqb add" id="mcadd">${ic('plus')}<span><b>セーブデータ・マイキャラをたす</b><small>新しいアカウントやセーブカード</small></span></button>`;
   el.innerHTML=`<div class="mctabs">
       <button data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${fcs.length}</small></button>
@@ -1752,6 +1758,7 @@ function renderCharas(el){
   if($('mcsv')&&active&&active.acc)$('mcsv').onclick=()=>openOneQr(active.acc.ch,active.acc.i,active.acc.ch.save);
   if($('mcsva')&&active&&active.acc)$('mcsva').onclick=()=>{openCharaEdit(active.acc.ch);const f=$('mf_save');if(f)f.click()};
   el.querySelectorAll('[data-svi]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.svi];if(ch)openOneQr(ch,+b.dataset.svi,ch.save)});
+  el.querySelectorAll('[data-sve]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sve];if(ch)openCharaEdit(ch)});
   el.querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}});
 }
 // ⑭ QRは1つだけ大きく出す（となりのQRをまちがえて読ませないよう、ほかは出さない）
@@ -2908,7 +2915,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-10g';
+const APP_VER='2026-12-10h';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
