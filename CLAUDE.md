@@ -42,7 +42,7 @@
 - キャッシュのしくみを変えたら `sw.js` の `SHELL` のバージョン名も上げる。
 - 一覧は 48 こずつ表示（`grid` / `armMore`）。アイテムの絵（t）は `core_*.json` からぬいてあり、表示するときに元のファイルから読む（`art` / `needThumbs`）。
 - ひみつのアイプリは「フレカのアイテム ID ＝ コーデのキー」（例 `AP5-021`）。コーデとアイテムを ID で区別するコードは、この重なりに注意（`docs/decisions.md`）。
-- 記録（お気に入り・タグなど）は GAS の `saveItem` が name・tags・fav・done の4つしか保存しない。新しい項目は tags に見えないタグとして入れる（例 `キャラ:あまね`、`sysTag`）か、GAS を直す。
+- 記録（お気に入り・タグなど）は、アプリの中では項目（`S.items[id]` の name・fav・done・tags・ord・ev・songs・ng・ch・chara）。保存先は2つ：v2＝4シート（`saveCardV2` など、`gas/コード.gs` の「v2」）、v1＝前のシート（`saveItem` は name・tags・fav・done だけなので、見えないタグに変える `legacyEncode`）。新しい項目は両方（`legacyEncode`/`legacyDecode` と GAS の `itemToCardRow_`/`cardRowToItem_`、列がなければ extra_json）に足す（`docs/decisions.md` 2026-12-11）。
 
 ## テスト
 - `bash tests/run_all.sh`（ぜんぶ）／`bash tests/run_all.sh t73`（1つ）。くわしくは `tests/README.md`。

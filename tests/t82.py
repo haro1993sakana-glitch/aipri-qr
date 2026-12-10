@@ -23,7 +23,8 @@ async def drag(pg,sel,a,b):
     await pg.mouse.move(x0,y0);await pg.mouse.down()
     for i in range(1,11): await pg.mouse.move(x0+(x1-x0)*i/10,y0+(y1-y0)*i/10);await pg.wait_for_timeout(16)
     await pg.mouse.up();await pg.wait_for_timeout(300)
-TAGS="(scope)=>Object.fromEntries(Object.entries(S.items).map(([k,v])=>[k,(v.tags||[]).filter(t=>t.startsWith('順:'+scope+':')).join()]).filter(x=>x[1]))"
+# 13b：並び順は記録の ord（{場所:数}）。前のシート（v1）に送るときだけ「順:」の見えないタグになる
+TAGS="(scope)=>Object.fromEntries(Object.entries(S.items).map(([k,v])=>[k,String((v.ord||{})[scope]??'')]).filter(x=>x[1]))"
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True)
@@ -84,7 +85,7 @@ async def main():
         await drag(pg,'#mcbox .card',4,0)
         ma=await E(K)
         ck('マイコーデを Webフレンドコードの前へ',ma[0]==mb[4] and ma[1:]==mb[:4]+mb[5:],(mb,ma))
-        ck('順のタグ（mc）',await E("(st('"+mb[4]+"').tags||[]).some(t=>t.startsWith('順:mc:'))"))
+        ck('順の記録（mc）・v1 では見えないタグで送る',await E("typeof (st('"+mb[4]+"').ord||{}).mc==='number'&&legacyEncode(st('"+mb[4]+"')).tags.some(t=>t.startsWith('順:mc:'))&&!(st('"+mb[4]+"').tags||[]).length"))
         await pg.screenshot(path=SHOT+'_chara.png')
         await pg.click('[data-reorder="mc"]');await pg.wait_for_timeout(200)
         await E("U.ser='すべて';U.tab='coords';refresh()");await pg.wait_for_timeout(300)

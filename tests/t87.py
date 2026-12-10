@@ -57,7 +57,7 @@ async def main():
         # 消す → ごみ箱
         await E("(()=>{const c=COORDS.find(c=>qrs(c).some(x=>x.addId==='t87a'));openZoom(c,qrs(c).findIndex(x=>x.addId==='t87a'))})()");await pg.wait_for_timeout(300)
         await pg.click('#zdel');await pg.wait_for_timeout(400)
-        r=await E("[!S.added.some(a=>a.id==='t87a'),S.trashRows.some(a=>a.id==='t87a'),(st('sys:trash').tags||[]).some(t=>t.startsWith('ごみ:t87a:'))]")
+        r=await E("[!S.added.some(a=>a.id==='t87a'),S.trashRows.some(a=>a.id==='t87a'),S.trash.t87a>0]")
         ck('消すとごみ箱へ（まだ消さない）',r==[True,True,True],r)
         # カードをごみ箱へ（詳細）
         await E("closeZoom();closeView()")
@@ -80,10 +80,10 @@ async def main():
         ck('ごみ箱に2こ',await E("document.querySelectorAll('#trashbox .trow').length")==2)
         await pg.screenshot(path=_os.path.join(TMP,'t87_trash.png'))
         await pg.click('#trashbox .trow[data-id="t87b"]');await pg.click('#tback');await pg.wait_for_timeout(400)
-        ck('もとにもどす',await E("S.added.some(a=>a.id==='t87b')&&!S.trashRows.some(a=>a.id==='t87b')&&!(st('sys:trash').tags||[]).some(t=>t.includes('t87b'))&&COORDS.some(c=>addedIdsOf([c]).includes('t87b'))"))
+        ck('もとにもどす',await E("S.added.some(a=>a.id==='t87b')&&!S.trashRows.some(a=>a.id==='t87b')&&!('t87b' in S.trash)&&COORDS.some(c=>addedIdsOf([c]).includes('t87b'))"))
         await pg.click('#totrash');await pg.wait_for_timeout(300)
         await pg.click('#trashbox .trow[data-id="t87a"]');await pg.click('#tpurge');await pg.wait_for_timeout(200);await pg.click('#dy');await pg.wait_for_timeout(1500)
-        ck('完全に消す',await E("__toasts.includes('完全に消しました')&&!S.trashRows.some(a=>a.id==='t87a')&&!(st('sys:trash').tags||[]).length"),await E("[__toasts,st('sys:trash')]"))
+        ck('完全に消す',await E("__toasts.includes('完全に消しました')&&!S.trashRows.some(a=>a.id==='t87a')&&!Object.keys(S.trash).length"),await E("[__toasts,S.trash]"))
         ck('ごみタグは一覧のタグに出ない',await E("!allTags().filter(t=>!sysTag(t)).some(t=>t.startsWith('ごみ:'))"))
         bad=[n for n,o in OK if not o]
         print('ng',bad)

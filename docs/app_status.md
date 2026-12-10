@@ -30,8 +30,11 @@
 |---|---|---|
 | カード・アイテム・コーデ | ドライブ「アプリ用データ」の JSON（aipri_*, primagi_*, verse_*, meta_*, core_*） | `getManifest2`・`getPart`・`buildCore` |
 | もってる（もってる／もってないの2つ。数は内部では枚数のまま） | GAS のシート | `saveCounts` |
-| お気に入り・タグ・名前・使った | GAS のシート（id ごとに name, tags, fav, done） | `saveItem`。キャラの手直しは tags の `キャラ:○○` |
-| 自分で追加した QR・写真・絵 | GAS のシート（追加の表）＋ドライブ | `addQr`・`deleteQr`。qr が `IMG:` ではじまる行は「写真のまま入れた QR」。part＝`絵` の行は「絵をかえる」でえらんだ絵 |
+| お気に入り・タグ・名前・使った・ならび・イベント・曲・使えない・チャンス・キャラの手直し | アプリの中は項目（`S.items[id]`＝name・fav・done・tags・ord・ev・songs・ng・ch・chara）。v2：`user_cards`（＋NG は `user_qrs.status`）。v1：前のシート「コレクション」の tags に見えないタグで（`legacyEncode`/`legacyDecode` だけが知っている） | v2：`saveCardV2`。v1：`saveItem` |
+| 記録のしくみ（13a・13b、2026-12-11h） | `DB.v`：2＝4シート（v2）、1＝前のシート。はじめに `getStateV2` をよび、`{v:2}` なら v2。古い GAS（関数がない）や まだ移していない（`{v:0}`）なら v1 で `getState`。`gs` が addQr→addQrV2・deleteQr→deleteQrV2・saveCounts→saveCountsV2 に切りかえる | `loadState`・`fromV1`・`fromV2`・`applyState` |
+| 4シート（v2） | `characters`（セーブデータ）・`user_cards`（カードごとの記録）・`user_qrs`（自分で入れた QR・カード・絵、写真のQRは image_url、NG は status）・`my_coords`（Webフレンドコード＝web_friend、コーデを作る＝mix：item_ids_json）。どれも deleted_at＝ごみ箱。決めた列に入らないもの（シリーズ・写真のID など）は右はしの extra_json。user_cards には custom_name・done も | GAS：`migrateToV2`（前のシートは読むだけ。何回実行しても重ならない）・`getStateV2`・`trashV2`・`exportAll` |
+| バックアップ | ⚙️「記録のバックアップ」で JSON を端末にほぞん（`exportJson`。v2 のときはサーバーの4シートも） | |
+| 自分で追加した QR・写真・絵 | GAS のシート（v1：追加の表／v2：上の3シート）＋ドライブ | `addQr`・`deleteQr`（v2 は addQrV2・deleteQrV2）。アプリの中は前と同じ `S.added` の行の形。qr が `IMG:` ではじまる行は「写真のまま入れた QR」。part＝`絵` の行は「絵をかえる」でえらんだ絵 |
 | リスト・メモ | GAS のシート | `saveList`・`saveMemo` |
 | 端末の中 | localStorage（`aipri5-state` など） | 開いたときすぐ出すための写し |
 

@@ -70,7 +70,10 @@ const API_FNS = {
   getManifest: () => getManifest(), getManifest2: () => getManifest2(), getPart: id => getPart(id), buildCore: () => buildCore(),
   getState: () => getState(), getCards: () => getCards(), saveItem: (id, st) => saveItem(id, st), saveList: (id, b) => saveList(id, b),
   saveCounts: m => saveCounts(m), saveMemo: (id, m, info) => saveMemo(id, m, info), addQr: o => addQr(o), deleteQr: id => deleteQr(id),
-  importLooks: () => importLooks(), autoUpdate: () => autoUpdate(), ocrImages: l => ocrImages(l)
+  importLooks: () => importLooks(), autoUpdate: () => autoUpdate(), ocrImages: l => ocrImages(l),
+  // 13a v2（4シート）
+  getStateV2: () => getStateV2(), saveCardV2: (id, it) => saveCardV2(id, it), addQrV2: o => addQrV2(o), trashV2: (ids, on) => trashV2(ids, on),
+  deleteQrV2: id => deleteQrV2(id), saveCountsV2: m => saveCountsV2(m), exportAll: () => exportAll()
 };
 function apiKey_() { return PropertiesService.getScriptProperties().getProperty('API_KEY') || ''; }
 function doPost(e) {
@@ -525,6 +528,10 @@ function getState() {
       if (Object.keys(o).length) items[r[0]] = o;
     });
   }
+  return Object.assign({ items: items, added: readAdded_() }, readListsCounts_());
+}
+/** リスト・もってる数・メモ（getState と getStateV2 で同じ） */
+function readListsCounts_() {
   const lists = {};
   const ls = sheet_(LIST_SHEET, LIST_HEAD);
   if (ls.getLastRow() > 1) {
@@ -544,6 +551,9 @@ function getState() {
       if (r[C.memo]) memos[r[C.id]] = String(r[C.memo]);
     });
   }
+  return { lists: lists, counts: counts, memos: memos };
+}
+function readAdded_() {
   const added = [];
   const as = addSheet_();
   if (as.getLastRow() > 1) {
@@ -555,7 +565,7 @@ function getState() {
         group: String(r[11] || ''), ch: truthy_(r[12]) });
     });
   }
-  return { items: items, lists: lists, counts: counts, memos: memos, added: added };
+  return added;
 }
 
 /* ---------- アプリから呼ぶ：保存 ---------- */
@@ -664,4 +674,297 @@ function deleteQr(id) {
     sh.deleteRow(row);
   } finally { lock.releaseLock(); }
   return true;
+}
+
+/* ---------- v2：4シートに分けた記録（13a、2026-12-11） ----------
+ * 前のシート（コレクション・ついかしたQR）は消さない・書きかえない。migrateToV2() で新しい4シートに写す（何回実行しても重ならない）。
+ * 写したあとは、アプリは getStateV2 / saveCardV2 / addQrV2 / trashV2 / deleteQrV2 を使う。
+ * 列は決めたとおり。決めた列に入らないもの（シリーズ・写真のID など）は、いちばん右の extra_json に入れる（データを落とさないため）。
+ *  - characters：セーブデータ（マイキャラ）1つに1行
+ *  - user_cards：カード・コーデ・アイテム（ID）ごとの記録。お気に入り・ならび・タグ・イベント・曲。name/done はもとの記録（なまえ・よんだ）
+ *  - user_qrs：自分で入れた QR・カード・絵。使えない（商標）・読めなかった は status（公式の QR は status だけの行）
+ *  - my_coords：Webフレンドコード（web_friend）と、コーデを作る でまとめたもの（mix：中の QR の id を item_ids_json に）
+ */
+const V2_HEAD = {
+  characters: ['id', 'name', 'icon_url', 'save_qr_data', 'sort_order', 'deleted_at', 'updated_at', 'extra_json'],
+  user_cards: ['card_id', 'owned', 'favorite', 'fav_order', 'custom_image_url', 'tags_json', 'event_name', 'song_name', 'deleted_at', 'updated_at', 'custom_name', 'done', 'extra_json'],
+  user_qrs: ['id', 'card_id', 'part_type', 'custom_label', 'qr_data', 'image_url', 'status', 'deleted_at', 'updated_at', 'extra_json'],
+  my_coords: ['id', 'character_id', 'title', 'coord_type', 'image_url', 'qr_data', 'item_ids_json', 'sort_order', 'deleted_at', 'updated_at', 'extra_json']
+};
+const V2_TABLES = ['characters', 'user_qrs', 'my_coords'];   // 自分で入れた行（id でさがす）
+const NG_STATUS = { '商標': 'ng_trademark', '読めない': 'unreadable' };
+const NG_KIND = { ng_trademark: '商標', unreadable: '読めない' };
+const CHARA_SERS_ = ['マイキャラ', 'セーブカード'];
+const ms_ = v => v instanceof Date ? v.getTime() : (Number(v) || Date.parse(v) || 0);
+const json_ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } };
+const v2Done_ = () => !!PropertiesService.getScriptProperties().getProperty('V2_MIGRATED');
+
+/** シートをまるごと読んで、メモリの上でなおして、最後に1回で書く */
+function tbl_(name) {
+  const head = V2_HEAD[name];
+  const sh = sheet_(name, head);
+  if (sh.getLastColumn() < head.length) sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#F3ECF8');
+  const n0 = Math.max(0, sh.getLastRow() - 1);
+  const rows = (n0 ? sh.getRange(2, 1, n0, head.length).getValues() : [])
+    .map(r => { const o = {}; head.forEach((h, i) => { o[h] = r[i]; }); return o; })
+    .filter(o => String(o[head[0]]) !== '');
+  const t = {
+    name, head, rows, dirty: false,
+    idx() { const m = {}; this.rows.forEach((r, i) => { m[String(r[head[0]])] = i; }); return m; },
+    get(id) { const i = this.idx()[String(id)]; return i == null ? null : this.rows[i]; },
+    put(o) {
+      const id = String(o[head[0]]); const cur = this.get(id);
+      const row = Object.assign({}, cur || {}, o, { updated_at: new Date() });
+      head.forEach(h => { if (row[h] === undefined || row[h] === null) row[h] = ''; });
+      if (cur) this.rows[this.idx()[id]] = row; else this.rows.push(row);
+      this.dirty = true; return row;
+    },
+    del(id) { const i = this.idx()[String(id)]; if (i == null) return null; const r = this.rows.splice(i, 1)[0]; this.dirty = true; return r; },
+    flush() {
+      if (!this.dirty) return;
+      const n = this.rows.length;
+      if (n) sh.getRange(2, 1, n, head.length).setValues(this.rows.map(r => head.map(h => r[h])));
+      const last = sh.getLastRow() - 1;
+      if (last > n) sh.deleteRows(n + 2, last - n);
+      this.dirty = false;
+    }
+  };
+  return t;
+}
+function v2All_() { const T = {}; Object.keys(V2_HEAD).forEach(k => { T[k] = tbl_(k); }); T.flush = () => Object.keys(V2_HEAD).forEach(k => T[k].flush()); return T; }
+
+/** 前のしくみの「見えないタグ」を、ふつうの項目にわける（移すときだけ使う） */
+function decodeLegacyItem_(o) {
+  const it = { name: o.name || '', fav: !!o.fav, done: !!o.done, tags: [], ord: {}, ev: '', songs: [], ng: {}, ch: false, chara: '' };
+  (o.tags || []).forEach(t => {
+    let m;
+    if ((m = t.match(/^順:([^:]+):(.+)$/))) { const v = parseFloat(m[2]); if (isFinite(v)) it.ord[m[1]] = v; }
+    else if (t.indexOf('イベント:') === 0) it.ev = t.slice(5);
+    else if (t.indexOf('曲:') === 0) it.songs.push(t.slice(2));
+    else if ((m = t.match(/^NG(商標|読めない):(.+)$/))) it.ng[m[2]] = m[1];
+    else if (t === 'チャンス') it.ch = true;
+    else if (t.indexOf('キャラ:') === 0) it.chara = t.slice(4);
+    else if (/^ごみ:/.test(t)) { /* sys:trash の行。ごみ箱は deleted_at に移す */ }
+    else it.tags.push(t);
+  });
+  return it;
+}
+function itemToCardRow_(id, it, cur) {
+  const ord = Object.assign({}, it.ord || {}); const fo = ord.fav; delete ord.fav;
+  const ex = {}; if (Object.keys(ord).length) ex.ord = ord; if (it.ch) ex.ch = true; if (it.chara) ex.chara = it.chara;
+  return {
+    card_id: id, owned: cur ? cur.owned : '', favorite: !!it.fav, fav_order: fo == null ? '' : fo,
+    custom_image_url: cur ? cur.custom_image_url : '', tags_json: JSON.stringify(it.tags || []), event_name: it.ev || '',
+    song_name: (it.songs || []).join('、'), deleted_at: '', custom_name: it.name || '', done: !!it.done, extra_json: Object.keys(ex).length ? JSON.stringify(ex) : ''
+  };
+}
+function cardRowToItem_(r) {
+  const ex = json_(r.extra_json, {});
+  const it = { name: String(r.custom_name || ''), fav: truthy_(r.favorite), done: truthy_(r.done), tags: json_(r.tags_json, []),
+    ord: Object.assign({}, ex.ord || {}), ev: String(r.event_name || ''), songs: splitTags_(r.song_name), ng: {}, ch: !!ex.ch, chara: ex.chara || '' };
+  if (r.fav_order !== '' && isFinite(Number(r.fav_order))) it.ord.fav = Number(r.fav_order);
+  return it;
+}
+const itemEmpty_ = it => !it.name && !it.fav && !it.done && !(it.tags || []).length && !Object.keys(it.ord || {}).length && !it.ev &&
+  !(it.songs || []).length && !it.ch && !it.chara;
+
+/** 「ついかしたQR」の1行（アプリの中の形）→ どのシートのどの行か */
+function rowToV2_(a, T, deletedAt) {
+  const ex = { series: a.series || '', name: a.name || '', coord: a.coord || '', part: a.part || '', chara: a.chara || '', link: a.link || '',
+    group: a.group || '', photo: a.photo || '', created: a.created || Date.now(), ch: !!a.ch };
+  const del = deletedAt ? new Date(deletedAt) : '';
+  const charaId = name => { const n = String(name || '').trim(); if (!n) return ''; const h = T.characters.rows.find(r => String(r.name).trim() === n); return h ? String(h.id) : ''; };
+  const exs = o => { let s = JSON.stringify(o); if (s.length > 49000) { delete o.thumb; s = JSON.stringify(o); } return s; };
+  if (CHARA_SERS_.indexOf(a.series) >= 0 && a.part === 'フレコ') {
+    return { table: 'my_coords', row: { id: a.id, character_id: charaId(a.chara || a.name), title: a.coord || '', coord_type: 'web_friend', image_url: a.thumb || '',
+      qr_data: a.qr || '', item_ids_json: '[]', sort_order: '', deleted_at: del, extra_json: exs(ex) } };
+  }
+  if (CHARA_SERS_.indexOf(a.series) >= 0) {
+    return { table: 'characters', row: { id: a.id, name: a.name || '', icon_url: a.thumb || '', save_qr_data: a.qr || '', sort_order: '', deleted_at: del, extra_json: exs(ex) } };
+  }
+  const photo = String(a.qr || '').indexOf('IMG:') === 0;
+  if (photo) { ex.photoqr = true; if (a.thumb) ex.thumb = a.thumb; }
+  return { table: 'user_qrs', row: { id: a.id, card_id: a.series === 'マイコーデ' ? 'mix:' + (a.coord || '') : (a.link || ''), part_type: a.part || '',
+    custom_label: a.name || '', qr_data: photo ? '' : (a.qr || ''), image_url: photo ? String(a.qr).slice(4) : (a.thumb || ''), status: 'active', deleted_at: del, extra_json: exs(ex) } };
+}
+/** 1行を書く（ほかのシートに同じ id があれば消す）。マイコーデは my_coords の mix 行の中身もなおす */
+function putRow_(a, T, deletedAt) {
+  const w = rowToV2_(a, T, deletedAt);
+  V2_TABLES.forEach(k => { if (k !== w.table) T[k].del(a.id); });
+  const cur = T[w.table].get(a.id);
+  if (cur && w.table === 'user_qrs' && cur.status && cur.status !== 'active') w.row.status = cur.status;
+  if (cur && !deletedAt) w.row.deleted_at = cur.deleted_at;
+  T[w.table].put(w.row);
+  syncMixes_(T);
+  return w;
+}
+function syncMixes_(T) {
+  const by = {};
+  T.user_qrs.rows.forEach(r => { const c = String(r.card_id); if (c.indexOf('mix:') === 0) (by[c] = by[c] || []).push(r); });
+  T.my_coords.rows.filter(r => r.coord_type === 'mix' && !by[r.id]).map(r => r.id).forEach(id => T.my_coords.del(id));
+  Object.keys(by).forEach(id => {
+    const l = by[id], cur = T.my_coords.get(id), ex = json_(l[0].extra_json, {});
+    const ids = l.map(r => String(r.id)), alive = l.filter(r => !r.deleted_at);
+    const row = { id, character_id: '', title: id.slice(4), coord_type: 'mix', image_url: '', qr_data: '', item_ids_json: JSON.stringify(ids),
+      sort_order: cur ? cur.sort_order : '', deleted_at: alive.length ? '' : (l[0].deleted_at || new Date()), extra_json: JSON.stringify({ chara: ex.chara || '' }) };
+    const n = String(ex.chara || '').trim(); const h = n && T.characters.rows.find(r => String(r.name).trim() === n); row.character_id = h ? String(h.id) : '';
+    if (!cur || ['character_id', 'item_ids_json', 'deleted_at', 'title', 'extra_json'].some(k => String(cur[k]) !== String(row[k]))) T.my_coords.put(row);
+  });
+}
+/** 4シートの行 → アプリの中の「ついかしたQR」の形 */
+function v2ToRow_(table, r) {
+  const ex = json_(r.extra_json, {});
+  const base = { id: String(r.id), series: ex.series || '', name: ex.name || '', coord: ex.coord || '', part: ex.part || '', chara: ex.chara || '', link: ex.link || '',
+    qr: '', photo: ex.photo || '', created: Number(ex.created) || 0, thumb: '', group: ex.group || '', ch: !!ex.ch };
+  if (table === 'characters') return Object.assign(base, { series: ex.series || 'マイキャラ', name: String(r.name || ''), part: ex.part || 'セーブ', qr: String(r.save_qr_data || ''), thumb: String(r.icon_url || '') });
+  if (table === 'my_coords') return Object.assign(base, { series: ex.series || 'マイキャラ', coord: String(r.title || ''), part: ex.part || 'フレコ', qr: String(r.qr_data || ''), thumb: String(r.image_url || '') });
+  return Object.assign(base, { name: String(r.custom_label || ''), part: String(r.part_type || ''), link: String(r.card_id || '').indexOf('mix:') === 0 ? (ex.link || '') : String(r.card_id || ''),
+    qr: ex.photoqr ? 'IMG:' + String(r.image_url || '') : String(r.qr_data || ''), thumb: ex.photoqr ? (ex.thumb || '') : String(r.image_url || '') });
+}
+const ngOnly_ = r => { const ex = json_(r.extra_json, {}); return !!ex.ngonly; };
+
+/** はじめに1回エディタで実行：前のシートから4シートへ写す。何回実行しても同じ行は1つだけ（前のシートは消さない・書きかえない） */
+function migrateToV2() {
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  const out = { user_cards: 0, user_qrs: 0, characters: 0, my_coords: 0, ng: 0, skipped: 0 };
+  try {
+    const old = getState(), T = v2All_();
+    const trash = {};
+    ((old.items['sys:trash'] || {}).tags || []).forEach(t => { const p = t.split(':'); if (p[0] === 'ごみ' && p[1]) trash[p[1]] = Number(p[2]) || Date.now(); });
+    // セーブデータを先に（Webフレンドコード・マイコーデの character_id をつなぐため）
+    const added = (old.added || []).slice().sort((a, b) => (CHARA_SERS_.indexOf(b.series) >= 0 && b.part !== 'フレコ') - (CHARA_SERS_.indexOf(a.series) >= 0 && a.part !== 'フレコ'));
+    added.forEach(a => {
+      if (V2_TABLES.some(k => T[k].get(a.id))) { out.skipped++; return; }
+      const w = putRow_(a, T, trash[a.id]); out[w.table]++;
+    });
+    Object.keys(old.items).forEach(id => {
+      if (id === 'sys:trash') return;
+      const it = decodeLegacyItem_(old.items[id]);
+      Object.keys(it.ng).forEach(q => {
+        const own = T.user_qrs.get(q);
+        if (own && !ngOnly_(own)) { if (own.status === 'active' || !own.status) { const ex = json_(own.extra_json, {}); ex.ng_on = id; T.user_qrs.put({ id: q, status: NG_STATUS[it.ng[q]], extra_json: JSON.stringify(ex) }); out.ng++; } return; }
+        if (!own) { T.user_qrs.put({ id: q, card_id: id, part_type: '', custom_label: '', qr_data: '', image_url: '', status: NG_STATUS[it.ng[q]], deleted_at: '', extra_json: JSON.stringify({ ngonly: true }) }); out.ng++; }
+      });
+      if (T.user_cards.get(id) || itemEmpty_(it)) return;
+      T.user_cards.put(itemToCardRow_(id, it, null)); out.user_cards++;
+    });
+    Object.keys(old.counts || {}).forEach(id => {
+      const cur = T.user_cards.get(id);
+      if (cur) { if (cur.owned === '') T.user_cards.put({ card_id: id, owned: old.counts[id] }); }
+      else { T.user_cards.put(Object.assign(itemToCardRow_(id, decodeLegacyItem_({}), null), { owned: old.counts[id] })); out.user_cards++; }
+    });
+    syncMixes_(T);
+    T.flush();
+    PropertiesService.getScriptProperties().setProperty('V2_MIGRATED', new Date().toISOString());
+  } finally { lock.releaseLock(); }
+  Logger.log(JSON.stringify(out));
+  return out;
+}
+
+/** アプリ：4シートから読む。まだ写していなければ { v: 0 }（アプリは前の getState を使う） */
+function getStateV2() {
+  if (!v2Done_()) return { v: 0 };
+  const T = v2All_(), items = {}, added = [], trash = {};
+  T.user_cards.rows.forEach(r => { if (r.deleted_at) return; const it = cardRowToItem_(r); if (!itemEmpty_(it)) items[String(r.card_id)] = it; });
+  T.user_qrs.rows.forEach(r => {
+    if (r.status && r.status !== 'active') {
+      const ex = json_(r.extra_json, {}), on = ex.ng_on || String(r.card_id);
+      if (NG_KIND[r.status]) { const it = items[on] || (items[on] = cardRowToItem_({ tags_json: '[]' })); it.ng[String(r.id)] = NG_KIND[r.status]; }
+    }
+  });
+  [['characters', T.characters], ['my_coords', T.my_coords], ['user_qrs', T.user_qrs]].forEach(([k, t]) => t.rows.forEach(r => {
+    if (k === 'my_coords' && r.coord_type === 'mix') return;
+    if (k === 'user_qrs' && ngOnly_(r)) return;
+    const a = v2ToRow_(k, r); if (!a.qr && !a.thumb) return;
+    if (r.deleted_at) trash[a.id] = ms_(r.deleted_at);
+    added.push(a);
+  }));
+  return Object.assign({ v: 2, items, added, trash }, readListsCounts_());
+}
+/** アプリ：カード1つの記録（お気に入り・ならび・タグ・イベント・曲・使えない）を保存 */
+function saveCardV2(id, it) {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const T = { user_cards: tbl_('user_cards'), user_qrs: tbl_('user_qrs') };
+    it = Object.assign(decodeLegacyItem_({}), it || {});
+    const cur = T.user_cards.get(id);
+    if (cur || !itemEmpty_(it)) T.user_cards.put(itemToCardRow_(id, it, cur));
+    // 使えない・読めなかった：このカードについているものを、そろえる
+    T.user_qrs.rows.filter(r => r.status && r.status !== 'active' && (json_(r.extra_json, {}).ng_on || String(r.card_id)) === id && !(String(r.id) in it.ng))
+      .map(r => r).forEach(r => { if (ngOnly_(r)) T.user_qrs.del(r.id); else T.user_qrs.put({ id: r.id, status: 'active' }); });
+    Object.keys(it.ng || {}).forEach(q => {
+      const st = NG_STATUS[it.ng[q]]; if (!st) return; const own = T.user_qrs.get(q);
+      if (own && !ngOnly_(own)) { const ex = json_(own.extra_json, {}); ex.ng_on = id; T.user_qrs.put({ id: q, status: st, extra_json: JSON.stringify(ex) }); }
+      else T.user_qrs.put({ id: q, card_id: id, part_type: '', custom_label: '', qr_data: '', image_url: '', status: st, deleted_at: '', extra_json: JSON.stringify({ ngonly: true }) });
+    });
+    T.user_cards.flush(); T.user_qrs.flush();
+    // Webフレンドコード（アプリのキーは 'FC:'+行の id）のならびは my_coords.sort_order にも入れる
+    if (String(id).indexOf('FC:') === 0) {
+      const mc = tbl_('my_coords'), r = mc.get(String(id).slice(3)), o = (it.ord || {});
+      const v = o.mc != null ? o.mc : (o.fc != null ? o.fc : '');
+      if (r && String(r.sort_order) !== String(v)) { mc.put({ id: r.id, sort_order: v }); mc.flush(); }
+    }
+  } finally { lock.releaseLock(); }
+  return true;
+}
+/** アプリ：自分で入れた QR・カード・セーブデータ・Webフレンドコードを保存（写真はドライブ）。返すのは id */
+function addQrV2(o) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const T = v2All_();
+    const id = o.id || ('u' + new Date().getTime().toString(36) + Math.floor(Math.random() * 1e4).toString(36));
+    let photoId = '';
+    const m = o.photo && String(o.photo).match(/^data:([^;]+);base64,(.*)$/);
+    if (m) photoId = subFolder_(PHOTO_FOLDER).createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], (o.name || 'QR') + '.jpg')).getId();
+    const old = V2_TABLES.map(k => T[k].get(id) && v2ToRow_(k, T[k].get(id))).filter(Boolean)[0] || {};
+    const thumb = String(o.thumb || '').length < 45000 ? String(o.thumb || '') : '';
+    const a = Object.assign({}, o, { id, photo: photoId || old.photo || '', thumb: thumb || old.thumb || '', created: old.created || Date.now() });
+    putRow_(a, T, null);
+    T.flush();
+    return id;
+  } finally { lock.releaseLock(); }
+}
+/** アプリ：ごみ箱へ入れる（on=true）／もとにもどす（on=false） */
+function trashV2(ids, on) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const T = v2All_(), now = new Date();
+    (ids || []).forEach(id => V2_TABLES.forEach(k => { if (T[k].get(id)) T[k].put({ [V2_HEAD[k][0]]: id, deleted_at: on ? now : '' }); }));
+    syncMixes_(T); T.flush();
+  } finally { lock.releaseLock(); }
+  return true;
+}
+/** アプリ：完全に消す（写真はドライブのゴミ箱へ。30日間は戻せます） */
+function deleteQrV2(id) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const T = v2All_();
+    V2_TABLES.forEach(k => {
+      const r = T[k].get(id); if (!r) return;
+      const ph = json_(r.extra_json, {}).photo;
+      if (ph) { try { DriveApp.getFileById(String(ph)).setTrashed(true); } catch (e) {} }
+      T[k].del(id);
+    });
+    syncMixes_(T); T.flush();
+  } finally { lock.releaseLock(); }
+  return true;
+}
+/** アプリ：もってる数を保存（カードのシートと user_cards.owned の両方） */
+function saveCountsV2(map) {
+  saveCounts(map);
+  if (!v2Done_()) return true;
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const t = tbl_('user_cards');
+    Object.keys(map || {}).forEach(id => { const n = Math.max(0, Math.min(99, Number(map[id].n) || 0)); const cur = t.get(id);
+      if (cur) t.put({ card_id: id, owned: n }); else t.put(Object.assign(itemToCardRow_(id, decodeLegacyItem_({}), null), { owned: n })); });
+    t.flush();
+  } finally { lock.releaseLock(); }
+  return true;
+}
+/** アプリ：ぜんぶの記録を JSON で（バックアップ用） */
+function exportAll() {
+  const out = { exported: new Date().toISOString(), v2: v2Done_(), legacy: getState() };
+  if (out.v2) { out.tables = {}; Object.keys(V2_HEAD).forEach(k => { out.tables[k] = tbl_(k).rows; }); }
+  return out;
 }

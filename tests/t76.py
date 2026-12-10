@@ -71,7 +71,7 @@ async def main():
         await pg.click('#view .qbox[data-z] >> nth=0');await pg.wait_for_timeout(300)
         await pg.click('#zoom [data-ng="商標"]');await pg.wait_for_timeout(200)
         ck('使用不可の透かし（大）',await E("!!document.querySelector('#zoom .ngmark.big')"))
-        ck('見えないタグで保存',await E("cstate(zc).tags.some(t=>t.startsWith('NG商標:'))"))
+        ck('使えない の記録（ng）',await E("Object.values(cstate(zc).ng).includes('商標')&&!cstate(zc).tags.length"))
         await pg.click('#zx');await pg.wait_for_timeout(200)
         ck('コーデ画面にも透かし',await E("!!document.querySelector('#view .qbox.ng .ngmark')"))
         ck('タグ一覧に NG は出ない',await E("!allTags().filter(t=>!sysTag(t)).some(t=>t.startsWith('NG'))"))
