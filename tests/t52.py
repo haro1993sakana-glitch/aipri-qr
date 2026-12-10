@@ -114,7 +114,7 @@ async def main():
         await pg.click('#vclose')
         # マイコーデのヘッダー：進みぐあい・だんのボタンなし
         await pg.evaluate("U.ser='マイコーデ';refresh()");await shot(pg,'12myhead')
-        print('my head',await pg.evaluate("[$('prog').innerHTML.length,!!$('chips')]"))
+        print('my head',await pg.evaluate("[$('prog').innerHTML.length,!!$('grpbtn')]"))
         # 使いかた
         await pg.click('#tabs [data-t="fav"]');await pg.click('#tohelp');await pg.evaluate("document.querySelectorAll('.manual details').forEach(d=>d.open=true)");await pg.evaluate("[...document.querySelectorAll('.manual summary')].find(s=>s.textContent.includes('種類')).scrollIntoView()");await shot(pg,'13help')
         # 消す

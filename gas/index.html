@@ -65,8 +65,6 @@
   .seg button[aria-pressed="true"]{background:var(--sleeve);color:var(--ink);box-shadow:0 1px 3px rgba(46,31,58,.12)}
 
   /* binder tabs */
-  .tabsrow{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}
-  .tabsrow::-webkit-scrollbar{display:none}
   .btab{flex:none;border:1px solid var(--rule);background:var(--sleeve);border-radius:12px;padding:7px 12px 6px;
     display:flex;flex-direction:column;gap:5px;min-width:64px;text-align:left}
   .btab span{font-size:13px;font-weight:700;white-space:nowrap}
@@ -76,6 +74,14 @@
   .btab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
   .btab[aria-pressed="true"] small{color:rgba(255,255,255,.7)}
   .btab[aria-pressed="true"] .mini{background:rgba(255,255,255,.22)}
+  .grpbtn{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;border:1px solid var(--rule);background:var(--sleeve);border-radius:12px;padding:8px 12px;color:inherit;font:inherit;text-align:left}
+  .grpbtn b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grpbtn .gl{font-size:12px;color:var(--mute);font-weight:700;flex:none}
+  .grpbtn small{margin-left:auto;font-size:11px;color:var(--mute);font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+  .grpbtn .gv{flex:none;font-size:11px;color:var(--mute)}
+  .grpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+  .grpgrid .btab{min-width:0}
+  .grpgrid .btab span{white-space:normal;line-height:1.25;word-break:break-all}
 
   .tools{display:flex;gap:8px;margin-top:10px}
   .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--sleeve);border:1px solid var(--rule);
@@ -580,7 +586,6 @@
   .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 6px 12px -6px rgba(236,74,147,.8)}
 
   /* だんのタブ */
-  .tabsrow{gap:7px;margin-top:10px}
   .btab{border:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule);padding:8px 12px 7px}
   .btab span{color:var(--ink)}
   .btab .mini{height:4px;background:#FBE6EF}
@@ -589,6 +594,8 @@
   .btab[aria-pressed="true"] span{color:var(--accent)}
   .btab[aria-pressed="true"] small{color:var(--ink2)}
   .btab[aria-pressed="true"] .mini{background:#fff}
+  .grpbtn{border:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+  .grpbtn b{color:var(--accent)}
 
   /* さがす・しぼる */
   body.mini header .brand,body.mini header .search.wide-s,body.mini header .tools,body.mini header .note{display:none}
@@ -1555,10 +1562,17 @@ function renderProgress(){
   const p=prog(poolOf(U.ser));
   $('prog').innerHTML=p.t?`<b><em>${p.o}</em> / ${p.t} ${p.lab}</b><div class="bar"><i style="width:${p.o/p.t*100}%"></i></div>`:'';
 }
-function chipRow(items){
-  return `<div class="tabsrow" id="chips">${items.map(x=>{const p=prog(x.list);
-    return `<button class="btab" data-s="${esc(x.key)}" aria-pressed="${x.on}"><span>${esc(x.label)}</span><small>${p.t?p.o+' / '+p.t:x.list.length+'こ'}</small><div class="mini"><i style="width:${p.t?p.o/p.t*100:0}%"></i></div></button>`}).join('')}</div>`;
-}
+function btabHtml(x){const p=prog(x.list);
+  return `<button class="btab" data-s="${esc(x.key)}" aria-pressed="${x.on}"><span>${esc(x.label)}</span><small>${p.t?p.o+' / '+p.t:x.list.length+'こ'}</small><div class="mini"><i style="width:${p.t?p.o/p.t*100:0}%"></i></div></button>`}
+// 11b だんえらび：ボタン1つ（だん：ぜんぶ ▼）から、3列のボトムシートで一望してえらぶ
+function grpInner(items){const searching=!!(U.q.trim()||nFilters());const on=(!searching&&items.find(x=>x.key===U.grp))||items[0];const p=prog(on.list);
+  return `<span class="gl">だん：</span><b>${esc(on.label)}</b><small>${p.t?p.o+' / '+p.t+' '+p.lab:on.list.length+'こ'}</small><span class="gv">▼</span>`}
+function grpBtn(items){return `<button class="grpbtn" id="grpbtn" aria-haspopup="dialog">${grpInner(items)}</button>`}
+function openGrp(items){
+  sheet(`<h3>だんをえらぶ</h3><div class="grpgrid" id="grpgrid">${items.map(btabHtml).join('')}</div><div class="row"><button id="grpc">とじる</button></div>`,()=>{
+    $('grpgrid').onclick=e=>{const b=e.target.closest('.btab');if(!b)return;U.grp=b.dataset.s;U.q='';closeSheet();scrollTo(0,0);refresh()};
+    $('grpc').onclick=closeSheet;
+    const on=$('grpgrid').querySelector('[aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'})})}
 function renderHeader(){
   renderProgress();
   const hd=$('hd');document.body.classList.toggle('editing',U.editing&&U.tab==='coords');
@@ -1580,10 +1594,9 @@ function renderHeader(){
   const af=[...U.f.chara.map(v=>['chara',v,v]),...U.f.attr.map(v=>['attr',v,v]),...U.f.tag.map(v=>['tag',v,'#'+v]),...U.f.rare.map(v=>['rare',v,v]),
     ...(U.f.chance?[['chance','1','チャンス']]:[]),...(U.f.qr?[['qr',U.f.qr,U.f.qr==='has'?'QRあり':'QRまだ']]:[]),
     ...(U.f.own?[['own',U.f.own,{own:'もってる',not:'もってない',dup:'ダブり'}[U.f.own]]]:[]),...(U.f.state?[['state',U.f.state,U.f.state==='done'?'ゲームで使った':'まだ使ってない']]:[])];
-  const keepX=$('chips')&&U._chipSer===U.ser?$('chips').scrollLeft:0;U._chipSer=U.ser;
   const canPick=pool.length>0,hasOwn=U.ser==='おねがいアイプリ'&&pool.some(c=>c.ownIds.length);
   hd.innerHTML=`${segHtml}
-    ${pool.length&&U.ser!=='すべて'&&(groups.length>1||!MINE_SERS.includes(U.ser))?chipRow(chips):''}
+    ${pool.length&&U.ser!=='すべて'&&(groups.length>1||!MINE_SERS.includes(U.ser))?grpBtn(chips):''}
     <label class="search wide-s">${ic('search')}<input id="q" type="search" placeholder="コーデ名・キャラ・色・タグでさがす" value="${esc(U.q)}" autocomplete="off" aria-label="さがす"></label>
     <div class="tools ${canPick&&hasOwn?'t4':''}">
       <button class="fbtn" id="fbtn" aria-pressed="${!!nFilters()}">${ic('filter')}しぼる${nFilters()?`<span class="n">${nFilters()}</span>`:''}</button>
@@ -1593,11 +1606,9 @@ function renderHeader(){
     ${U.picking?`<div class="pickhint"><span>タップでえらんで、下のボタンでまとめて変えられます。</span>${canPick?'<button id="pkall">表示中をぜんぶ</button>':''}</div>`:''}
     ${U.editing?'<div class="editbar">タップで「もってる・もってない」を切りかえ中です。だんごとに「ぜんぶもってる」も使えます。終わったら「編集おわり」をおしてください。</div>':''}
     ${af.length?`<div class="afs">${af.map(([k,v,l])=>`<button class="af" data-k="${k}" data-v="${esc(v)}">${k==='chara'?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(l)}${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</button>`).join('')}</div>`:''}`;
-  if($('chips')){const el=$('chips');el.scrollLeft=keepX;const on=el.querySelector('[aria-pressed="true"]');
-    if(on){const r=on.getBoundingClientRect(),w=el.getBoundingClientRect();if(r.left<w.left||r.right>w.right)el.scrollLeft+=(r.left<w.left?r.left-w.left-16:r.right-w.right+16)}
-    el.onclick=e=>{const b=e.target.closest('.btab');if(!b)return;U.grp=b.dataset.s;U.q='';scrollTo(0,0);refresh()}}
+  if($('grpbtn'))$('grpbtn').onclick=()=>openGrp(chips);
   bindSeg();
-  $('q').oninput=e=>{U.q=e.target.value;renderMain()};
+  $('q').oninput=e=>{U.q=e.target.value;renderMain();if($('grpbtn'))$('grpbtn').innerHTML=grpInner(chips)};
   $('fbtn').onclick=openFilter;
   $('sbtn').onclick=openSort;
   if($('ownbtn'))$('ownbtn').onclick=()=>{U.editing=!U.editing;if(U.editing)U.picking=false;refresh()};
@@ -2953,7 +2964,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-10i';
+const APP_VER='2026-12-10j';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

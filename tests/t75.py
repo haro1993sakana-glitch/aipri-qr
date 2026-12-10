@@ -14,7 +14,7 @@ async def route(r):
 SW="""(async(dx,dy)=>{const L=$('list');const r=L.getBoundingClientRect();const x=200,y=Math.max(r.top+40,300);
  const mk=(t,cx,cy)=>{const tc=new Touch({identifier:1,target:L,clientX:cx,clientY:cy});L.dispatchEvent(new TouchEvent(t,{touches:t==='touchend'?[]:[tc],changedTouches:[tc],bubbles:true}))};
  mk('touchstart',x,y);for(let i=1;i<=6;i++){mk('touchmove',x+dx*i/6,y+dy*i/6);await new Promise(r=>setTimeout(r,16))}mk('touchend',x+dx,y+dy);
- await new Promise(r=>setTimeout(r,450));return [U.ser,U.grp,(document.querySelector('.swtag')||{}).textContent,(document.querySelector('#chips [aria-pressed=true]')||{}).textContent||'']})"""
+ await new Promise(r=>setTimeout(r,450));return [U.ser,U.grp,(document.querySelector('.swtag')||{}).textContent,(document.querySelector('#grpbtn b')||{}).textContent||'']})"""
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True)
