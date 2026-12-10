@@ -1503,7 +1503,7 @@ const qHit=(c,q)=>{const w=qWords(q);if(!w.length)return true;const h=hay(c);ret
 const noHit='<div class="empty"><b>見つかりませんでした</b>ことばを短くしてみてください。</div>';
 const nFilters=()=>U.f.chara.length+U.f.attr.length+U.f.tag.length+U.f.rare.length+(U.f.state?1:0)+(U.f.chance?1:0)+(U.f.qr?1:0)+(U.f.own?1:0);
 let shown=[],cur=-1;
-function badges(c){const b=[];if(isCh(c))b.push('<span class="bd ch">チャンス</span>');if(c.attr)b.push(`<span class="bd">${esc(c.attr)}</span>`);return b.length?`<span class="badges">${b.join('')}</span>`:''}
+function badges(c,list){const b=[];if(isCh(c))b.push('<span class="bd ch">チャンス</span>');if(c.attr&&!list)b.push(`<span class="bd">${esc(c.attr)}</span>`);return b.length?`<span class="badges">${b.join('')}</span>`:''}
 // プリマジ・バースは「QRがそろっているか」がいちばん大事なので、右下にQRの数を出す（カードの「もってる」はコーデ画面と「もってる」モードで）
 const qrMode=c=>c.series==='ワッチャプリマジ'||c.series==='アイプリバース';
 function qrBadge(c){const q=qrCount(c),t=qrs(c).length;
@@ -1520,7 +1520,7 @@ function tile(c,i){
   return `<button class="card ${off?'off':''} ${s.done?'done':''} ${pk?(pok?(pon?'picked':''):'nopick'):''}" data-i="${i}" style="${cvar(c.chara)}" aria-label="${esc(nm||'名前なし')}"${pok?` aria-pressed="${pon}"`:''}>
     <div class="sleeve ${isLookImg(c)?'look':isItemImg(c)&&(img||pend)?'':'card59'}">${pok?`<span class="pk">${ic('check')}</span>`:''}${img||pend?picTag(c,''):''}${img?'':`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(c.name)}</span>`}
       ${s.fav?`<span class="heart"><svg><use href="#i-heart"/></svg></span>`:''}
-      ${qrMode(c)&&!U.editing?qrBadge(c):`<span class="qrn ${qn?'':'none'}">QR ${qn}/${qrs(c).length}</span>${ownBadge(c,n)}`}${badges(c)}</div>
+      ${qrMode(c)&&!U.editing?qrBadge(c):`<span class="qrn ${qn?'':'none'}">QR ${qn}/${qrs(c).length}</span>${U.editing&&U.tab==='coords'||c.ownIds.length>1?ownBadge(c,n):''}`}${badges(c,true)}</div>
     <div class="nm ${nm?'':'none'}">${nm?esc(nm):'名前なし'}</div></button>`;
 }
 // 一覧は、はじめに少しだけ作って、下までスクロールしたら続きを足す（iPhone で重くならないように）
@@ -1721,7 +1721,7 @@ function bindReorder(box,sel,keyOf,onDrop){
 function bindLongReorder(box,scope){
   if(!box)return;let tm=0,x0=0,y0=0;
   const stop=()=>{if(tm){clearTimeout(tm);tm=0}};
-  box.addEventListener('touchstart',e=>{const c=e.target.closest('.card');if(!c||U.reorder||e.touches.length>1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;
+  box.addEventListener('touchstart',e=>{const c=e.target.closest('.card');if(e.touches.length>1){stop();return}if(!c||U.reorder)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;
     stop();tm=setTimeout(()=>{tm=0;U.reorder=scope;U._noClick=Date.now()+600;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}renderMain()},550)},{passive:true});
   box.addEventListener('touchmove',e=>{if(tm&&Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>8)stop()},{passive:true});
   ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,stop,{passive:true}));
@@ -1877,6 +1877,19 @@ function openSettings(){
       $('setc').onclick=closeSheet})};
   draw()}
 applyView();$('gear').onclick=openSettings;
+// 11f 一覧を2本指でピンチ：ひろげる＝大きく（5→4→3）、せばめる＝小さく（3→4→5）。1回のピンチで1だんかいだけ。ブラウザの拡大は止めたまま
+function setCols(n){const c=viewCols()||(innerWidth>=640?5:4);n=Math.max(3,Math.min(5,n));if(n===c)return false;
+  const L=$('list'),mid=[...L.querySelectorAll('.grid .card')].find(x=>{const r=x.getBoundingClientRect();return r.bottom>innerHeight*0.4});
+  ls.set('aipri5-cols',n);applyView();if(mid&&mid.scrollIntoView)mid.scrollIntoView({block:'center'});return true}
+(()=>{const L=$('list');let d0=0,done=false;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  const ok=e=>!U.reorder&&!document.querySelector('.scrim.open')&&!$('view').classList.contains('open')&&!$('zoom').classList.contains('open')&&!!L.querySelector('.grid')&&!(e.target.closest&&e.target.closest('.crop'));
+  L.addEventListener('touchstart',e=>{if(e.touches.length===2&&ok(e)){d0=dist(e.touches);done=false}else if(e.touches.length!==2)d0=0},{passive:true});
+  L.addEventListener('touchmove',e=>{if(!d0||e.touches.length!==2||done)return;const r=dist(e.touches)/d0;
+    const c=viewCols()||(innerWidth>=640?5:4);
+    if(r>1.25){done=true;if(setCols(c-1))toast('よこ'+(c-1)+'まい')}else if(r<0.8){done=true;if(setCols(c+1))toast('よこ'+(c+1)+'まい')}},{passive:true});
+  L.addEventListener('touchend',e=>{if(e.touches.length<2){d0=0;done=false}},{passive:true});
+})();
 function renderSvTop(){
   const b=$('svtop');if(!b)return;const l=myCharas().map((ch,i)=>({ch,i})).filter(x=>x.ch.save);
   b.hidden=!l.length;
@@ -3004,7 +3017,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11a';
+const APP_VER='2026-12-11b';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
