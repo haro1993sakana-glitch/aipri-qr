@@ -16,6 +16,8 @@ export PYTHONUNBUFFERED=1   # 止めたときも、それまでの出力がロ�
 # Windows（Git Bash）では pkill が無いので、ポートからサーバーを止める
 stop_srv(){ if command -v pkill >/dev/null 2>&1; then pkill -f "serve.py 876[79]" 2>/dev/null; pkill -f "http.server 876[79]" 2>/dev/null; else for p in 8767 8769; do powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id \$_.OwningProcess -Force }" >/dev/null 2>&1; done; fi; }
 command -v cygpath >/dev/null 2>&1 && export AIPRI_FIX="$(cygpath -w "$FIX")"
+# 15b：画面は src/ から作る。index.html・gas/index.html が src/ と同じでなければ止める（直接直した・ビルドわすれ）
+$PY "$ROOT/scripts/build.py" --check || exit 1
 # 同じパソコンで、ほかの人（ほかの AI）が流しているときは止める（サーバーを止めてしまうので）
 LOCK="${TMPDIR:-/tmp}/aipri_run_all.lock"
 mkdir "$LOCK" 2>/dev/null || { echo "ほかで run_all.sh を流しています（終わってから、もう一度）。前に止めたままなら $LOCK を消してください"; exit 1; }

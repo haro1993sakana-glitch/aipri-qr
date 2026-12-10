@@ -18,6 +18,7 @@ bash tests/run_all.sh                 # ぜんぶ（4つ同時。4分くらい�
 bash tests/run_all.sh t73 t74         # えらんだものだけ
 AIPRI_JOBS=1 bash tests/run_all.sh    # 1つずつ（同時に流すと落ちるときの切りわけ）
 ```
+- 最初に `python scripts/build.py --check`：`index.html`・`gas/index.html` が `src/` から作ったままかを確かめる（ちがえば止まる。`python scripts/build.py` で作りなおす）。
 - 8767 と 8769 で簡易サーバー（`tests/lib/serve.py`。`::1` と `127.0.0.1` の両方・このパソコンの中だけ）を立てる（`tests/fixtures/` に画面のファイルをコピーして配る）。`python -m http.server` は待ち行列が5つだけで、同時に流すと接続をことわってアプリの読みこみが止まるので使わない（15a）。
 - テストは `xargs -P` で同時に流し、出力はテストごとのファイルにためて、さいごに順に ○× を出す。テストはサーバーのファイルを読むだけ・GAS はページの中のモック・ブラウザはテストごとに別なので、同時に流してもまざらない。新しいテストも、fixtures に書きこまない・時間で待たず「終わるまで待つ」（`wait_for_function`）ようにする。
 - だめだったテストのログは消さずにのこし、場所を出す。同じパソコンでほかの人が流しているときは止まる（ロック `${TMPDIR:-/tmp}/aipri_run_all.lock`）。

@@ -1,0 +1,34 @@
+// ==== src/js/10-gestures-pinch.js：2本指のピンチ（よこの数・bindPinch）・2本指のしるし（U._mt）・右上のセーブデータのボタン（renderSvTop） ====
+// 11f 一覧を2本指でピンチ：ひろげる＝大きく（5→4→3）、せばめる＝小さく（3→4→5）。1回のピンチで1だんかいだけ。ブラウザの拡大は止めたまま
+function setCols(n){const c=curCols();n=Math.max(3,Math.min(10,n));if(n===c)return false;
+  const L=$('list'),mid=[...L.querySelectorAll('.grid .card')].find(x=>{const r=x.getBoundingClientRect();return r.bottom>innerHeight*0.4});
+  ls.set('aipri5-cols',n);applyView();if(mid&&mid.scrollIntoView)mid.scrollIntoView({block:'center'});return true}
+// 14a 2本指ピンチのしくみは、これ1つ（一覧・ミックスのパーツえらび）。ひろげる（1.25倍）＝列をへらす、せばめる（0.8倍）＝ふやす。1回のピンチで1だんかいだけ
+// 2本指のあいだは touchmove を止める（passive:false）ので、縦スクロール・ブラウザの拡大と取りあわない
+function bindPinch(el,o){let d0=0,done=false;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  el.addEventListener('touchstart',e=>{if(e.touches.length===2&&o.ok(e)){d0=dist(e.touches);done=false}else if(e.touches.length!==2)d0=0},{passive:true});
+  el.addEventListener('touchmove',e=>{if(!d0||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(done)return;
+    const r=dist(e.touches)/d0,c=o.get(),n=r>1.25?c-1:r<0.8?c+1:c;if(n===c)return;
+    done=true;U._noClick=Date.now();const m=Math.max(3,Math.min(10,n));
+    if(m===c){toast(m===3?'よこ3まいが いちばん大きいよ':'よこ10まいが いちばん小さいよ',1200);return}
+    if(o.set(m)!==false){toast('よこ'+m+'まい',900);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:false});
+  const up=e=>{if(e.touches.length<2){d0=0;done=false}};
+  el.addEventListener('touchend',up,{passive:true});el.addEventListener('touchcancel',up,{passive:true})}
+// 一覧のピンチは、ヘッダーと下のメニューのあいだ ぜんたいで受ける（マイキャラなど一覧が短いと、指が #list の外＝下の空白にあることが多い）
+bindPinch(document,{get:curCols,set:setCols,
+  ok:e=>![...e.touches].some(t=>t.target.closest&&t.target.closest('header,nav.bottom,#fab,#pickbar,.crop'))&&!U.reorder&&!document.querySelector('.scrim.open')&&!$('view').classList.contains('open')&&!$('zoom').classList.contains('open')&&!!$('list').querySelector('.grid')});
+// 「この動きで指が2本以上になった」（U._mt）。2本目の指が一覧の外でも、長おし（bindLongPick・bindLongReorder）とスワイプを止める
+// 1本指でさわりはじめたら 0 にもどす（さわった所が作りなおされて touchend が document にとどかないことがあるので、touchstart で決める）
+document.addEventListener('touchstart',e=>{U._mt=e.touches.length>1?1:0},{passive:true,capture:true});
+['touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,e=>{if(!e.touches.length)U._mt=0},{passive:true,capture:true}));
+// 右上のセーブデータ：1つならすぐ大きく、2つ以上なら小さなリストから1つえらぶ（となりの QR をまちがえて読ませない）
+function renderSvTop(){
+  const b=$('svtop');if(!b)return;const l=myCharas().map((ch,i)=>({ch,i})).filter(x=>x.ch.save);
+  b.hidden=!l.length;
+  b.onclick=()=>{if(l.length===1){openOneQr(l[0].ch,l[0].i,l[0].ch.save);return}
+    sheet(`<h3>どのセーブデータ？</h3><div class="mcplist">${l.map(x=>`<button class="mcpi" data-i="${x.i}">${svIcon(x.ch,x.i)}<span>${esc(x.ch.name||'マイキャラ')}</span></button>`).join('')}</div>
+      <div class="row"><button id="svtc">とじる</button></div>`,()=>{
+      $('sheet').querySelectorAll('.mcpi[data-i]').forEach(x=>x.onclick=()=>{const it=l.find(y=>y.i===+x.dataset.i);closeSheet();if(it)openOneQr(it.ch,it.i,it.ch.save)});
+      $('svtc').onclick=closeSheet})};
+}

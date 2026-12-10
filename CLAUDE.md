@@ -7,6 +7,7 @@
 - コードの修正をユーザーに渡すときは全文差し替え（部分差し替えにしない）。
 - 利用者はアプリを毎日使う家族。**テストを流してから**反映する。
 - 公開リポジトリ。合言葉・API の URL・デプロイ ID・家族の名前・写真・ゲームの QR（とくにセーブカード）は**ここに書かない・コミットしない**。
+- 画面は **`src/` を直して `python scripts/build.py`**（`index.html`・`gas/index.html` を直接直さない。下の「全体のしくみ」）。
 
 ## 作業の始め方（毎回）
 1. このファイルと `docs/` を読む（`app_status.md`＝しくみ、`decisions.md`＝決めたことと理由）。
@@ -23,7 +24,7 @@
    - 見えないタグ・文字列のプレフィックス（`順:`・`NG商標:`・`キャラ:` など）で新しいデータを持とうとしている（v1 との変換 `legacyEncode`/`legacyDecode` の中だけはよい）
    - タッチの取りあい：ピンチ・スワイプ・長おし・縦スクロールが同じ指の動きで二重に動く、`passive` のまちがい、2本指になっても長おしのタイマーが残る、`touch-action` のぬけ
    - 今ある処理と同じことをする関数をもう1つ作っている（ピンチ＝`bindPinch`、長おし＝`bindLongPick`/`bindLongReorder`、ごみ箱＝`deleteAdded` など、今あるものを使う）
-   - `<script>` の中の `/*`、`gas/index.html` とのちがい、`sw.js` の SHELL のあげわすれ
+   - `<script>` の中の `/*`、`index.html` を直接直している（`python scripts/build.py --check`）、`sw.js` の SHELL のあげわすれ
 4. **UX 評価者（Evaluator）**：Playwright（chromium・390×844・タッチあり）で実際に操作してスクショをとり、「直感的か・反応がにぶくないか・見切れ／重なりがないか」を見る。だめなら 2 にもどす。確かめたことは `tests/tNN.py` にのこして `run_all.sh` に入れる。
 - 合格：Guard と Evaluator の両方が OK、かつ `bash tests/run_all.sh` がぜんぶ ○。
 - 完了の報告には、4役それぞれの結果（差し戻した点と、どう直したか）を1〜2行ずつ書く。
@@ -31,15 +32,21 @@
 ## 全体のしくみ
 - 画面：このリポジトリの `index.html`（GitHub Pages で公開）。PWA（`manifest.webmanifest`・`sw.js`・アイコン）。
   - 同じ `index.html` を GAS の HtmlService でも動かせる（`IS_GAS` で切りかえ）。
+  - **編集は `src/` に対して行い、`python scripts/build.py` でビルドして `index.html` と `gas/index.html` を更新する**（2つとも同じ中身になる。`index.html` を直接直さない。次のビルドで消える）。
+    - `src/template.html`（HTML のわく。`<!--@include ファイル-->` の行に中身が入る）・`src/styles.css`（見た目）・`src/js/01-config.js`〜`19-nav-boot.js`（スクリプト。番号の順に1つの `<script>` にならぶので、上のファイルで作ったものを下で使う）。どのファイルに何があるかは、各ファイルの1行目。
+    - ビルドは中身を1文字も変えずにつなぐだけ（`python` がなければ `python3`）。`<script>` の中の `/*`、`APP_VER` と `version.txt` のちがい、include のまちがい・入れわすれ、`index.html` を直接直したあと、のどれかがあると止まる（どこを直せばよいか出る）。
+    - 1つの `<script>` にならぶので、名前（`const`・`let`・`function`）は全ファイルで共通。同じ名前を2回作らない（`grep -rn "名前" src/js/` でたしかめる）。
+    - `function` はどこからでも呼べるが、`const`/`let` と、トップレベルで動く処理（09 の `applyView()`、10 の `bindPinch(document,…)`、`$('x').onclick=…`、19 の起動）はファイルの順に動く。ファイルの番号は入れかえない。ES モジュールや `<script>` 分けにもしない。
+    - 新しい js は、番号をつけて `src/js/` に置き（例 `20-xxx.js`。1行目に `// ==== src/js/20-xxx.js：中身 ====`）、`src/template.html` にも `<!--@include js/20-xxx.js-->` の行を番号の順に足す。
 - サーバー：Google Apps Script（`gas/` フォルダ、clasp で同期）。
   - アプリからは `doPost` に `{fn, args, key}` を POST。合言葉（スクリプトプロパティ `API_KEY`）で守る。
   - データ（QR・カードの JSON）は Google ドライブ「98_アイプリ / アプリ用データ（さわらないでね）」。`getManifest2` / `getPart` / `buildCore` で配る。
 - 合言葉・API の URL・デプロイ ID は、ユーザーのドライブ「98_アイプリ / アイプリQR_接続情報（合言葉・URL）」にある。
 
 ## 公開のしかた
-1. `index.html` の `APP_VER` と `version.txt` を同じ新しい値にする（例 `2026-12-07b` → 次は `2026-12-08a`）。アプリは `version.txt` を見て自動で読みこみなおす。
-2. `cp index.html gas/index.html`（GAS 側も同じ画面にしておく）。
-3. `bash tests/run_all.sh` がぜんぶ ○。
+1. `src/js/19-nav-boot.js` の `APP_VER` と `version.txt` を同じ新しい値にする（例 `2026-12-07b` → 次は `2026-12-08a`）。アプリは `version.txt` を見て自動で読みこみなおす。
+2. `python scripts/build.py`（`src/` から `index.html` と `gas/index.html` を作る。GAS 側も同じ画面になる）。
+3. `bash tests/run_all.sh` がぜんぶ ○（最初に `build.py --check` で、ビルドしたままかを確かめる）。
 4. コミットして `git push`（GitHub Pages に出る。1〜2分）。
 5. GAS（`gas/コード.gs`）を変えたときだけ：`clasp push` → `clasp deploy -i <アプリ用デプロイID> -d "説明"`。**デプロイはユーザーが行う**（ID は接続情報ファイル）。
 
@@ -52,7 +59,7 @@
 
 ## 守ること（過去にハマったところ）
 - HtmlService は `/*` 〜 `*/` を文字列の中でも消す。`<script>` の中に `/*` を書かない（`accept="image/&#42;"` のように書く）。
-  - 確認：`awk '/^<script>$/{f=1} f' index.html | grep -c '/\*'` が 0。
+  - 確認：`awk '/^<script>$/{f=1} f' index.html | grep -c '/\*'` が 0（`scripts/build.py` も同じことを確かめて、あれば止まる）。
 - キャッシュのしくみを変えたら `sw.js` の `SHELL` のバージョン名も上げる。
 - 一覧は 48 こずつ表示（`grid` / `armMore`）。アイテムの絵（t）は `core_*.json` からぬいてあり、表示するときに元のファイルから読む（`art` / `needThumbs`）。
 - ひみつのアイプリは「フレカのアイテム ID ＝ コーデのキー」（例 `AP5-021`）。コーデとアイテムを ID で区別するコードは、この重なりに注意（`docs/decisions.md`）。

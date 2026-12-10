@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- index.html と gas/index.html は src/（template.html・styles.css・js/）から python scripts/build.py で作る。index.html・gas/index.html を直接直さない（次のビルドで消える） -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -15,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
+/* ==== src/styles.css：見た目ぜんぶ（スマホのはば 390 が基本） ==== */
   /* Layout idea: a collector's binder — tabbed sections, card sleeves in a 3-up grid,
      and one holographic "buzzlium" frame reserved for the QR you hold up to the machine. */
   :root{
@@ -992,6 +994,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
+// ==== src/js/01-config.js：シリーズ・パーツなどの決まりごと・キャラの名前 ====
 const SERIES=[{key:'すべて',label:'すべて'},{key:'ひみつのアイプリ',label:'ひみつ'},{key:'おねがいアイプリ',label:'おねがい'},{key:'ワッチャプリマジ',label:'プリマジ'},{key:'アイプリバース',label:'バース'},{key:'マイコーデ',label:'マイコーデ'},{key:'マイキャラ',label:'マイキャラ'}];
 const MINE_SERS=['マイコーデ','マイキャラ','ついか','すべて'];
 // 上のタブ（図鑑のシリーズ）は5つだけ。マイキャラ・マイコーデは下のメニューの「マイキャラ」から（UI再設計 11a）
@@ -1028,6 +1031,7 @@ function learnCharas(){
 const norm=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').replace(/コーデ$/,'');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
           set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// ==== src/js/02-api.js：エラーの記録・toast・GAS とのやりとり・保存データの読みかき ====
 // エラーの記録（スクショがなくても、あとで原因を調べられるように）
 function logErr(kind,msg,where){let v='';try{v=APP_VER}catch(e){}try{const l=ls.get('aipri5-errlog',[]);const d=new Date();
   l.push({t:(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),v,k:kind,m:String(msg||'').slice(0,300),w:String(where||'').slice(0,200)});
@@ -1111,6 +1115,7 @@ function setList(id,body){if(body)S.lists[id]=body;else delete S.lists[id];write
 
 let pendingCounts={},countTimer=null,countSaving=false;
 const cnt=id=>S.counts[id]||0;
+// ==== src/js/03-state.js：コンプリートのお祝い・数・同期（pull）・パーツの読みこみ・スマホの中の保存（idb）・アイテムの絵（art・needThumbs）・画面の状態（U）・QR の絵（makeQr） ====
 // コンプリートのお祝い：「もってる」を付けて、だん（グループ）がそろった瞬間に出す
 // 0＝まだ、1＝ふつうのカードが全部（コンプリート）、2＝パラレル・シークレットまで全部（パーフェクト）
 const isSpecial=c=>/パラレル|シークレット/.test(c.note||'');
@@ -1276,6 +1281,7 @@ const qrSrc=it=>it.q?'data:image/png;base64,'+it.q:(it.qa?qrDataUrl(it.qa):(it.q
 const isPhotoQr=v=>/^IMG:/.test(String(v||''));
 
 let MAN=[];
+// ==== src/js/04-data.js：データの読みこみ（スマホの中・ファイル）・カードを組みたてる（build）・キャラ・グループ ====
 // 前回のファイル一覧がスマホに全部そろっていれば、それですぐ開く（電波がなくても開ける）。新しい一覧はうしろで確認する
 async function cachedManReady(m){if(!m||!m.files||!m.files.length)return false;const ks=new Set(await idb.keys());
   const cores=m.sig?CORE_SRC.map(x=>m.files.find(f=>f.name==='core_'+m.sig+'_'+x+'.json')):[];if(!cores.length||!cores.every(Boolean))return false;
@@ -1550,6 +1556,7 @@ function setC(c,patch){
 }
 const nameOf=c=>st(c.key).name||c.name||'';
 
+// ==== src/js/05-filters.js：つかいかたの説明（MANUAL）・しぼりこみ・ならべかえ・バッジ ====
 // 13b：タグはユーザーのタグだけ。イベント・曲はしぼりこみのときだけ「イベント:」「曲:」の形（記録には入らない）
 const sysTag=t=>/^(イベント|曲):/.test(t);
 // ⑥ イベント（クリスマスなど）：タグ「イベント:○○」。グミは名前から自動でも分ける
@@ -1659,6 +1666,7 @@ const noHit='<div class="empty"><b>見つかりませんでした</b>ことば�
 const nFilters=()=>U.f.chara.length+U.f.attr.length+U.f.tag.length+U.f.rare.length+(U.f.state?1:0)+(U.f.chance?1:0)+(U.f.qr?1:0)+(U.f.own?1:0);
 let shown=[],cur=-1;
 function badges(c,list){const b=[];if(isCh(c))b.push('<span class="bd ch">チャンス</span>');if(c.attr&&!list)b.push(`<span class="bd">${esc(c.attr)}</span>`);return b.length?`<span class="badges">${b.join('')}</span>`:''}
+// ==== src/js/06-view-grid.js：一覧（タイル・グループの見出し・少しずつ出す lazyMore）・すすみぐあい ====
 // プリマジ・バースは「QRがそろっているか」がいちばん大事なので、右下にQRの数を出す（カードの「もってる」はコーデ画面と「もってる」モードで）
 const qrMode=c=>c.series==='ワッチャプリマジ'||c.series==='アイプリバース';
 function qrBadge(c){const q=qrCount(c),t=qrs(c).length;
@@ -1831,6 +1839,7 @@ function renderMain(){
   }else renderLists(el);
   armMore();syncFab();
 }
+// ==== src/js/07-pick-reorder.js：えらぶ（まとめて）・長おしで ならべかえ・マイリスト（renderLists） ====
 // えらぶ（まとめて出品するカードをえらぶ）
 function syncPick(){
   const n=[...U.pick].filter(k=>COORD_BY[k]).length;document.body.classList.toggle('picking',U.picking&&U.tab==='coords');
@@ -1944,6 +1953,7 @@ function renderLists(el){
   $('lfav').onclick=()=>{U.tab='fav';scrollTo(0,0);refresh()};
   $('newl').onclick=()=>newList();
 }
+// ==== src/js/08-view-mychara.js：マイキャラの画面（一覧・アイコン・QR の絵） ====
 // ---------- マイキャラ（キャラごとに、セーブカード＝ゲーム機でログイン と フレコ＝アイプリ・バースでよびだす をまとめる） ----------
 // 「ついかしたQR」と同じシートに、シリーズ「マイキャラ」、パーツ「セーブ」か「フレコ」の行として保存する（サーバーの変更なし）。
 // 同じ名前の行が1人のキャラ。前に「セーブカード」として入れた行も、そのまま同じキャラのセーブカードとして使う。スクショそのものは保存しない
@@ -2067,7 +2077,7 @@ function openMcAdd(){const m=MC_ADD;if(!m)return;
     <button class="bact" data-k="acc" id="mcacc">${ic('me')}<span>マイキャラ・セーブデータ</span></button></div>
     <div class="row"><button id="mac">とじる</button></div>`,()=>{
     $('sheet').querySelectorAll('.bact[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeSheet();m[k]()});$('mac').onclick=closeSheet})}
-// 右上のセーブデータ：1つならすぐ大きく、2つ以上なら小さなリストから1つえらぶ（となりの QR をまちがえて読ませない）
+// ==== src/js/09-settings.js：ひょうじの設定（よこの数・名前）・書き出し ====
 // 11c ひょうじの設定（この端末だけ）：よこの数 3・4・5（きめていないときは 4、広い画面は 5）、カードの名前（さいしょは かくす）
 const COLS_ALL=[3,4,5,6,7,8,9,10];
 function viewCols(){const c=+ls.get('aipri5-cols',0);return COLS_ALL.includes(c)?c:0}
@@ -2097,6 +2107,7 @@ async function exportJson(){
   catch(e){toast('ほぞんできませんでした')}
 }
 applyView();$('gear').onclick=openSettings;
+// ==== src/js/10-gestures-pinch.js：2本指のピンチ（よこの数・bindPinch）・2本指のしるし（U._mt）・右上のセーブデータのボタン（renderSvTop） ====
 // 11f 一覧を2本指でピンチ：ひろげる＝大きく（5→4→3）、せばめる＝小さく（3→4→5）。1回のピンチで1だんかいだけ。ブラウザの拡大は止めたまま
 function setCols(n){const c=curCols();n=Math.max(3,Math.min(10,n));if(n===c)return false;
   const L=$('list'),mid=[...L.querySelectorAll('.grid .card')].find(x=>{const r=x.getBoundingClientRect();return r.bottom>innerHeight*0.4});
@@ -2120,6 +2131,7 @@ bindPinch(document,{get:curCols,set:setCols,
 // 1本指でさわりはじめたら 0 にもどす（さわった所が作りなおされて touchend が document にとどかないことがあるので、touchstart で決める）
 document.addEventListener('touchstart',e=>{U._mt=e.touches.length>1?1:0},{passive:true,capture:true});
 ['touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,e=>{if(!e.touches.length)U._mt=0},{passive:true,capture:true}));
+// 右上のセーブデータ：1つならすぐ大きく、2つ以上なら小さなリストから1つえらぶ（となりの QR をまちがえて読ませない）
 function renderSvTop(){
   const b=$('svtop');if(!b)return;const l=myCharas().map((ch,i)=>({ch,i})).filter(x=>x.ch.save);
   b.hidden=!l.length;
@@ -2129,6 +2141,7 @@ function renderSvTop(){
       $('sheet').querySelectorAll('.mcpi[data-i]').forEach(x=>x.onclick=()=>{const it=l.find(y=>y.i===+x.dataset.i);closeSheet();if(it)openOneQr(it.ch,it.i,it.ch.save)});
       $('svtc').onclick=closeSheet})};
 }
+// ==== src/js/11-mychara-edit.js：QR を1つ大きく出す・Webフレンドコード・マイキャラの編集（スクショ読みとり・切りぬき） ====
 // ⑭ QRは1つだけ大きく出す（となりのQRをまちがえて読ませないよう、ほかは出さない）
 function openOneQr(ch,i,a){
   const kind=kindOf(a),z=$('zoom');z.classList.add('svmode');
@@ -2315,6 +2328,7 @@ function openCharaEdit(ch,first){
   };
   draw();
 }
+// ==== src/js/12-view-detail.js：画面ぜんたいを作りなおす（refresh）・コーデ画面（QR・カードのうら・同じアイテム・openRelKey） ====
 function refresh(){
   applyCharaFix();
   syncNav();renderSvTop();
@@ -2483,6 +2497,7 @@ function renderView(){
   $('vprev').onclick=()=>{if(cur>0){U.vkey=shown[cur-1].key;renderView();$('view').scrollTop=0}};
   $('vnext').onclick=()=>{if(cur<shown.length-1){U.vkey=shown[cur+1].key;renderView();$('view').scrollTop=0}};
 }
+// ==== src/js/13-sheets-zoom.js：ごみ箱の確認（askTrash）・絵を大きく・QR 拡大（#zoom）・シート・まとめて（doBulk）・曲（editSongs） ====
 // 14a ごみ箱に入れる前の確認（1回だけ）。コーデ画面の QR・絵・カードで共通。やめる＝onNo、入れた＝onDone のあと deleteAdded
 function askTrash(ttl,pic,ids,onNo,onDone){if(!ids.length)return;
   sheet(`<h3>${esc(ttl)}</h3>${pic?`<div class="trpic"><img src="${esc(pic)}" alt="" referrerpolicy="no-referrer"></div>`:''}<p class="hint" style="text-align:center">図鑑の「ついか」→ ごみ箱 から もどせます。</p>
@@ -2589,6 +2604,7 @@ function editSongs(c){
         setC(c,{songs:sel});closeSheet();toast('曲を保存しました')}})};
   draw();
 }
+// ==== src/js/14-mix.js：ミックスコーデ（パーツえらび） ====
 // ㉙ ミックスコーデ：パーツごとに、QRのあるアイテムをえらんで「マイコーデ」として保存する
 const MIX_SLOTS=['アウター','ワンピ','トップス','ボトムス','シューズ','アクセ','アクセ2'];
 function mixQr(x){return x.qa?x.qa:x.qp?'IMG:'+x.qp:x.q?'IMG:data:image/png;base64,'+x.q:''}
@@ -2644,6 +2660,7 @@ function mixPick(slot,done){
       $('mpn').onclick=()=>{if(io){io.stop();io=null}done(null)};$('mpb').onclick=()=>{if(io){io.stop();io=null}done(undefined)}})};
   draw();
 }
+// ==== src/js/15-edit-lists.js：イベント・タグ・名前・リストの編集・ならびかえ・しぼりこみの画面 ====
 function pickEvent(l){
   const evs=[...new Set(['クリスマス','ハロウィン','バレンタイン','おしょうがつ','なつ',...Object.values(S.items).map(v=>v.ev).filter(Boolean)])];
   sheet(`<h3>イベントでまとめる<br><span class="hint" style="font-weight:700">えらんだ ${l.length}こ</span></h3><div class="opts" id="evo">${evs.map(e=>`<button class="opt" data-v="${esc(e)}">${esc(e)}</button>`).join('')}<button class="opt" data-v="">イベントを外す</button></div>
@@ -2786,6 +2803,7 @@ function openFilter(){
   draw();
 }
 
+// ==== src/js/16-qr-read.js：画像から QR を読む（jsQR・白黒にしてもう一度・切りぬき）・ラベルの文字からパーツを当てる・パーツの名前（QPARTS・partBase・partLabel） ====
 function readImage(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url})}
 function decodeQr(im){const a=decodeAll(im);return a.length?a[0].qr:null}
 // 画像の中のQRをぜんぶ読む。1まい全体・2×2・3×3（大きい画像は4×4）に分けて読み、
@@ -2972,6 +2990,7 @@ const pRoot=p=>String(p||'').replace(/[（(].*$/,'');
 const partBase=p=>String(p||'').split(':')[0];
 const partWho=p=>String(p||'').split(':').slice(1).join(':');
 const partLabel=p=>{const b=partBase(p),w=partWho(p);return b==='カード'?'フレンドカード'+(w?'（'+w+'）':''):b==='フレコ'?(w?w+'のWebフレンドコード':'Webフレンドコード'):(p||'QR')};
+// ==== src/js/17-add.js：QR をついかする画面（＋） ====
 // QRの使えるところ：フレコだけアイプリでもバースでも。カードのQR（コーデ・フレカ）はバースだけ
 const useOfPart=(p,isCard)=>partBase(p)==='フレコ'?useTag('both','キャラをよびだす'):useTag('verse',isCard||partBase(p)==='カード'?'キャラをよびだす':'きがえ');
 const cardLabel=it=>'フレンドカード'+(it.who?'（'+it.who+'）':'')+(it.no&&/-\d$/.test(it.no)?' '+('①②③④⑤⑥⑦⑧⑨'[+it.no.slice(-1)-1]||it.no.slice(-1)):'');
@@ -3181,6 +3200,7 @@ function openAdd(ctx){
     })};
   draw();
 }
+// ==== src/js/18-added-trash.js：絵をかえる・ごみ箱（入れる・もどす・すてる）・QR クリーニング・ページぜんたいの2本指の拡大止め（gesturestart・touchmove）・えらぶバーのボタン ====
 // コーデの絵（一覧とコーデ画面）をあとからかえる。QRとは別の行（part＝絵）でドライブの表に保存する
 async function changePic(c,f){
   const old=(S.added||[]).find(a=>a.part==='絵'&&a.link===c.key);
@@ -3262,6 +3282,7 @@ $('pkx').onclick=endPick;
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&!(e.target.closest&&e.target.closest('.crop')))e.preventDefault()},{passive:false});
 $('pickbar').querySelectorAll('.pacts button').forEach(b=>b.onclick=()=>doBulk(b.dataset.a));
+// ==== src/js/19-nav-boot.js：下のメニュー・右下の＋・スワイプ・版の確認・起動 ====
 // 下のメニュー：「マイキャラ」は内部では U.ser='マイキャラ' の画面（上のタブには出さない）。「図鑑」は、マイキャラの前に見ていたシリーズへもどる
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
   U.editing=false;U.picking=false;U.reorder='';
@@ -3329,7 +3350,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11j';
+const APP_VER='2026-12-11k';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

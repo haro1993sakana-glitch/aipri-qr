@@ -7,5 +7,6 @@
 - 返答・コミットメッセージ・コメントは日本語。
 - 要望の回収は `docs/requests.md`。
 - 機能を足す・変えるときは、`CLAUDE.md` の「品質サイクル（4役）」を回す（サブエージェントが使えなければ、4つの見かたで順に自分で見なおす）。
+- 画面は `src/` を直して `python scripts/build.py`（`index.html`・`gas/index.html` を直接直さない）。
 - 公開前に `bash tests/run_all.sh` を流す。
 - 合言葉・URL・家族の名前や写真はコミットしない（公開リポジトリ）。
