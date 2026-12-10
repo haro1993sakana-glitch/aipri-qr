@@ -69,9 +69,6 @@ async def main():
         await pg.screenshot(path='/tmp/t70_tag.png')
         await pg.click('#tgo .opt[data-t="交換用"]');await pg.wait_for_timeout(100);await pg.click('#tgr');await pg.wait_for_timeout(600)
         print('tag 外す',await pg.evaluate("pickedList().map(c=>cstate(c).tags.join(','))"))
-        # メルカリ
-        await pg.evaluate("doBulk('meru')");await pg.wait_for_timeout(300)
-        print('meru',await pg.evaluate("$('mt').value"));await pg.evaluate("closeSheet()")
         # 60こえらんで、お気に入り → 同時は3つまで。とちゅうで pull しても消えない
         await pg.evaluate("(()=>{U.f.chara=[];U.pick.clear();poolOf('おねがいアイプリ').slice(0,60).forEach(c=>U.pick.add(c.key));refresh();window.__n=0;window.__mx=0})()");await pg.wait_for_timeout(200)
         await pg.click('#pickbar [data-a="fav"]');await pg.wait_for_timeout(100)

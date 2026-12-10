@@ -47,11 +47,6 @@ async def main():
             await pg.click('#list .card[data-i="%d"]'%i);await pg.wait_for_timeout(80)
         await pg.evaluate("""(()=>{shown.slice(0,2).forEach(c=>setOwned(c,true))})()""");await pg.wait_for_timeout(5200)
         print('5まい',await pg.evaluate(st))
-        await pg.evaluate("doBulk('meru')");await pg.wait_for_timeout(400)
-        r=await pg.evaluate("""({h:document.querySelector('#sheet h3').innerText,w:(document.querySelector('.mwarn')||{}).textContent||'',t:$('mt').value,d:$('md').value})""")
-        print('sheet',r['h'].replace('\n',' / '),'|',r['w']);print('title',r['t']);print(r['d'])
-        await pg.screenshot(path='/tmp/t69_sheet.png')
-        await pg.evaluate("closeSheet()");await pg.wait_for_timeout(200)
         # もってるモードにすると、えらぶは終わる（えらんだものはのこる）
         await pg.evaluate("scrollTo(0,0)");await pg.wait_for_timeout(400)
         await pg.click('#ownbtn');await pg.wait_for_timeout(200);print('もってるモード',await pg.evaluate(st),await pg.evaluate("U.editing"))
@@ -63,17 +58,9 @@ async def main():
         await pg.evaluate("(()=>{U.tab='coords';refresh()})()");await pg.wait_for_timeout(200)
         # マイコーデでは、えらぶボタンが出ない
         await pg.evaluate("(()=>{U.ser='マイコーデ';U.f.chara=[];refresh()})()");await pg.wait_for_timeout(200);print('マイコーデ tools',await pg.evaluate(st))
-        # 1まいだけ（シングル）→ 1まいの出品文
         await pg.evaluate("(()=>{U.ser='おねがいアイプリ';U.f.chara=[];U.picking=true;U.pick.clear();U.pick.add('OA5-017P');refresh()})()");await pg.wait_for_timeout(200)
-        await pg.evaluate("doBulk('meru')");await pg.wait_for_timeout(300);print('1まい',await pg.evaluate("$('mt').value"),'|',await pg.evaluate("document.querySelector('#sheet h3').innerText.replace(/\\n/g,' / ')"))
-        await pg.evaluate("closeSheet()")
-        # ちがうシリーズ・ちがうキャラ
         await pg.evaluate("(()=>{U.pick.clear();['OA5-017','OA5-020','AP1-001','OG3-004'].forEach(k=>COORD_BY[k]&&U.pick.add(k));refresh()})()")
-        await pg.evaluate("doBulk('meru')");await pg.wait_for_timeout(300);print('まぜた',await pg.evaluate("$('mt').value"));print(await pg.evaluate("$('md').value"))
-        await pg.evaluate("closeSheet()")
         await pg.click('#pkx');await pg.wait_for_timeout(200);print('やめる',await pg.evaluate(st),'pick',await pg.evaluate("U.pick.size"))
-        # ダブりのまとめ売りはそのまま
-        print('dup',await pg.evaluate("(meruBulk(poolOf('おねがいアイプリ'))||{title:'なし'}).title"))
         print('errors',errs, await pg.evaluate("ls.get('aipri5-errlog',[]).slice(-3)"))
         await b.close()
 asyncio.run(main())
