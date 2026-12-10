@@ -52,7 +52,7 @@ async def main():
         await pg.click('#mcadd');await pg.set_input_files('#mf_fc',FY);await pg.wait_for_timeout(1500)
         print('dup',await pg.evaluate("(document.querySelector('.svmsg')||{}).textContent"));await pg.click('#svx')
         # QRを出す
-        await pg.click('.mctabs [data-k] >> nth=0');await pg.wait_for_timeout(200);await pg.click('.fcc[data-id] >> nth=0');await shot(pg,'05zoomfc')
+        await pg.click('.mctabs [data-k] >> nth=0');await pg.wait_for_timeout(200);await pg.click('#mcbox .card:has(.fcb) >> nth=0');await shot(pg,'05zoomfc')
         res=await pg.evaluate("""(async()=>{const im=document.querySelector('#zoom.open .holo img');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
           const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return {same:!!q&&btoa(String.fromCharCode(...q.binaryData))===myCharas()[0].fc.qr,ver:q&&q.version,use:document.querySelector('#zoom .use').textContent}})()""")
         print('zoom fc',res)

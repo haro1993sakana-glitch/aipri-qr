@@ -156,6 +156,12 @@
   body.cols-5 .grid .qrn{right:3px;top:3px}
   body.notitle .grid .card>.nm{display:none}
   body.notitle .grid{row-gap:8px}
+  .mcadds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 10px}
+  .mcadds button{display:flex;align-items:center;justify-content:center;gap:3px;border:0;border-radius:999px;padding:7px 4px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule);font-weight:800;font-size:11.5px;color:var(--ink2);white-space:nowrap;min-width:0;overflow:hidden}
+  .mcadds button svg.i{width:14px;height:14px;flex:none}
+  @media(max-width:430px){.mcadds button svg.i{display:none}}
+  .qrn.fcb{display:grid;place-items:center;padding:2px 3px;color:var(--accent)}.qrn.fcb svg.i{width:13px;height:13px}
+  .vmych svg.i{width:14px;height:14px;margin-right:2px;vertical-align:-2px}.vmych[aria-pressed="false"]{color:var(--accent)}
   .rbtn{height:32px;padding:0 12px;font-size:12.5px;margin-left:auto;flex:none}
   .favbar{display:flex;align-items:center;gap:8px}.mchead .rbtn,.mch4 .rbtn{margin-left:auto}.mch4{display:flex;align-items:center;gap:6px}
   @keyframes wig{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
@@ -1520,7 +1526,7 @@ function tile(c,i){
   return `<button class="card ${off?'off':''} ${s.done?'done':''} ${pk?(pok?(pon?'picked':''):'nopick'):''}" data-i="${i}" style="${cvar(c.chara)}" aria-label="${esc(nm||'名前なし')}"${pok?` aria-pressed="${pon}"`:''}>
     <div class="sleeve ${isLookImg(c)?'look':isItemImg(c)&&(img||pend)?'':'card59'}">${pok?`<span class="pk">${ic('check')}</span>`:''}${img||pend?picTag(c,''):''}${img?'':`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(c.name)}</span>`}
       ${s.fav?`<span class="heart"><svg><use href="#i-heart"/></svg></span>`:''}
-      ${qrMode(c)&&!U.editing?qrBadge(c):`<span class="qrn ${qn?'':'none'}">QR ${qn}/${qrs(c).length}</span>${U.editing&&U.tab==='coords'||c.ownIds.length>1?ownBadge(c,n):''}`}${badges(c,true)}</div>
+      ${c._fc?`<span class="qrn fcb" title="Webフレンドコード">${ic('me')}</span>`:qrMode(c)&&!U.editing?qrBadge(c):`<span class="qrn ${qn?'':'none'}">QR ${qn}/${qrs(c).length}</span>${U.editing&&U.tab==='coords'||c.ownIds.length>1?ownBadge(c,n):''}`}${badges(c,true)}</div>
     <div class="nm ${nm?'':'none'}">${nm?esc(nm):'名前なし'}</div></button>`;
 }
 // 一覧は、はじめに少しだけ作って、下までスクロールしたら続きを足す（iPhone で重くならないように）
@@ -1620,7 +1626,7 @@ function renderHeader(){
 function renderMain(){
   const el=$('list');el.className='';
   if(U.tab==='coords'&&U.ser==='マイキャラ'){
-    shown=[];renderCharas(el);renderMyCoords(el);
+    shown=[];renderCharas(el);
   }else if(U.tab==='coords'){
     const searching=!!(U.q.trim()||nFilters());
     const list=filteredSorted();
@@ -1695,8 +1701,6 @@ function saveMove(scope,fullKeys,newKeys,moved){
   setRank(scope,moved,v)}
 function favOrder(){return ls.get('aipri5-favord',[])}
 function favOrdered(l){const o=favOrder(),ix=new Map(o.map((k,i)=>[k,i])),f=c=>ix.has(c.key)?ix.get(c.key):1e6;return byRank('fav',l,c=>c.key,(a,b)=>f(a)-f(b))}
-function myOrdered(l){return byRank('my',l,c=>c.key)}
-function fcOrdered(l){return byRank('fc',l,x=>'FC:'+x.a.id)}
 // ドラッグで入れかえ（iPhone のホーム画面のように）。並べかえモードのときだけ
 function bindReorder(box,sel,keyOf,onDrop){
   if(!box)return;let d=null;
@@ -1718,11 +1722,11 @@ function bindReorder(box,sel,keyOf,onDrop){
     document.addEventListener('pointermove',mv,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)});
 }
 // 長おしで並べかえモードに入る（お気に入り・マイコーデ）。マイキャラの Webフレンドコードは長おし＝なおす なので、ボタンだけ
-function bindLongReorder(box,scope){
+function bindLongReorder(box,scope,alt){
   if(!box)return;let tm=0,x0=0,y0=0;
   const stop=()=>{if(tm){clearTimeout(tm);tm=0}};
   box.addEventListener('touchstart',e=>{const c=e.target.closest('.card');if(e.touches.length>1){stop();return}if(!c||U.reorder)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;
-    stop();tm=setTimeout(()=>{tm=0;U.reorder=scope;U._noClick=Date.now()+600;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}renderMain()},550)},{passive:true});
+    stop();tm=setTimeout(()=>{tm=0;U._noClick=Date.now()+600;if(alt&&alt(c))return;U.reorder=scope;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}renderMain()},550)},{passive:true});
   box.addEventListener('touchmove',e=>{if(tm&&Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>8)stop()},{passive:true});
   ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,stop,{passive:true}));
   box.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault()});
@@ -1784,35 +1788,45 @@ function charaQrUrl(b64){
 const fcWho=a=>String((a&&(a.chara||a.name))||'').trim();
 const MC_TOP=6;
 function charaChipIcon(name,accMap){const hit=accMap.get(name);return hit?svIcon(hit.ch,hit.i):`<span class="svic" style="${cvar(name)};background:var(--c,#C9AEFF)">${esc([...(name||'？')][0])}</span>`}
+// マイキャラの画面（11g）：えらんだキャラの Webフレンドコードとマイコーデを、図鑑と同じ一覧（.grid）にまとめて出す
+// マイコーデは c.chara がマイキャラの名前と同じなら、そのキャラの中に出る（キャラなし・公式キャラのものは「ぜんぶ」だけ）
+function fcPseudo(a,ch){const who=fcWho(a);
+  return {key:'FC:'+a.id,series:CHARA_SER,group:'マイキャラ',name:String(a.coord||'').trim()||'なまえなし',chara:who,img:'',cardImg:a.thumb||'',myPic:'',look:'',mylook:'',cardArt:null,itemArt:null,ownIds:[],cardQrs:[],parts:[],_fc:a,_ch:ch}}
+function myCharaNames(){const s=new Set();myCharas().forEach(ch=>{const n=String(ch.name||'').trim();if(n)s.add(n)});
+  (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').forEach(a=>{const w=String(fcWho(a)||'').trim();if(w)s.add(w)});return [...s]}
+// 一覧の順：見えないタグ「順:mc:」。まだないときは、Webフレンドコード→マイコーデ、それぞれ 11e の順（順:fc: / 順:my:）
+function mcOrdered(l){const old=x=>{const r=rankOf(x._fc?'fc':'my',x.key);return r===null?1e9:r};
+  return byRank('mc',l,x=>x.key,(a,b)=>((a._fc?0:1)-(b._fc?0:1))||(old(a)-old(b)))}
 function renderCharas(el){
   const accs=myCharas();accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
   const accMap=new Map(accs.map((ch,i)=>[ch.name,{ch,i}]));
   const fcs=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(a=>{const who=fcWho(a);
     const ch=accs.find(x=>x.rows.includes(a))||accs[0]||{name:a.name||who||'マイキャラ',thumb:a.thumb||'',rows:[a]};return {a,ch,who}});
-  if(!accs.length&&!fcs.length){
-    el.innerHTML=`<div class="empty"><b>マイキャラはまだいません</b></div><div class="mybtns"><button class="wide pink" id="fcadd">${ic('plus')}コーデをたす</button><button class="wide ghostpick" id="mcadd">${ic('plus')}マイキャラをたす</button></div>`;
-    $('fcadd').onclick=()=>editFc(null,null,'',false);$('mcadd').onclick=()=>openCharaEdit(null);return;
-  }
+  const mys=poolOf('マイコーデ');
+  const names=new Set(myCharaNames().map(norm));
+  const whoOf=x=>x._fc?String(fcWho(x._fc)||'').trim():(names.has(norm(x.chara||''))?String(x.chara).trim():'');
+  const all=mcOrdered([...fcs.map(x=>fcPseudo(x.a,x.ch)),...mys]);
+  const fq=qWords(U.qs.chara);
+  const hit=x=>x._fc?(!fq.length||fq.every(w=>[x._fc.coord,x._fc.chara,x._fc.name,whoOf(x)].join(' ').includes(w))):qHit(x,U.qs.chara);
   const cntMap=new Map();
-  fcs.forEach(x=>{if(x.who)cntMap.set(x.who,(cntMap.get(x.who)||0)+1)});
+  all.forEach(x=>{const w=whoOf(x);if(w)cntMap.set(w,(cntMap.get(w)||0)+1)});
   // セーブデータだけのマイキャラ（コード0件）もチップに出す（名前の変更・削除の入口をなくさない）
   accs.forEach(ch=>{const n=String(ch.name||'').trim();if(n&&!cntMap.has(n))cntMap.set(n,0)});
   const charaList=[...cntMap.entries()].map(([name,count])=>({name,count,k:'c:'+name,acc:accMap.get(name)||null}))
     .sort((a,b)=>(b.count-a.count)||((a.acc?0:1)-(b.acc?0:1))||a.name.localeCompare(b.name,'ja'));
-  // まだ何もえらんでいなくて、Webフレンドコードが0件（セーブデータだけ）なら、さいしょのマイキャラを開く。コードがあれば ぜんぶ
+  // まだ何もえらんでいなくて、一覧が0件（セーブデータだけ）なら、さいしょのマイキャラを開く。あれば ぜんぶ
   const firstAcc=charaList.find(x=>x.acc);
   let sel=U.mcSel||'__all';
-  if(!U.mcSel&&!fcs.length&&firstAcc){sel=firstAcc.k;U.mcSel=sel;ls.set('aipri5-mcsel',sel)}  // 自動でえらんだキャラもおぼえる（コードをたしても ぜんぶ にもどらない）if(sel.startsWith('a:'))sel='c:'+sel.slice(2);
+  if(!U.mcSel&&!all.length&&firstAcc){sel=firstAcc.k;U.mcSel=sel;ls.set('aipri5-mcsel',sel)}  // 自動でえらんだキャラもおぼえる
   const active=charaList.find(x=>x.k===sel)||null;
   let vis=charaList.slice(0,MC_TOP);
   if(active&&!vis.includes(active))vis=[...charaList.slice(0,Math.max(0,MC_TOP-1)),active];
   const moreN=charaList.length-vis.length;
-  const fq=qWords(U.qs.chara),fHit=x=>!fq.length||fq.every(w=>[x.a.coord,x.a.chara,x.a.name,x.who].join(' ').includes(w));
-  const fcAll=fcOrdered(fcs),rows=(active?fcAll.filter(x=>x.who===active.name):fcAll).filter(fHit);
-  if(fq.length&&U.reorder)U.reorder='';const roF=U.reorder==='fc';
+  const rows=(active?all.filter(x=>norm(whoOf(x))===norm(active.name)):all).filter(hit);
+  if(fq.length&&U.reorder)U.reorder='';const ro=U.reorder==='mc';
   const setSel=k=>{U.mcSel=k;ls.set('aipri5-mcsel',k);renderMain()};
   const openMore=()=>sheet(`<h3>キャラをえらぶ（${charaList.length}人）</h3><div class="mcplist">
-    <button class="mcpi" data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${fcs.length}コーデ</small></button>
+    <button class="mcpi" data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${all.length}コーデ</small></button>
     ${charaList.map(x=>`<button class="mcpi" data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap)}<span>${esc(x.name)}</span><small>${x.count}コーデ</small></button>`).join('')}</div>
     <div class="row"><button id="mcpc">とじる</button></div>`,()=>{
     $('sheet').querySelectorAll('.mcpi').forEach(b=>b.onclick=()=>{closeSheet();setSel(b.dataset.k)});
@@ -1824,42 +1838,32 @@ function renderCharas(el){
       ?`<div class="mcsvi">${svIcon(ch,i)}<span><b>${esc(ch.name||'マイキャラ')}</b><small>セーブデータあり（右上の${ic('qr')}）</small></span></div>`
       :`<button class="mqb add" data-sva="${i}">${ic('plus')}<span><b>${esc(ch.name||'マイキャラ')}</b><small>セーブデータをスクショから入れる</small></span></button>`}<button class="sved" data-sve="${i}" aria-label="${esc(ch.name||'マイキャラ')}をへんしゅう">${ic('pen')}</button></div>`).join('')}
       <button class="mqb add" id="mcadd">${ic('plus')}<span><b>セーブデータ・マイキャラをたす</b><small>新しいアカウントやセーブカード</small></span></button>`;
-  el.innerHTML=`<div class="mctabs">
-      <button data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${fcs.length}</small></button>
+  const adds=fq.length||ro?'':`<div class="mcadds"><button id="fcadd">${ic('plus')}Webフレンドコード</button><button id="mixb">${ic('cards')}コーデを作る</button><button id="addqr">${ic('camera')}画像からたす</button></div>`;
+  el.innerHTML=`${charaList.length?`<div class="mctabs">
+      <button data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${all.length}</small></button>
       ${vis.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap)}<span>${esc(x.name)}</span><small>${x.count}</small></button>`).join('')}
       ${moreN>0?`<button class="mcmore" id="mcmore">＋ほか${moreN}人</button>`:''}
-    </div>
-    <div class="mchead"><b>${esc(active?active.name:'ぜんぶ')}</b>${active&&active.acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}<small>${roF?'ドラッグでならべかえ':rows.length+'コーデ'}</small>${fq.length?'':reorderBar('fc',rows.length)}</div>
-    <div class="fcgrid ${roF?'reorder':''}" id="fcbox">${rows.map(({a})=>{const who=fcWho(a);return `<button class="fcc" data-id="${esc(a.id)}"><span class="fcph">${a.thumb?`<img src="${esc(a.thumb)}" alt="">`:`<span class="ph">${esc(a.coord||'コーデ')}</span>`}</span><b>${esc(a.coord||'なまえなし')}</b>${!active&&who?`<small>${esc(who)}</small>`:''}</button>`}).join('')}
-      ${fq.length||roF?'':`<button class="fcc add" id="fcadd"><span class="fcph">${ic('plus')}</span><b>コーデをたす</b></button>`}</div>${fq.length&&!rows.length?`<p class="hint">Webフレンドコードには見つかりませんでした</p>`:''}
+    </div>`:''}
+    <div class="mchead"><b>${esc(active?active.name:all.length||accs.length?'ぜんぶ':'マイキャラはまだいません')}</b>${active&&active.acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>${fq.length?'':reorderBar('mc',rows.length)}</div>
+    ${adds}
+    ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:fq.length?noHit:''}
     <div class="mcsave">${saveHtml}</div>`;
+  if(!rows.length)shown=[];
   el.querySelectorAll('.mctabs [data-k]').forEach(b=>b.onclick=()=>setSel(b.dataset.k));
   if($('mcmore'))$('mcmore').onclick=openMore;
   if($('mcadd'))$('mcadd').onclick=()=>openCharaEdit(null);
   if($('mced')&&active&&active.acc)$('mced').onclick=()=>openCharaEdit(active.acc.ch);
-  const rowOf=id=>fcs.find(x=>x.a.id===id);
   bindReorderBtns(el);
-  if(roF)bindReorder($('fcbox'),'.fcc[data-id]',n=>'FC:'+n.dataset.id,(keys,moved)=>{saveMove('fc',fcAll.map(x=>'FC:'+x.a.id),keys,moved);renderMain()});
-  el.querySelectorAll('.fcc[data-id]').forEach(b=>{b.onclick=()=>{if(U.reorder||Date.now()-(U._noClick||0)<400)return;const r=rowOf(b.dataset.id);if(r)openOneQr(r.ch,accs.indexOf(r.ch),r.a)};
-    let tm=0;b.addEventListener('touchstart',()=>{if(U.reorder)return;tm=setTimeout(()=>{tm=0;const r=rowOf(b.dataset.id);if(r)editFc(r.ch,r.a)},600)},{passive:true});
-    ['touchend','touchmove','touchcancel'].forEach(ev=>b.addEventListener(ev,()=>{if(tm){clearTimeout(tm);tm=0}},{passive:true}))});
+  if(ro)bindReorder($('mcbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('mc',all.map(x=>x.key),keys,moved);renderMain()});
+  // 長おし：Webフレンドコードは「なおす」、マイコーデは「ならべかえ」
+  else if(!fq.length)bindLongReorder($('mcbox'),'mc',card=>{const x=shown[+card.dataset.i];if(!x||!x._fc)return false;const r=fcs.find(y=>y.a===x._fc);if(r)editFc(r.ch,r.a);return true});
+  const pick=active?active.name:'';
   if($('fcadd'))$('fcadd').onclick=()=>active?editFc(active.acc?active.acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,'',false);
+  if($('mixb'))$('mixb').onclick=()=>openMix({chara:pick});
+  if($('addqr'))$('addqr').onclick=()=>openAdd({series:'マイコーデ',chara:pick});
   if($('mcsva')&&active&&active.acc)$('mcsva').onclick=()=>{openCharaEdit(active.acc.ch);const f=$('mf_save');if(f)f.click()};
   el.querySelectorAll('[data-sve]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sve];if(ch)openCharaEdit(ch)});
   el.querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}});
-}
-// マイコーデ（自分で作ったコーデ）はマイキャラの画面の中に出す（UI再設計 11a：上のタブから移した）
-function renderMyCoords(el){
-  const all=myOrdered(poolOf('マイコーデ')),list=all.filter(c=>qHit(c,U.qs.chara)),q=qWords(U.qs.chara).length,ro=U.reorder==='my';
-  const h=`<section class="mycsec"><h4 class="mch4">マイコーデ<small>${ro?'ドラッグでならべかえ':(q?list.length+' / ':'')+all.length}</small>${q?'':reorderBar('my',list.length)}</h4>
-    ${q||ro?'':`<div class="mybtns"><button class="wide pink" id="mixb">${ic('cards')}コーデを作る</button><button class="wide ghostpick pick" id="addqr">${ic('camera')}画像からたす</button></div>`}
-    ${list.length?`<div class="rbox ${ro?'reorder':''}" id="mybox">${grid(list,'')}</div>`:q&&all.length?'<p class="hint">マイコーデには見つかりませんでした</p>':''}</section>`;
-  const sv=el.querySelector('.mcsave');if(sv)sv.insertAdjacentHTML('beforebegin',h);else el.insertAdjacentHTML('beforeend',h);
-  if($('mixb'))$('mixb').onclick=()=>openMix();
-  if($('addqr'))$('addqr').onclick=()=>openAdd({series:'マイコーデ'});
-  const sec=el.querySelector('.mycsec');if(sec)bindReorderBtns(sec);
-  if(ro)bindReorder($('mybox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('my',all.map(c=>c.key),keys,moved);renderMain()});
-  else if(!q)bindLongReorder($('mybox'),'my');
 }
 // 右上のセーブデータ：1つならすぐ大きく、2つ以上なら小さなリストから1つえらぶ（となりの QR をまちがえて読ませない）
 // 11c ひょうじの設定（この端末だけ）：よこの数 3・4・5（きめていないときは 4、広い画面は 5）、カードの名前（さいしょは かくす）
@@ -2147,13 +2151,21 @@ function fcCoords(){
   });
 }
 const allRelPool=()=>COORDS.filter(x=>x&&x.key&&x.series!==CHARA_SER).concat(fcCoords());
-function relatedOf(c){if(!c)return [];const n=relName(c),b=famBase(c);if(!n&&!b)return [];
+// 11g：同じアイテム（同じ QR）を使っているカード。マイコーデ（コーデを作る・画像からたす）は公式のアイテムと同じ QR になる
+const itemKeyOf=it=>{const v=it&&(it.qa||(it.q?'Q:'+it.q:'')||(it.qp?'P:'+it.qp:''));return v?String(v).replace(/^IMG:/,''):''};
+let ITX=null,ITX_N='';
+function itemIndex(){const n=COORDS.length+'|'+((S.added||[]).length);if(ITX&&ITX_N===n)return ITX;const m=new Map();
+  COORDS.forEach(c=>{if(!c||c.series===CHARA_SER)return;qrs(c).forEach(it=>{const k=itemKeyOf(it);if(!k)return;let s=m.get(k);if(!s){s=new Set();m.set(k,s)}s.add(c.key)})});
+  ITX=m;ITX_N=n;return m}
+function sameItemKeys(c){const m=itemIndex(),out=new Set();qrs(c).forEach(it=>{const s=m.get(itemKeyOf(it));if(s)s.forEach(k=>{if(k!==c.key)out.add(k)})});return out}
+function relatedOf(c){if(!c)return [];const n=relName(c),b=famBase(c),same=c._fc?new Set():sameItemKeys(c);if(!n&&!b&&!same.size)return [];
   const seen=new Set([c.key]);
+  const nm=x=>!!n&&relName(x)===n,fam=x=>!!b&&famBase(x)===b,it=x=>same.has(x.key);
   return allRelPool().filter(x=>{if(!x||!x.key||seen.has(x.key))return false;
-    const xn=relName(x);const hit=(!!n&&xn===n)||(!!b&&famBase(x)===b);
+    const hit=nm(x)||fam(x)||it(x);
     if(hit)seen.add(x.key);return hit})
-    .sort((x,y)=>{const ex=(!!n&&relName(x)===n?0:1)-(!!n&&relName(y)===n?0:1);if(ex)return ex;
-      return (x.series===c.series?0:1)-(y.series===c.series?0:1)}).slice(0,36)}
+    .sort((x,y)=>{const ex=(nm(x)?0:it(x)?1:2)-(nm(y)?0:it(y)?1:2);if(ex)return ex;
+      return (x.series===c.series?0:1)-(y.series===c.series?0:1)}).slice(0,same.size?80:36)}
 const serLabel=s=>{const o=SERIES.find(y=>y.key===s);return o?o.label:s};
 const grpTag=x=>{const sl=serLabel(x.series),g=String(x.group||'').trim();if(!g)return sl;return g.startsWith(sl)?g:(sl+' '+g)};
 function relMeta(c,x){
@@ -2199,7 +2211,7 @@ function renderView(){
     <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>`}
       <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前とキャラをなおす">${ic('pen')}</button></div>
         <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>
-        <div class="vchips">${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
+        <div class="vchips">${c.series==='マイコーデ'?(()=>{const on=myCharaNames().some(n=>norm(n)===norm(c.chara||''));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
         ${c.note?`<div class="vnote" style="margin-top:6px">${esc(c.note)}</div>`:''}
         ${c.ownIds.length?(n1!==null?`<div class="ownrow"><button class="tog" id="otog" aria-pressed="${!!n1}">${n1?ic('check')+'もってる':'もってない'}</button></div>`
           :`<div class="ownrow"><button class="tog" id="otog" aria-pressed="${owned(c)}">${qrMode(c)?'カード：':''}${owned(c)?'もってる '+ownN(c)+'/'+c.ownIds.length:'もってない'}</button>${qrMode(c)?`<span class="hint" style="margin-left:8px">QR ${qrCount(c)}/${qrs(c).length}</span>`:''}</div>`):''}
@@ -2222,6 +2234,7 @@ function renderView(){
     <div class="steps"><button id="vprev" ${cur<=0?'disabled':''}>${ic('back')}まえ</button><button id="vnext" ${cur>=shown.length-1?'disabled':''}>つぎ${ic('next')}</button></div>`;
   $('vclose').onclick=closeView;
   $('vedit').onclick=()=>editName(c);
+  if($('vmych'))$('vmych').onclick=()=>editName(c);
   $('vtag').onclick=()=>editTags(c);
   $('view').querySelectorAll('[data-gotag]').forEach(b=>b.onclick=()=>{const t=b.dataset.gotag;U.tab='coords';U.ser='すべて';U.grp='__all';U.q='';U.f.tag=[t];closeView();scrollTo(0,0)});
   // ㉗ カードをおすと大きく。真ん中の絵は「絵をかえる」でかえられる
@@ -2347,8 +2360,8 @@ function editSongs(c){
 // ㉙ ミックスコーデ：パーツごとに、QRのあるアイテムをえらんで「マイコーデ」として保存する
 const MIX_SLOTS=['アウター','ワンピ','トップス','ボトムス','シューズ','アクセ','アクセ2'];
 function mixQr(x){return x.qa?x.qa:x.qp?'IMG:'+x.qp:x.q?'IMG:data:image/png;base64,'+x.q:''}
-function openMix(){
-  const m={name:'',pick:{}};let busy=false;
+function openMix(opts){
+  const m={name:'',pick:{}},mc=String(opts&&opts.chara||'').trim();let busy=false;
   const nextName=()=>{const have=new Set(COORDS.filter(x=>x.series==='マイコーデ').map(x=>x.name));let n=have.size+1;while(have.has('マイコーデ'+n))n++;return 'マイコーデ'+n};
   m.name=nextName();
   const draw=()=>{const n=Object.keys(m.pick).length;
@@ -2360,7 +2373,7 @@ function openMix(){
       $('mxc').onclick=closeSheet;
       $('mxok').onclick=async()=>{keep();if(busy)return;busy=true;draw();let saved=0;
         try{for(const [p,v] of Object.entries(m.pick)){const part=p;
-            const pay={series:'マイコーデ',name:m.name+' '+part,coord:m.name,part,chara:baseChara(v.c.chara)||'',link:'',qr:mixQr(v.x),photo:'',thumb:'',group:'マイコーデ',ch:false};
+            const pay={series:'マイコーデ',name:m.name+' '+part,coord:m.name,part,chara:mc||baseChara(v.c.chara)||'',link:'',qr:mixQr(v.x),photo:'',thumb:'',group:'マイコーデ',ch:false};
             const id=await gs('addQr',pay);saved++;S.added=[...(S.added||[]),{id,...pay,created:Date.now()}]}
           cacheAdded();build();closeSheet();U.tab='coords';rememberSer();U.ser='マイキャラ';refresh();toast(`「${m.name}」を作りました`)}
         catch(e){busy=false;if(saved){cacheAdded();build();refresh()}draw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}};
@@ -2422,10 +2435,11 @@ $('scrim').onclick=e=>{if(e.target===$('scrim'))closeSheet()};
 
 function editName(c){
   const orig=c.chara0!==undefined?c.chara0:(c.chara||'');let ch=c.chara||'';
-  const list=[...new Set([...CHARAS,...(ch&&!CHARAS.includes(baseChara(ch))?[ch]:[])])];
+  const mine=c.series==='マイコーデ'?myCharaNames():[];
+  const list=[...new Set([...mine,...CHARAS,...(ch&&!CHARAS.includes(baseChara(ch))?[ch]:[])])];
   const draw=()=>sheet(`<h3>名前・キャラをなおす</h3><input class="field" type="text" id="nmi" value="${esc(nameOf(c))}" aria-label="名前">
     ${c.name?`<p class="hint">もとの名前：${esc(c.name)}</p>`:''}
-    <h4>キャラ</h4><div class="opts" id="nch">${list.map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="${baseChara(ch)===baseChara(x)}"><span class="dot" style="${cvar(x)}"></span>${esc(x)}</button>`).join('')}
+    <h4>キャラ</h4><div class="opts" id="nch">${list.map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="${baseChara(ch)===baseChara(x)}">${mine.includes(x)?ic('me'):`<span class="dot" style="${cvar(x)}"></span>`}${esc(x)}</button>`).join('')}
       <button class="opt" data-v="" aria-pressed="${!ch}">キャラなし</button></div>
     ${orig?`<p class="hint">もとのキャラ：${esc(orig)}</p>`:''}
     <div class="row">${(st(c.key).name||charaTagOf(c))?'<button id="nmr">ぜんぶもとにもどす</button>':'<button id="nmc">やめる</button>'}<button class="ok" id="nms">保存する</button></div>`,()=>{
@@ -2708,7 +2722,7 @@ function openAdd(ctx){
   ctx=ctx||{};
   const c=ctx.coord||null,item=ctx.item||null;
   const o={series:c?(c.series==='マイコーデ'?'マイコーデ':SER_OF[c.series]||'そのほか'):(ctx.series==='マイコーデ'?'マイコーデ':SER_OF[ctx.series]||'おねがいアイプリ'),name:item?(item.name||''):(c?nameOf(c):''),coord:c?(c.name||''):'',
-    chara:c?baseChara(c.chara):'',link:item?item.id:(c?c.key:''),photo:'',thumb:'',thumbFrom:'',group:'',ch:false,qrs:[]};
+    chara:c?baseChara(c.chara):String(ctx.chara||''),link:item?item.id:(c?c.key:''),photo:'',thumb:'',thumbFrom:'',group:'',ch:false,qrs:[]};
   // QRをつける先のコーデ（コーデの画面から開いたとき、または「カードとつなげる」でえらんだとき）
   const tgt=()=>c||(o.link&&COORD_BY[o.link])||null;
   // じぶんで組み合わせた「マイコーデ」：どのコーデにもつなげず、QRを何こでも1まいの絵といっしょに保存
@@ -2880,7 +2894,7 @@ function openAdd(ctx){
         try{
         const t=tgt();
         let recs=o.qrs.length?o.qrs.map(q=>({qr:q.qr,part:q.part||'そのほか'})):[{qr:'',part:'カード'}];
-        if(isMy()){const tot={},n={};recs.forEach(r=>tot[r.part]=(tot[r.part]||0)+1);recs=recs.map(r=>!['カード','フレコ'].includes(partBase(r.part))&&(tot[r.part]>1||r.part==='アイテム')?{...r,part:r.part+(n[r.part]=(n[r.part]||0)+1)}:r);if(!o.coord.trim())o.coord=nextMyName();o.group='マイコーデ';o.chara=recs.map(r=>partBase(r.part)==='フレコ'?partWho(r.part):'').find(Boolean)||''}
+        if(isMy()){const tot={},n={};recs.forEach(r=>tot[r.part]=(tot[r.part]||0)+1);recs=recs.map(r=>!['カード','フレコ'].includes(partBase(r.part))&&(tot[r.part]>1||r.part==='アイテム')?{...r,part:r.part+(n[r.part]=(n[r.part]||0)+1)}:r);if(!o.coord.trim())o.coord=nextMyName();o.group='マイコーデ';o.chara=recs.map(r=>partBase(r.part)==='フレコ'?partWho(r.part):'').find(Boolean)||String(ctx.chara||'')}
         // どこにもつなげずに名前もないときは、1回で入れたQRを1つのまとまりにする（日時の名前をつける）
         else if(!item&&!t&&!o.coord.trim()&&!o.name.trim()&&recs.length>1){const d=new Date();o.coord='ついか '+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
         const base=(o.name.trim()||o.coord.trim()),coordName=o.coord.trim()||base;
@@ -2973,6 +2987,8 @@ function syncNav(){const cur=U.tab==='coords'&&U.ser==='マイキャラ'?'chara'
   $('tabs').querySelectorAll('button').forEach(x=>{if(x.dataset.t===cur)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')})}
 $('list').onclick=e=>{const pb=e.target.closest('.gh .pall');if(pb){pickGroup(pb);return}const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);return}const t=e.target.closest('.card');if(!t)return;const c=shown[+t.dataset.i];if(!c)return;
   if(U.reorder||Date.now()-(U._noClick||0)<400)return;
+  if(c._fc){openRelKey(c.key);return}
+  if(shown.some(x=>x._fc)){const sub=shown.filter(x=>!x._fc);shown=sub;openView(sub.indexOf(c));return}
   if(U.picking&&U.tab==='coords'){
     if(U.pick.has(c.key))U.pick.delete(c.key);else U.pick.add(c.key);const on=U.pick.has(c.key);t.classList.toggle('picked',on);t.setAttribute('aria-pressed',on);syncPick();return}
   if(U.editing&&U.tab==='coords'){if(!c.ownIds.length){toast('このコーデには「もってる」がありません');return}setOwned(c,!owned(c));return}
@@ -3017,7 +3033,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11b';
+const APP_VER='2026-12-11c';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
