@@ -5,15 +5,49 @@ function askTrash(ttl,pic,ids,onNo,onDone){if(!ids.length)return;
     <div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">${ic('trash')}ごみ箱へ</button></div>`,()=>{
     $('dn').onclick=()=>{closeSheet();if(onNo)onNo()};
     $('dy').onclick=()=>{const back=$('view').classList.contains('open')?U.vkey:'';closeSheet();if(onDone)onDone();deleteAdded(ids,back)}})}
-// 大きい絵のシート：画像変更・とじる。自分で入れた絵（「画像変更」の絵／画像のまま入れたカード）には「ごみ箱へ」
-// own＝カードの絵（.cimg）から開いた。着画（.bimg）から開いたときは「ごみ箱へ」を出さない（消えるのはカードの絵のほうなので）
-function openBigPic(c,src,own){const pid=own?picIdOf(c):'',isCard=!!pid&&pid===c.addCard;
+// 大きい絵のシート：画像変更・画像だけ消す（公式の画像にもどす）・とじる。18a カードごと ごみ箱へ は ここでは しない（コーデ画面の［このカードをごみ箱へ］だけ）
+// own＝カードの絵（.cimg）から開いた。着画（.bimg）から開いたときは「画像だけ消す」を出さない（消えるのはカードの絵のほうなので）
+const ownPicId=c=>{const pid=picIdOf(c);return pid&&pid!==c.addCard?pid:''};   // 画像変更で入れた絵の行（画像だけのカードの絵は カードそのものなので のぞく）
+function picBtns(c,id,del=true){const pid=del?ownPicId(c):'';
+  return `<label class="ok picbtn" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('camera')}画像変更<input type="file" accept="image/&#42;" id="${id}" hidden></label>
+    ${pid?`<button class="picbtn" id="${id}x">${ic('undo')}画像だけ消す（${c.img||c.cardArt?'公式の画像にもどす':'画像なしにもどす'}）</button>`:''}`}
+function bindPicBtns(c,id,src,back){$(id).onchange=e=>{const f=e.target.files[0];closeSheet();if(f)changePic(c,f)};
+  if($(id+'x'))$(id+'x').onclick=()=>askTrash('この画像を ごみ箱に入れる？'+(c.img||c.cardArt?'（公式の画像にもどります）':''),src||coordImg(c),[ownPicId(c)],back)}
+function openBigPic(c,src,own){
   sheet(`<div class="bigpic"><img src="${esc(src)}" alt=""></div>
-    ${pid?`<button class="trashbtn" id="bpdel">${ic('trash')}ごみ箱へ</button>`:''}
-    <div class="row"><label class="ok" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('camera')}画像変更<input type="file" accept="image/&#42;" id="bpf" hidden></label><button id="bpc">とじる</button></div>`,()=>{
-    $('bpc').onclick=closeSheet;$('bpf').onchange=e=>{const f=e.target.files[0];closeSheet();if(f)changePic(c,f)};
-    if($('bpdel'))$('bpdel').onclick=()=>isCard?askTrash('このカードを ごみ箱に入れる？',src,addedIdsOf([c]),()=>openBigPic(c,src,own),closeView)
-      :askTrash('この画像を ごみ箱に入れる？'+(c.img||c.cardArt?'（公式の画像にもどります）':''),src,[pid],()=>openBigPic(c,src,own))})}
+    <div class="picbtns">${picBtns(c,'bpf',own)}<button id="bpc">とじる</button></div>`,()=>{
+    $('bpc').onclick=closeSheet;bindPicBtns(c,'bpf',src,()=>openBigPic(c,src,own))})}
+// 18a 画像の ✎ のメニュー
+function picMenu(c){const src=coordImg(c);
+  sheet(`<h3>画像</h3>${src?`<div class="bigpic sm"><img src="${esc(src)}" alt=""></div>`:''}<div class="picbtns">${picBtns(c,'pmf')}<button id="pmc">とじる</button></div>`,()=>{
+    $('pmc').onclick=closeSheet;bindPicBtns(c,'pmf',src,()=>picMenu(c))})}
+// 18a じぶんで入れた QR の ✎ のメニュー
+function qrMenu(c,it){const row=it&&(S.added||[]).find(a=>a.id===it.addId);if(!row)return;
+  const isC=c.cardQrs.includes(it),lbl=isC?cardLabel(it):(it.part?partLabel(it.part):(it.name||'QR'));
+  sheet(`<h3>${esc(lbl)}</h3><div class="qmimg"><img src="${qrSrc(it)}" alt=""></div><div class="picbtns">
+    <button class="ok picbtn" id="qmre">${ic('camera')}QR変更・撮り直し</button>
+    <button class="picbtn" id="qmlb">${ic('pen')}パーツ名・ラベル編集</button>
+    <button class="picbtn danger" id="qmdel">${ic('trash')}このQRを削除</button>
+    <button id="qmc">とじる</button></div>`,()=>{
+    $('qmc').onclick=closeSheet;
+    $('qmre').onclick=()=>{closeSheet();openAdd({coord:c,part:row.part,replaceId:row.id,title:'QR変更・撮り直し'})};
+    $('qmlb').onclick=()=>editQrLabel(c,row);
+    $('qmdel').onclick=()=>askTrash('このQRを ごみ箱に入れる？',qrSrc(it),[row.id],()=>qrMenu(c,it))})}
+// パーツ名（ぜんぶのパーツ）と よび名（自由な名前。例：黒・金）。行の part を「パーツ（よび名）」に書きかえる（addQr は同じ id で上書き）
+function editQrLabel(c,row){let p=pRoot(partBase(row.part)),w=partWho(row.part),sub=(String(partBase(row.part)).match(/[（(](.*)[）)]$/)||[])[1]||'';
+  const opts=[...ALL_QP,'アイテム'];
+  const draw=()=>sheet(`<h3>パーツ名・ラベル</h3><div class="opts" id="qlo">${opts.map(x=>`<button class="opt" data-v="${x}" aria-pressed="${p===x}">${partLabel(x)}</button>`).join('')}</div>
+    ${['カード','フレコ'].includes(p)?'':`<div class="subnm"><small>よび名</small><input class="field sm" type="text" id="qls" value="${esc(sub)}" placeholder="例：黒・金"></div>`}
+    <div class="row"><button id="qlc">やめる</button><button class="ok" id="qlok">保存</button></div>`,()=>{
+    $('qlo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if($('qls'))sub=$('qls').value;p=b.dataset.v;draw()};
+    $('qlc').onclick=closeSheet;
+    $('qlok').onclick=async()=>{if($('qls'))sub=$('qls').value.trim().replace(/[（）()]/g,'');
+      const part=p+(sub&&!['カード','フレコ'].includes(p)?'（'+sub+'）':'')+(w?':'+w:'');if(part===row.part){closeSheet();return}
+      $('qlok').disabled=true;
+      try{await gs('addQr',{id:row.id,series:row.series,name:row.name,coord:row.coord,part,chara:row.chara,link:row.link,qr:row.qr,photo:'',thumb:row.thumb||'',group:row.group,ch:!!row.ch});
+        row.part=part;cacheAdded();build();closeSheet();refresh();toast('ラベルを変えました')}
+      catch(e){$('qlok').disabled=false;toast('保存できませんでした。電波を確認して、もう一度ためしてください',3600)}}});
+  draw()}
 let sx=null,sy=null;
 function inHScroll(target,root){
   let el=target&&target.nodeType===1?target:target&&target.parentElement;
@@ -76,7 +110,6 @@ function doBulk(a){
   if(a==='own'){const own=l.filter(c=>c.ownIds.length);if(!own.length){toast('カードのあるものをえらんでください');return}
     const on=!own.every(owned),m={},info={};own.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});
     setCounts(m,info);toast(on?`${own.length}こを「もってる」にしました`:`${own.length}こを「もってない」にしました`);return}
-  if(a==='list'){pickListsMany(l);return}
   if(a==='tag'){editTagsMany(l);return}
   if(a==='more'){
     sheet(`<h3>えらんだ ${l.length}こを、まとめて</h3><div class="bacts">

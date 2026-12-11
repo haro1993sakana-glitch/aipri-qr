@@ -30,7 +30,9 @@ function qbox(it,i,isCard){
   const ai=hasArt(it)?art(it):'',aiTag=st=>{if(!hasArt(it))return '';const css=(ai?'':'display:none;')+st;return `<img ${ai?`src="${ai}" `:''}data-ai="${esc(it.id)}" alt=""${css?` style="${css}"`:''}>`};
   if(!hasQr(it))return `<button class="qbox miss" data-add="${esc(it.id)}"><div class="in">${aiTag('width:46%')}${esc(lbl)}<br>QRはまだありません<br><span style="color:var(--accent)">＋ QR追加</span></div></button>`;
   const ng=typeof cur==='number'&&shown[cur]?ngOf(shown[cur],it):'';
-  return `<button class="qbox ${isCard?'cardq':''} ${ng?'ng ng-'+(ng==='商標'?'tm':'rd'):''}" data-z="${i}"><div class="in"><img class="q${it.qp?' ph':''}" src="${qrSrc(it)}" alt="${esc(lbl)}のQR">${ng==='商標'?'<span class="ngmark">使用不可</span>':ng?'<span class="ngmark rd">読めなかった</span>':''}
+  // 18a じぶんで入れた QR は、右上の ✎ で「QR変更・撮り直し」「パーツ名・ラベル編集」「このQRを削除」（QR をおすと いつもどおり大きく）
+  const pen=it.addId?`<span class="pen qpen" role="button" tabindex="0" data-qe="${i}" aria-label="このQRを編集">${ic('pen')}</span>`:'';
+  return `<button class="qbox ${isCard?'cardq':''} ${ng?'ng ng-'+(ng==='商標'?'tm':'rd'):''}" data-z="${i}">${pen}<div class="in"><img class="q${it.qp?' ph':''}" src="${qrSrc(it)}" alt="${esc(lbl)}のQR">${ng==='商標'?'<span class="ngmark">使用不可</span>':ng?'<span class="ngmark rd">読めなかった</span>':''}
     <div class="lb">${!isCard?aiTag(''):''}<span>${esc(lbl)}</span></div></div></button>`;
 }
 // ---------- カードのうら：公式サイトのうらの画像に、本物のQR（フレカ）を重ねる ----------
@@ -131,12 +133,14 @@ function renderView(){
   const ordered=[...qcards.map(it=>[it,true]),...qparts.map(it=>[it,false])];
   const board=()=>{const side=ordered.slice(0,8),rest=ordered.slice(8);const L=[],Rr=[];side.forEach((x,k)=>(k%2?Rr:L).push(x));
     const col=a=>`<div class="bcol">${a.map(([it,isC])=>qbox(it,list.indexOf(it),isC)).join('')}</div>`;
-    return `<div class="board">${col(L)}<div class="bimg"><img src="${esc(look)}" alt="${esc(c.name)}の着画" referrerpolicy="no-referrer"></div>${col(Rr)}</div>`+
+    return `<div class="board">${col(L)}<div class="bimg"><img src="${esc(look)}" alt="${esc(c.name)}の着画" referrerpolicy="no-referrer">${hasPic?'':picPen}</div>${col(Rr)}</div>`+
       (rest.length?`<div class="qrgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${rest.map(([it,isC])=>qbox(it,list.indexOf(it),isC)).join('')}</div>`:'')};
   const plain=()=>`<div class="qrgrid" style="grid-template-columns:repeat(${Math.min(3,list.length)},minmax(0,1fr))">${qcards.map(it=>qbox(it,list.indexOf(it),true)).join('')}${qparts.map(it=>qbox(it,list.indexOf(it),false)).join('')}</div>`;
   const useBoard=!!look&&list.length>0;
+  // 18a 画像の ✎（画像変更・画像だけ消す）。画像の下の「画像変更」ボタンはやめた
+  const picPen=`<button class="pen picpen" id="vpen" aria-label="画像を編集">${ic('pen')}</button>`;
   $('view').innerHTML=`<div class="vtop"><button class="back" id="vclose">${ic('back')}もどる</button><div class="vpos">${cur+1} / ${shown.length}</div></div>
-    <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div><label class="vpicb" id="vpic">${ic('camera')}画像変更<input type="file" accept="image/&#42;" id="vpicf" hidden></label></div>`}
+    <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>${picPen}</div>`}
       <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前とキャラをなおす">${ic('pen')}</button></div>
         <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>${c.loose?`<p class="hint loosehint">${c.series==='アイプリバース'?'名前':'番号'}はまだ調べています</p>`:''}${twins.length?`<div class="twins"><p class="hint">QRは「番号なし」のほうにあります</p><div class="twl">${twins.map((x,k)=>`<button class="twin" data-tw="${k}" aria-label="${esc(nameOf(x)||'名前なし')}のQR">${picTag(x,'')}<span class="twq">${ic('qr')}</span></button>`).join('')}</div></div>`:''}
         <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const on=myCharaNames().some(n=>norm(n)===norm(c.chara||''));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
@@ -149,11 +153,9 @@ function renderView(){
     ${!list.length&&!backOf(c)?`<div class="empty" style="padding:28px 10px"><b>このコーデのQRはまだありません</b></div>`:''}
     ${backOf(c)?(()=>{const bq=backQrOf(c);return `<div class="cbsec"><div class="cbh"><b>カードのうら</b></div>
       <button class="cbbtn" id="vback" aria-label="${bq?'うらのQRを大きくする':'うらのQRを追加'}">${backCard(c,bq)}</button></div>`})():''}
-    <div class="tags">${s.tags.filter(t=>!sysTag(t)).map(t=>`<button class="tag" data-gotag="${esc(t)}">#${esc(t)}</button>`).join('')}<button class="tag add" id="vtag">${ic('plus')}タグ</button>${useBoard&&!hasPic?`<label class="tag add" id="vpic">${ic('camera')}画像変更<input type="file" accept="image/&#42;" id="vpicf" hidden></label>`:''}</div>
+    <div class="tags">${s.tags.filter(t=>!sysTag(t)).map(t=>`<button class="tag" data-gotag="${esc(t)}">#${esc(t)}</button>`).join('')}<button class="tag add" id="vtag">${ic('plus')}タグ</button></div>
     <div class="songs"><b>${ic('list')}曲</b>${songsOf(c).map(x=>`<button class="tag" data-song="${esc(x)}">♪${esc(x)}</button>`).join('')}<button class="tag add" id="vsong">${ic('plus')}曲</button></div>
-    <div class="vacts" style="grid-template-columns:52px 1fr"><button class="b-fav" id="vfav" aria-pressed="${s.fav}" aria-label="お気に入り">${ic('heart')}</button>
-      <button class="b-list" id="vlist">${ic('plus')}リスト</button>
-</div>
+    <div class="vacts" style="grid-template-columns:1fr"><button class="b-fav" id="vfav" aria-pressed="${s.fav}">${ic('heart')}お気に入り</button></div>
     <button class="wide ghostadd" id="vadd">${ic('camera')}QR追加</button>
     ${isNewCard(c)&&isMineCard(c)?`<button class="trashbtn" id="vtrash">${ic('trash')}このカードをごみ箱へ</button>`:editsOf(c)?`<button class="trashbtn" id="vreset">${ic('undo')}変更をリセット</button>`:''}
     ${relSectionHtml(c)}
@@ -162,12 +164,13 @@ function renderView(){
   $('vedit').onclick=()=>editName(c);
   if($('vmych'))$('vmych').onclick=()=>editName(c);
   $('vtag').onclick=()=>editTags(c);
-  $('view').querySelectorAll('[data-gotag]').forEach(b=>b.onclick=()=>{const t=b.dataset.gotag;U.tab='coords';U.ser='すべて';serChanged();U.grp='__all';U.q='';U.f.tag=[t];closeView();scrollTo(0,0)});
+  $('view').querySelectorAll('[data-gotag]').forEach(b=>b.onclick=()=>{const t=b.dataset.gotag;closeView();goTag(t)});
   // ㉗ カードをおすと大きく。真ん中の絵は「画像変更」でかえられる。14a：自分で入れた絵は、ここから そのまま ごみ箱へ
   $('view').querySelectorAll('.cimg,.bimg').forEach(b=>b.onclick=()=>{const im=b.querySelector('img[src]');if(im)openBigPic(c,im.src,b.classList.contains('cimg'))});
   // ⑦ 関連のコーデ（公式×マイキャラ、同名・色ちがい）を横スワイプで
   $('view').querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
-  $('vpicf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)changePic(c,f)};
+  if($('vpen'))$('vpen').onclick=e=>{e.stopPropagation();picMenu(c)};
+  $('view').querySelectorAll('[data-qe]').forEach(b=>b.onclick=e=>{e.stopPropagation();qrMenu(c,qrs(c)[+b.dataset.qe])});
   $('vadd').onclick=()=>openAdd({coord:c});
   if($('vback'))$('vback').onclick=()=>{const bq=backQrOf(c);if(bq)openZoom(c,list.indexOf(bq),true);else openAdd({coord:c,part:'カード'})};   // ㉚ うらから入れた QR はフレンドカード
   if($('vch'))$('vch').onclick=()=>{const on=!cstate(c).ch;setC(c,{ch:on});toast(on?'チャンスのカードにしました':'チャンスを外しました')};
@@ -182,7 +185,6 @@ function renderView(){
   if($('vtrash'))$('vtrash').onclick=()=>askTrash('このカードを ごみ箱に入れる？',coordImg(c),addedIdsOf([c]),null,closeView);
   $('view').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAdd({coord:c,item:ITEM_BY[b.dataset.add]}));
   $('vfav').onclick=()=>{const v=!cstate(c).fav;setC(c,{fav:v});toast(v?'お気に入りに入れました':'お気に入りから外しました')};
-  $('vlist').onclick=()=>pickLists(c);
   $('vprev').onclick=()=>{if(cur>0){U.vkey=shown[cur-1].key;renderView();$('view').scrollTop=0}};
   $('vnext').onclick=()=>{if(cur<shown.length-1){U.vkey=shown[cur+1].key;renderView();$('view').scrollTop=0}};
 }

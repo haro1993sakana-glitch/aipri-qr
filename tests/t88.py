@@ -49,21 +49,8 @@ async def main():
         # お気に入りでは長おし＝ならべかえ（えらぶにならない）
         await E("(()=>{shown.slice(0,3).forEach(c=>setC(c,{fav:true}));U.tab='fav';refresh()})()");await pg.wait_for_timeout(400)
         ck('お気に入りの長おしは えらぶ にしない',await E("(()=>{return !document.querySelector('#favbox')._lp})()"))
-        # マイリスト
-        ck('お気に入りにマイリストボタン',await E("!!$('tolists')"))
-        await E("setList('t88',{name:'テストリスト88',items:[COORDS[5].key,COORDS[6].key],created:1})");await pg.wait_for_timeout(200)
-        await pg.click('#tolists');await pg.wait_for_timeout(300)
-        r=await E("[U.tab,document.querySelector('.lhead h2').textContent,[...document.querySelectorAll('.lrow .t')].map(x=>x.textContent)]")
-        ck('マイリストの一覧',r[0]=='list' and r[1]=='マイリスト' and 'テストリスト88' in r[2],r)
-        await pg.click('.lrow[data-id="t88"] .t');await pg.wait_for_timeout(300)
-        ck('リストを開く',await E("U.openList==='t88'&&document.querySelectorAll('#list .card').length==2"))
-        await pg.click('#lback');await pg.wait_for_timeout(200)
-        await pg.click('.lrow[data-id="t88"] .ldel');await pg.wait_for_timeout(200)
-        ck('…でへんしゅう（消す）',await E("!!$('eld')"))
-        await pg.click('#eld');await pg.wait_for_timeout(200);await pg.click('#ely');await pg.wait_for_timeout(300)
-        ck('リストを消せる',await E("!S.lists.t88"))
-        await pg.click('#lfav');await pg.wait_for_timeout(200)
-        ck('お気に入りにもどる',await E("U.tab")=='fav')
+        # 18a マイリストはやめた
+        ck('お気に入りにマイリストボタンがない',await E("!$('tolists')"))
         # ミックスコーデ：パーツは絵の一覧
         await E("(()=>{U.tab='coords';U.ser='マイキャラ';refresh()})()");await pg.wait_for_timeout(300)
         await E("openMix()");await pg.wait_for_timeout(200)

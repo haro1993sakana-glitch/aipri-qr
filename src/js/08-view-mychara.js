@@ -47,6 +47,17 @@ function myCharaNames(){const s=new Set();myCharas().forEach(ch=>{const n=String
 // 一覧の順：見えないタグ「順:mc:」。まだないときは、Webフレンドコード→マイコーデ、それぞれ 11e の順（順:fc: / 順:my:）
 function mcOrdered(l){const old=x=>{const r=rankOf(x._fc?'fc':'my',x.key);return r===null?1e9:r};
   return byRank('mc',l,x=>x.key,(a,b)=>((a._fc?0:1)-(b._fc?0:1))||(old(a)-old(b)))}
+// 18a マイキャラのアイコンの自動の絵（マイキャラの画面で作ったもの。まだなら ここで作る）。右上のセーブデータのシートでも同じ絵を出す
+let MC_AUTO=null;
+function mcAutoIcons(){if(MC_AUTO)return MC_AUTO;const m=new Map(),names=new Set(myCharaNames().map(norm));
+  (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').forEach(a=>{const w=String(fcWho(a)||'').trim();if(w&&a.thumb&&!m.has(w))m.set(w,a.thumb)});
+  poolOf('マイコーデ').forEach(c=>{const w=names.has(norm(c.chara||''))?String(c.chara).trim():'';if(w&&!m.has(w)){let u='';try{u=coordImg(c)}catch(e){}if(u)m.set(w,u)}});
+  return m}
+// 18a マイキャラの画面の上：区切りのあとに 公式キャラ（おねがい・ひみつ）のチップ。おすと、そのシリーズの図鑑を そのキャラでしぼって出す
+const OFF_SERS=['おねがいアイプリ','ひみつのアイプリ'];
+function offCharaRow(){return `<div class="mcoff" role="group" aria-label="公式キャラ"><span class="mcsep">公式キャラ</span>${OFF_SERS.map(ser=>(CHARA_BY[ser]||[]).map(nm=>
+  `<button class="mcoc" data-oc="${esc(ser+'|'+nm)}"><span class="svic" style="${cvar(nm)};background:var(--c,#C9AEFF)">${esc([...nm][0])}</span><span>${esc(nm)}</span></button>`).join('')).join('<span class="mcsep2"></span>')}</div>`}
+function goOffChara(ser,nm){U.tab='coords';U.ser=ser;ls.set('aipri4-ser',ser);serChanged();U.grp='__all';U.q='';clearF(U.f);U.f.chara=[charaKey(nm)];scrollTo(0,0);refresh()}
 function renderCharas(el){
   const accs=myCharas();accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
   const accMap=new Map(accs.map((ch,i)=>[ch.name,{ch,i}]));
@@ -61,6 +72,7 @@ function renderCharas(el){
   const cntMap=new Map(),autoIc=new Map();
   all.forEach(x=>{const w=whoOf(x);if(w)cntMap.set(w,(cntMap.get(w)||0)+1);
     if(w&&!autoIc.has(w)){let u='';try{u=(x._fc&&x._fc.thumb)||coordImg(x)}catch(e){}if(u)autoIc.set(w,u)}});
+  MC_AUTO=autoIc;
   // セーブデータだけのマイキャラ（コード0件）もチップに出す（名前の変更・削除の入口をなくさない）
   accs.forEach(ch=>{const n=String(ch.name||'').trim();if(n&&!cntMap.has(n))cntMap.set(n,0)});
   const charaList=[...cntMap.entries()].map(([name,count])=>({name,count,k:'c:'+name,acc:accMap.get(name)||null}))
@@ -93,13 +105,14 @@ function renderCharas(el){
       <button data-k="__all" aria-pressed="${!active}"><span>ぜんぶ</span><small>${all.length}</small></button>
       ${vis.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap,autoIc.get(x.name))}<span>${esc(x.name)}</span><small>${x.count}</small></button>`).join('')}
       ${moreN>0?`<button class="mcmore" id="mcmore">ほか${moreN}人</button>`:''}
-    </div>`}
+    </div>`}${offCharaRow()}
     <div class="mchead">${active?`<span class="mcic">${charaChipIcon(active.name,accMap,autoIc.get(active.name))}${active.acc?`<button class="icbadge" id="mcicb" aria-label="アイコンの画像をえらぶ">${ic('camera')}</button>`:''}</span>`:''}<b>${esc(active?active.name:all.length||accs.length?'ぜんぶ':'マイキャラはまだいません')}</b>${active&&active.acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}${!active&&!all.length&&!accs.length?'':`<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>`}${fq.length?'':reorderBar('mc',rows.length)}</div>${!active&&!all.length&&!accs.length?'<p class="mcnone">右下の＋から入れられます</p>':''}
     ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:fq.length?noHit:''}
 `;
   if(!rows.length)shown=[];
   el.querySelectorAll('.mctabs [data-k]').forEach(b=>b.onclick=()=>setSel(b.dataset.k));
   if($('mcmore'))$('mcmore').onclick=openMore;
+  el.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{const [ser,nm]=b.dataset.oc.split('|');goOffChara(ser,nm)});
   if($('mced')&&active&&active.acc)$('mced').onclick=()=>openCharaEdit(active.acc.ch);
   if($('mcicb'))$('mcicb').onclick=()=>{openCharaEdit(active.acc.ch);const f=$('svicon');if(f)f.click()};
   bindReorderBtns(el);

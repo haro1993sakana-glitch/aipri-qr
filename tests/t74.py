@@ -29,7 +29,7 @@ async def main():
         print('meta after:',await pg.evaluate("document.querySelector('#view .meta').textContent"),await pg.evaluate("JSON.stringify(st('AP5-021'))"))
         print('tags shown:',await pg.evaluate("[...document.querySelectorAll('#view .tags .tag')].map(x=>x.textContent)"))
         await pg.screenshot(path='/tmp/t74_view.png')
-        await pg.set_input_files('#vpicf','qrimg/mycoord.jpg');await pg.wait_for_timeout(500)
+        await pg.click('#vpen');await pg.wait_for_selector('#pmf',state='attached');await pg.set_input_files('#pmf','qrimg/mycoord.jpg');await pg.wait_for_timeout(500)
         await pg.click('#pcy');await pg.wait_for_timeout(1500)
         print('myPic:',await pg.evaluate("(()=>{const c=COORD_BY['AP5-021'];return [!!c.myPic,(document.querySelector('#view .cimg img')||{}).src?.slice(0,20)]})()"))
         await pg.screenshot(path='/tmp/t74_pic.png')

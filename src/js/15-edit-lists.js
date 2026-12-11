@@ -1,23 +1,10 @@
-// ==== src/js/15-edit-lists.js：イベント・タグ・名前・リストの編集・ならびかえ・しぼりこみの画面 ====
+// ==== src/js/15-edit-lists.js：イベント・タグ・名前の編集・タグの一覧（renderTags）・ならびかえ・しぼりこみの画面 ====
 function pickEvent(l){
   const evs=[...new Set(['クリスマス','ハロウィン','バレンタイン','おしょうがつ','なつ',...Object.values(S.items).map(v=>v.ev).filter(Boolean)])];
   sheet(`<h3>イベントでまとめる<br><span class="hint" style="font-weight:700">えらんだ ${l.length}こ</span></h3><div class="opts" id="evo">${evs.map(e=>`<button class="opt" data-v="${esc(e)}">${esc(e)}</button>`).join('')}<button class="opt" data-v="">イベントを外す</button></div>
     <input class="field" type="text" id="evn" placeholder="ほかのイベント名" style="margin-top:8px"><div class="row"><button id="evc">とじる</button><button class="ok" id="evok">この名前にする</button></div>`,()=>{
     const set=e=>{l.forEach(c=>setState(c.key,{...st(c.key),ev:e||undefined},true));closeSheet();refresh();toast(e?`${l.length}こを「${e}」にまとめました`:'イベントを外しました')};
     $('evo').onclick=e=>{const b=e.target.closest('.opt');if(b)set(b.dataset.v)};$('evc').onclick=closeSheet;$('evok').onclick=()=>{const v=$('evn').value.trim().replace(/[:：]/g,'');if(v)set(v)}});
-}
-function pickListsMany(l){
-  const rows=Object.entries(S.lists).sort((a,b)=>(a[1].created||0)-(b[1].created||0));
-  sheet(`<h3>リストに入れる・外す<br><span class="hint" style="font-weight:700">えらんだ ${l.length}こ</span></h3>${rows.map(([id,ls])=>{const n=l.filter(c=>inList(ls,c)).length,on=n===l.length;
-      return `<button class="chk" data-id="${esc(id)}" aria-pressed="${on}"><span class="bx">${on?ic('check'):n?'<i class="part"></i>':''}</span>${esc(ls.name)}<small>${on?'ぜんぶ入っています':n?n+'こ入っています':listCoords(ls).length+'こ'}</small></button>`}).join('')}
-    <button class="ghost" id="pln">${ic('plus')}新しいリストをつくって入れる</button>
-    <p class="hint" style="margin:8px 2px 0">おすと、えらんだものをまとめて入れます。ぜんぶ入っているリストをおすと、まとめて外します。</p>
-    <div class="row"><button class="ok" id="plc">とじる</button></div>`,()=>{
-    $('sheet').querySelectorAll('.chk').forEach(b=>b.onclick=()=>{const id=b.dataset.id,ls=S.lists[id],items=ls.items||[],al=l.every(c=>inList(ls,c));
-      setList(id,{...ls,items:al?items.filter(x=>!l.includes(coordOf(x))):[...items,...l.filter(c=>!inList(ls,c)).map(c=>c.key)]});
-      toast(al?`「${ls.name}」から外しました`:`「${ls.name}」に入れました`);pickListsMany(l)});
-    $('pln').onclick=()=>newList(l);$('plc').onclick=closeSheet;
-  });
 }
 function editTagsMany(l){
   let sel=[];
@@ -72,39 +59,13 @@ function editTags(c){
     })};
   draw();
 }
-const newId=()=>'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function newList(addC){
-  sheet(`<h3>新しいリスト</h3><input class="field" type="text" id="lni" placeholder="例：今日やる" aria-label="リストの名前">
-    <div class="row"><button id="lnc">やめる</button><button class="ok" id="lns">つくる</button></div>`,()=>{
-    $('lni').focus();$('lnc').onclick=closeSheet;
-    const keys=Array.isArray(addC)?addC.map(c=>c.key):addC?[addC.key]:[];
-    const go=()=>{const v=$('lni').value.trim();if(!v)return;setList(newId(),{name:v,items:keys,created:Date.now()});closeSheet();toast(keys.length?`「${v}」に${keys.length>1?keys.length+'こ':''}入れました`:`「${v}」をつくりました`)};
-    $('lns').onclick=go;$('lni').onkeydown=e=>{if(e.key==='Enter')go()};
-  });
-}
-const inList=(l,c)=>(l.items||[]).some(id=>coordOf(id)===c);
-function pickLists(c){
-  const rows=Object.entries(S.lists).sort((a,b)=>(a[1].created||0)-(b[1].created||0));
-  sheet(`<h3>リストに入れる</h3>${rows.map(([id,l])=>{const on=inList(l,c);
-      return `<button class="chk" data-id="${esc(id)}" aria-pressed="${on}"><span class="bx">${on?ic('check'):''}</span>${esc(l.name)}<small>${listCoords(l).length}こ</small></button>`}).join('')}
-    <button class="ghost" id="pln">${ic('plus')}新しいリストに入れる</button>
-    <div class="row"><button class="ok" id="plc">とじる</button></div>`,()=>{
-    $('sheet').querySelectorAll('.chk').forEach(b=>b.onclick=()=>{const id=b.dataset.id,l=S.lists[id],items=l.items||[];
-      setList(id,{...l,items:inList(l,c)?items.filter(x=>coordOf(x)!==c):[...items,c.key]});pickLists(c)});
-    $('pln').onclick=()=>newList(c);$('plc').onclick=closeSheet;
-  });
-}
-function editList(id){
-  const l=S.lists[id];
-  sheet(`<h3>リストを編集</h3><input class="field" type="text" id="eli" value="${esc(l.name)}" aria-label="リストの名前">
-    <p class="hint">中身を外すときは、コーデの画面で「リスト」を押してチェックを外してください。</p>
-    <div class="row"><button class="danger" id="eld">リストを消す</button><button class="ok" id="els">保存する</button></div>`,()=>{
-    $('els').onclick=()=>{const v=$('eli').value.trim();if(v)setList(id,{...l,name:v});closeSheet()};
-    $('eld').onclick=()=>sheet(`<h3>「${esc(l.name)}」を消しますか？</h3><p class="hint">リストだけが消えます。中のコーデや記録はそのまま残ります。</p>
-      <div class="row"><button id="eln">やめる</button><button class="ok danger" id="ely">消す</button></div>`,()=>{
-      $('eln').onclick=closeSheet;$('ely').onclick=()=>{U.openList=null;setList(id,null);closeSheet();toast('リストを消しました')}});
-  });
-}
+// 18a 下のメニューの「タグ」：つけたタグの一覧。おすと、そのタグのカードの一覧へ（図鑑・すべて）
+function goTag(t){U.tab='coords';U.ser='すべて';ls.set('aipri4-ser',U.ser);serChanged();U.grp='__all';U.q='';clearF(U.f);U.f.tag=[t];scrollTo(0,0);refresh()}
+function renderTags(el){const n={};COORDS.forEach(c=>cstate(c).tags.filter(t=>!sysTag(t)).forEach(t=>n[t]=(n[t]||0)+1));
+  const l=Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b,'ja'));
+  el.innerHTML=l.length?`<div class="tagtab"><p class="hint">おすと、そのタグのカードを出します</p><div class="tagl">${l.map(t=>`<button class="tagt" data-tt="${esc(t)}">#${esc(t)}<small>${n[t]}</small></button>`).join('')}</div></div>`
+    :`<div class="empty"><b>タグはまだありません</b>コーデの画面の「＋タグ」でつけられます。</div>`;
+  el.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>goTag(b.dataset.tt))}
 function openSort(){
   sheet(`<h3>ならべかえ</h3><div class="opts" id="so">${SORTS.map(([v,l])=>`<button class="opt" data-v="${v}" aria-pressed="${U.sort===v}">${l}</button>`).join('')}</div>
     <p class="hint">だんごとのまとまりはそのままで、その中を並べかえます。</p>`,()=>{

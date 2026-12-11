@@ -33,7 +33,8 @@ function renderSvTop(){
   const b=$('svtop');if(!b)return;const l=myCharas().map((ch,i)=>({ch,i})).filter(x=>x.ch.save);
   b.hidden=!l.length;
   b.onclick=()=>{if(l.length===1){openOneQr(l[0].ch,l[0].i,l[0].ch.save);return}
-    sheet(`<h3>どのセーブデータ？</h3><div class="mcplist">${l.map(x=>`<button class="mcpi" data-i="${x.i}">${svIcon(x.ch,x.i)}<span>${esc(x.ch.name||'マイキャラ')}</span></button>`).join('')}</div>
+    const accMap=new Map(myCharas().map((ch,i)=>[ch.name,{ch,i}])),auto=mcAutoIcons();   // 18a マイキャラの画面と同じアイコン（設定した絵 → マイコーデの1まいめ → 文字）
+    sheet(`<h3>どのセーブデータ？</h3><div class="mcplist">${l.map(x=>`<button class="mcpi" data-i="${x.i}">${charaChipIcon(x.ch.name,accMap,auto.get(String(x.ch.name||'').trim()))}<span>${esc(x.ch.name||'マイキャラ')}</span></button>`).join('')}</div>
       <div class="row"><button id="svtc">とじる</button></div>`,()=>{
       $('sheet').querySelectorAll('.mcpi[data-i]').forEach(x=>x.onclick=()=>{const it=l.find(y=>y.i===+x.dataset.i);closeSheet();if(it)openOneQr(it.ch,it.i,it.ch.save)});
       $('svtc').onclick=closeSheet})};

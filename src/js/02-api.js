@@ -86,7 +86,6 @@ function setState(id,patch,soon){
 const bulkQ=[];let bulkRun=0;
 function writeSoon(key,fn,...args){const i=bulkQ.findIndex(x=>x[0]===key);if(i>=0)bulkQ[i]=[key,fn,args];else bulkQ.push([key,fn,args]);pumpBulk()}
 function pumpBulk(){while(bulkRun<3&&bulkQ.length){const [k,fn,a]=bulkQ.shift();bulkRun++;write(k,fn,...a).catch(()=>{}).finally(()=>{bulkRun--;pumpBulk()})}}
-function setList(id,body){if(body)S.lists[id]=body;else delete S.lists[id];write('l'+id,'saveList',id,body).catch(()=>{});refresh()}
 
 let pendingCounts={},countTimer=null,countSaving=false;
 const cnt=id=>S.counts[id]||0;

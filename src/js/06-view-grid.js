@@ -27,7 +27,7 @@ function chgMap(pool){const pics=picRowsBy(),m=new Map();pool.forEach(c=>m.set(c
 const CHUNK=48;
 const GV={key:'',n:CHUNK,list:[],group:'',io:null};
 const chunkN=()=>Math.max(CHUNK,(typeof curCols==='function'?curCols():4)*12);
-function viewKey(){return [U.tab,U.ser,U.grp,U.q,JSON.stringify(U.f),U.sort,U.openList||'',U.editing,U.picking,U.ser==='ついか'?U.mineKind:''].join('|')}
+function viewKey(){return [U.tab,U.ser,U.grp,U.q,JSON.stringify(U.f),U.sort,U.editing,U.picking,U.ser==='ついか'?U.mineKind:''].join('|')}
 function gName(c,group){if(group==='ev')return evOf(c)||'イベントなし';const e=evOf(c);return (group==='series'?c.series+' '+c.group:c.group)+(e?'・'+e:'')}
 function gHead(list,group,g){const l=list.filter(x=>gName(x,group)===g);const o=l.filter(owned).length,ow=l.filter(x=>x.ownIds.length).length;
   const pg=prog(l);return `<div class="gh">${esc(g)}<small>${pg.t?pg.o+' / '+pg.t+' '+pg.lab:l.length}</small>${U.editing&&U.tab==='coords'&&ow?`<button class="all ${o===ow?'off':''}" data-g="${esc(g)}">${o===ow?'ぜんぶ外す':'ぜんぶもってる'}</button>`:''}${U.picking&&U.tab==='coords'&&l.length?(()=>{const al=l.every(x=>U.pick.has(x.key));return `<button class="all pall ${al?'off':''}" data-g="${esc(g)}">${al?'ぜんぶ外す':'ぜんぶえらぶ'}</button>`})():''}</div>`}
@@ -168,9 +168,8 @@ function renderMain(){
     const all=favOrdered(COORDS.filter(c=>cstate(c).fav)),q=qWords(U.qs.fav).length,list=all.filter(c=>qHit(c,U.qs.fav));
     if(q&&U.reorder==='fav')U.reorder='';
     const ro=U.reorder==='fav';
-    const nl=Object.keys(S.lists||{}).length,mlb=ro?'':`<button class="fbtn" id="tolists">${ic('list')}マイリスト${nl?'（'+nl+'）':''}</button>`;
+    const mlb='';   // 18a マイリストはやめた（タグは下のメニューの「タグ」）
     el.innerHTML=(all.length&&!list.length?`<div class="favbar"><span></span>${mlb}</div>`+noHit:list.length?`<div class="favbar"><span>${ro?'ドラッグでならべかえ':list.length+'こ'}</span>${mlb}${q?'':reorderBar('fav',list.length)}</div><div class="rbox ${ro?'reorder':''}" id="favbox">${grid(list,'')}</div>`:`<div class="favbar"><span></span>${mlb}</div><div class="empty"><b>お気に入りはまだありません</b>コーデを開いて ♡ を押すと、ここに集まります。</div>`);
-    if($('tolists'))$('tolists').onclick=()=>{U.tab='list';U.openList=null;scrollTo(0,0);refresh()};
     el.insertAdjacentHTML('beforeend',`<button class="linkbtn" id="tohelp">こまったときの記録・バージョン</button>`);
     bindReorderBtns(el);
     if(ro)bindReorder($('favbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('fav',all.map(c=>c.key),keys,moved);renderMain()});
@@ -179,6 +178,6 @@ function renderMain(){
   }else if(U.tab==='friend'){
     const all=COORDS.filter(isFriendCard),list=all.filter(c=>qHit(c,U.qs.friend));
     el.innerHTML=all.length&&!list.length?noHit:list.length?grid(list,'series'):`<div class="empty"><b>フレンドカードはまだありません</b>カードのうらのQRを入れると、ここに集まります。</div>`;
-  }else renderLists(el);
+  }else if(U.tab==='tags')renderTags(el);
   armMore();syncFab();
 }

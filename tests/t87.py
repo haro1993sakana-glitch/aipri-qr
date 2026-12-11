@@ -30,7 +30,7 @@ async def main():
         ck('横にスクロールしない',r[1] and r[2]=='hidden' and r[3],r[1:])
         # 下のメニュー
         r=await E("(()=>{const l=[...document.querySelectorAll('#tabs button')];return [l.length,l.map(b=>{const u=b.querySelector('use');return u?u.getAttribute('href'):''}),l.every(b=>b.scrollWidth<=b.clientWidth+1),Math.round($('tabs').getBoundingClientRect().height)]})()")
-        ck('下のメニューは4つ（14a）',r[0]==4,r)
+        ck('下のメニューは5つ（18a でタグ）',r[0]==5,r)
         ck('図鑑とフレンドカードは別のアイコン',r[1][0]=='#i-book' and r[1][3]=='#i-idcard',r[1])
         ck('ラベルは1行',r[2])
         ck('下のメニューは細い（64px以下）',r[3]<=64,r[3])
@@ -65,14 +65,14 @@ async def main():
         i=await E("shown.findIndex(c=>nameOf(c).includes('テストカード87'))")
         await E(f"openView({i})");await pg.wait_for_timeout(300)
         ck('自分のカードは ごみ箱へ ボタン',await E("!!$('vtrash')"))
-        ck('絵をかえる がある',await E("!!$('vpic')"))
+        ck('画像の ✎ がある',await E("!!$('vpen')"))
         await pg.screenshot(path=_os.path.join(TMP,'t87_view.png'))
         await pg.click('#vtrash');await pg.click('#dy');await pg.wait_for_timeout(400)
         ck('カードがごみ箱へ',await E("S.trashRows.some(a=>a.id==='t87b')&&!COORDS.some(c=>addedIdsOf([c]).includes('t87b'))"))
         # 公式の絵があるコーデは、絵のすぐ下に
         i=await E("(()=>{U.ser='おねがいアイプリ';refresh();return shown.findIndex(c=>c.img||c.cardImg||c.cardArt)})()")
         await E(f"openView({i})");await pg.wait_for_timeout(300)
-        ck('絵のすぐ下に絵をかえる',await E("!!document.querySelector('.cimgw .cimg + #vpic')"))
+        ck('絵の右上に ✎',await E("!!document.querySelector('.cimgw .cimg + #vpen')"))
         await E("closeView()")
         # ごみ箱：もとにもどす・完全に消す
         await E("U.ser='ついか';refresh()");await pg.wait_for_timeout(200)

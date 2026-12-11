@@ -63,10 +63,10 @@ async def main():
         # コーデ画面：内訳チップ・変更をリセット
         await E(f"(()=>{{const i=shown.findIndex(c=>c.key==='{kq}');openView(i)}})()");await pg.wait_for_timeout(300)
         r=await E("""(()=>{const a=$('vadd'),t=$('vreset');return {chips:[...document.querySelectorAll('#view .vmine')].map(x=>x.textContent),add:a.textContent.trim(),reset:t?t.textContent.trim():'',h:t?Math.round(t.getBoundingClientRect().height):0,
-          after:!!t&&a.nextElementSibling===t,trash:!!$('vtrash'),pic:($('vpic')||{}).textContent||''}})()""")
+          after:!!t&&a.nextElementSibling===t,trash:!!$('vtrash'),pen:!!$('vpen')}})()""")
         ck('コーデ画面：内訳（ボタンに見えない1行）「じぶんで：QR追加(2)」',r['chips']==['じぶんで：QR追加(2)'],r['chips'])
         ck('QR追加のすぐ下に［変更をリセット］（44px）・公式はごみ箱ボタンなし',r['add']=='QR追加' and r['reset']=='変更をリセット' and r['h']>=44 and r['after'] and not r['trash'],r)
-        ck('画像変更の文言',r['pic'].strip()=='画像変更' or r['pic']=='',r['pic'])
+        ck('画像の ✎ がある',r['pen'],r)
         await pg.screenshot(path=_os.path.join(TMP,'t94_view.png'))
         vpos0=await E("$('view').querySelector('.vpos').textContent")
         await pg.click('#vreset');await pg.wait_for_timeout(300)

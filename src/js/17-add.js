@@ -209,6 +209,7 @@ function openAdd(ctx){
             const mc=myCharas().find(x=>x.key===norm(who));if(mc&&mc.fc)continue;
             const pay={series:CHARA_SER,name:mc?mc.name:who,coord:'',part:'フレコ',chara:'',link:'',qr:r.qr,photo:'',thumb:mc?mc.thumb:'',group:'',ch:false};
             try{const id=await gs('addQr',pay);S.added=[...(S.added||[]),{...pay,id,created:Date.now()}];toChara.push(pay.name)}catch(e){}}
+          if(ctx.replaceId&&saved)setTrash([ctx.replaceId],[]);   // 18a QR変更・撮り直し：前の QR はごみ箱へ（もどせる）
           cacheAdded();build();closeSheet();
           if(!c&&!item){const lastId=S.added[S.added.length-1].id;const at=COORDS.find(x=>qrs(x).some(q=>q.addId===lastId)||x.addCard===lastId);
             if(at){shown=[at];openView(0);U.revealKey=at.key}}

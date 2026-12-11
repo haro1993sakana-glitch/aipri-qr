@@ -1,4 +1,4 @@
-// ==== src/js/07-pick-reorder.js：えらぶ（まとめて）・長おしで ならべかえ・マイリスト（renderLists） ====
+// ==== src/js/07-pick-reorder.js：えらぶ（まとめて）・長おしで ならべかえ・カードの一覧をたどる（coordOf） ====
 // えらぶ（まとめて出品するカードをえらぶ）
 function syncPick(){
   const n=[...U.pick].filter(k=>COORD_BY[k]).length;document.body.classList.toggle('picking',U.picking&&U.tab==='coords');
@@ -7,7 +7,7 @@ function syncPick(){
   const B=a=>document.querySelector('#pickbar [data-a="'+a+'"]');
   B('fav').disabled=!n;B('fav').setAttribute('aria-pressed',!!n&&l.every(c=>cstate(c).fav));
   B('own').disabled=!own.length;B('own').setAttribute('aria-pressed',!!own.length&&own.every(owned));
-  B('list').disabled=!n;B('more').disabled=!n;
+  B('more').disabled=!n;
   document.querySelectorAll('#list .gh .pall').forEach(b=>{const l=GV.list.filter(c=>gName(c,GV.group)===b.dataset.g);const al=l.length&&l.every(c=>U.pick.has(c.key));
     b.textContent=al?'ぜんぶ外す':'ぜんぶえらぶ';b.classList.toggle('off',!!al)});
   if($('pkall')){const l=shown;const al=l.length&&l.every(c=>U.pick.has(c.key));$('pkall').textContent=al?'表示中を外す':'表示中をぜんぶ';$('pkall').classList.toggle('off',!!al)}
@@ -35,7 +35,6 @@ function bindLongPick(box){
 function groupAll(b){const g=b.dataset.g,l=shown.filter(c=>c.group===g&&c.ownIds.length);const on=!l.every(owned);
   const m={},info={};l.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});setCounts(m,info);toast(on?`${l.length}こを「もってる」にしました`:`${l.length}こを外しました`)}
 const coordOf=id=>COORD_BY[linkKey(id)]||COORD_BY[COORD_OF_ITEM[id]];
-const listCoords=l=>{const seen=new Set();return (l.items||[]).map(coordOf).filter(c=>c&&!seen.has(c.key)&&seen.add(c.key))};
 // フレンドカード（カードのうらのQR＝フレカ）があるコーデ。㉚ 絵だけで入れたカード（QR なし）も、あとから QR を足せるように入れる
 const isFriendCard=c=>!!backQrOf(c)||qrs(c).some(q=>hasQr(q)&&partBase(q.part||'')==='カード')||(!!c.addCard&&!qrs(c).length&&c.series!=='マイコーデ');
 // お気に入りの並び（この端末に保存）
@@ -92,23 +91,3 @@ function bindLongReorder(box,scope,alt){
 }
 const reorderBar=(scope,n,label)=>n>1?`<button class="fbtn rbtn" data-reorder="${scope}" aria-pressed="${U.reorder===scope}">${ic('sort')}${U.reorder===scope?'おわり':label||'ならべかえ'}</button>`:'';
 function bindReorderBtns(el){el.querySelectorAll('[data-reorder]').forEach(b=>b.onclick=()=>{const k=b.dataset.reorder;U.reorder=U.reorder===k?'':k;renderMain()})}
-function renderLists(el){
-  if(U.openList&&S.lists[U.openList]){
-    const l=S.lists[U.openList],cs=listCoords(l);
-    el.innerHTML=`<div class="lhead"><button class="icon-btn" id="lback" aria-label="リスト一覧へ">${ic('back')}</button><h2>${esc(l.name)}</h2>
-      <button class="icon-btn" id="ledit" aria-label="リストを編集">${ic('more')}</button></div>
-      ${cs.length?grid(cs,''):`<div class="empty"><b>まだ何も入っていません</b>コーデの画面で「リスト」を押すと追加できます。</div>`}`;
-    $('lback').onclick=()=>{U.openList=null;refresh()};$('ledit').onclick=()=>editList(U.openList);
-    return;
-  }
-  U.openList=null;
-  const rows=Object.entries(S.lists).sort((a,b)=>(a[1].created||0)-(b[1].created||0));
-  el.innerHTML=`<div class="lhead"><button class="icon-btn" id="lfav" aria-label="お気に入りへ">${ic('back')}</button><h2>マイリスト</h2></div><div class="lists">${rows.map(([id,l])=>{const cs=listCoords(l);
-      return `<button class="lrow" data-id="${esc(id)}"><div class="stack">${[0,1,2].map(k=>cs[k]&&(coordImg(cs[k])||pendingArt(cs[k]))?picTag(cs[k],''):'<span></span>').join('')}</div>
-        <div><div class="t">${esc(l.name)}</div><div class="c">${cs.length}こ</div></div><span class="ldel" data-del="${esc(id)}" role="button" aria-label="へんしゅう・消す">${ic('more')}</span></button>`}).join('')}
-    <button class="ghost" id="newl">${ic('plus')}新しいリストをつくる</button></div>
-    ${rows.length?'':'<p class="hint" style="text-align:center;margin-top:16px">「今日やる」「ゆずのお気に入り」のように、<br>好きな名前でいくつでも作れます。</p>'}`;
-  el.querySelectorAll('.lrow').forEach(b=>b.onclick=e=>{if(e.target.closest('.ldel')){editList(b.dataset.id);return}U.openList=b.dataset.id;scrollTo(0,0);refresh()});
-  $('lfav').onclick=()=>{U.tab='fav';scrollTo(0,0);refresh()};
-  $('newl').onclick=()=>newList();
-}

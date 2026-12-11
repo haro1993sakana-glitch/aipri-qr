@@ -29,7 +29,7 @@ async def main():
         ck('一覧は4列',await E("getComputedStyle(document.querySelector('#list .grid')).gridTemplateColumns.split(' ').length")==4)
         # ⑭ 下のメニュー
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニュー（14a：＋は右下）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード'],nav)
+        ck('下のメニュー（14a：＋は右下）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード','タグ'],nav)
         ck('わたしのQRタブはない',await E("!SERIES.some(x=>x.key==='ついか')"))
         ck('えらぶのメルカリ・リストは出ない',await E("[...document.querySelectorAll('#pickbar .pacts button')].filter(b=>!b.hidden).map(b=>b.dataset.a).join(',')")=='fav,own,more')
         # ③ すべて

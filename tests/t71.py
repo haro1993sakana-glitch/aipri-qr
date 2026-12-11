@@ -49,17 +49,7 @@ async def main():
         print('bar2',await pg.evaluate(bar))
         # もってる
         await pg.click('#pickbar [data-a="own"]');await pg.wait_for_timeout(600);print('own',await pg.evaluate("pickedList().map(owned)"))
-        # リスト：新しいリストをつくって入れる → 外す → 入れる
-        await pg.evaluate("doBulk('list')");await pg.wait_for_timeout(200)
-        await pg.click('#pln');await pg.wait_for_timeout(200);await pg.fill('#lni','ぐみセット');await pg.click('#lns');await pg.wait_for_timeout(300)
-        lid=await pg.evaluate("Object.entries(S.lists).find(([k,v])=>v.name==='ぐみセット')[0]")
-        print('list new',await pg.evaluate("S.lists[%s].items.length"%J(lid)))
-        await pg.evaluate("doBulk('list')");await pg.wait_for_timeout(200)
-        print('list row',await pg.evaluate("[...document.querySelectorAll('#sheet .chk')].map(b=>b.textContent.trim())"))
-        await pg.click('#sheet .chk[data-id=%s]'%J(lid));await pg.wait_for_timeout(200);print('list 外す',await pg.evaluate("S.lists[%s].items.length"%J(lid)))
-        await pg.click('#sheet .chk[data-id=%s]'%J(lid));await pg.wait_for_timeout(200);print('list 入れる',await pg.evaluate("S.lists[%s].items.length"%J(lid)))
-        await pg.screenshot(path='/tmp/t70_list.png')
-        await pg.click('#plc');await pg.wait_for_timeout(200)
+        # リスト：18a でなくした
         # タグ
         await pg.click('#pickbar [data-a="more"]');await pg.wait_for_timeout(200);await pg.click('.bact[data-a="tag"]');await pg.wait_for_timeout(200)
         await pg.fill('#tgi','交換用');await pg.click('#tga');await pg.wait_for_timeout(200);await pg.click('#tgs');await pg.wait_for_timeout(600)

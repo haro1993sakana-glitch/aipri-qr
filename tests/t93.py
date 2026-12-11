@@ -64,8 +64,9 @@ async def main():
         ctx,pg,errs=await boot(b,block=True)
         n0=await pg.evaluate(FN)
         await friend_add(pg)
-        await pg.wait_for_function("!!document.querySelector('#sheet .ocrnote')",timeout=30000)
-        ck('A 画像をえらぶ前に、シートの中で知らせる（もう一度 つき）',await pg.evaluate("$('sheet').querySelector('.ocrnote').innerText.includes('いまはQRを読めません')&&!!$('anretry')&&$('anretry').getBoundingClientRect().height>=44"))
+        try:await pg.wait_for_function("(()=>{const n=document.querySelector('#sheet .ocrnote');return !!n&&n.innerText.includes('いまはQRを読めません')&&!!$('anretry')})()",timeout=30000)
+        except Exception:pass
+        ck('A 画像をえらぶ前に、シートの中で知らせる（もう一度 つき）',await pg.evaluate("$('sheet').querySelector('.ocrnote').innerText.includes('いまはQRを読めません')&&!!$('anretry')&&$('anretry').getBoundingClientRect().height>=44"),await pg.evaluate("(document.querySelector('#sheet .ocrnote')||{}).innerText||''"))
         await pg.set_input_files('#afile',await img(pg,['AIPRITEST-A1'],{},'a.png'));await pg.wait_for_function("!!document.querySelector('#sheet .tapbox')",timeout=30000)
         r=await pg.evaluate("[document.querySelector('.tapttl').textContent,!!$('atclean'),!!$('anretry')]")
         ck('A 部品がないとき：タップ → 写真のまま（クリーニングは出さない）',r==['QRのところをタップ → 写真のまま入れる',False,True],r)

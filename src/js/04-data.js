@@ -54,6 +54,7 @@ const verseLooseGroup=sec=>(sec||'そのほか')+'・名前なし';
 // 名前のないコーデの絵のかわりの文字（番号なし・名前なしは だん名）
 const phName=c=>c.name||(c.loose?c.group:'');
 function build(){
+  MC_AUTO=null;   // マイキャラのアイコンの自動の絵は作りなおす
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);FAM=null;FAM_N=-1;
   ITEMS.forEach(it=>{delete it.qa;delete it.qp;delete it.addId;delete it.look;delete it.ch});
   // 追加したQRをコーデに入れる。同じQRを2回入れたときは1つだけ見せる

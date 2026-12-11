@@ -50,7 +50,7 @@ async def main():
 
         # ---- 5. 下のメニューは4つ、右下の＋（FAB）----
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニューは4つ（＋なし）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード'],nav)
+        ck('下のメニューは5つ（18a でタグ・＋なし）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード','タグ'],nav)
         r=await E("(()=>{const l=[...document.querySelectorAll('#tabs button')];return [l.every(b=>b.scrollWidth<=b.clientWidth+1),Math.round($('tabs').getBoundingClientRect().height),!document.querySelector('#tabs .navadd')]})()")
         ck('ラベル1行・細い',r[0] and r[1]<=64 and r[2],r)
         fab=await E(rect('#fab'));tabs=await E(rect('#tabs'))
@@ -247,16 +247,16 @@ async def main():
         await E("""(async()=>{const c=shown[cur];const r={id:'t91p',series:'',name:nameOf(c),coord:c.name,part:'絵',chara:'',link:c.key,qr:'',photo:'',thumb:qrDataUrl('T91PIC'),group:'',ch:false,created:Date.now()};
           S.added=[...S.added,r];cacheAdded();build();refresh()})()""");await pg.wait_for_timeout(400)
         await pg.click('#view .cimg');await pg.wait_for_timeout(300)
-        ck('絵をタップ → 「ごみ箱へ」',await E("!!$('bpdel')&&$('bpdel').textContent.includes('ごみ箱')"))
+        ck('絵をタップ → 「画像だけ消す」',await E("!!$('bpfx')&&$('bpfx').textContent.includes('画像だけ消す')"))
         await pg.screenshot(path=_os.path.join(TMP,'t91_pic.png'))
-        await pg.click('#bpdel');await pg.wait_for_timeout(300)
+        await pg.click('#bpfx');await pg.wait_for_timeout(300)
         ck('確認「この画像を」（公式の絵がないコーデなので「公式の画像にもどります」は出ない）',await E("document.querySelector('#sheet h3').textContent.includes('この画像を')&&!document.querySelector('#sheet h3').textContent.includes('公式')"))
         await pg.click('#dn');await pg.wait_for_timeout(300)
-        ck('やめる → 大きい絵にもどる',await E("!!$('bpdel')"))
-        await pg.click('#bpdel');await pg.wait_for_timeout(300);await pg.click('#dy');await pg.wait_for_timeout(500)
+        ck('やめる → 大きい絵にもどる',await E("!!$('bpfx')"))
+        await pg.click('#bpfx');await pg.wait_for_timeout(300);await pg.click('#dy');await pg.wait_for_timeout(500)
         r=await E("[!S.added.some(a=>a.id==='t91p'),(S.trashRows||[]).some(a=>a.id==='t91p'),!picIdOf(shown[cur]||{}),U.vkey,$('view').classList.contains('open'),$('scrim').classList.contains('open'),document.querySelector('#sheet h3')?.textContent]")
         ck('絵がごみ箱へ（もとの絵にもどる）',r[:3]==[True,True,True],r)
-        ck('着画（.bimg）から開いたときは「ごみ箱へ」を出さない',await E("(()=>{const c=shown[cur];S.added=[...S.added,{id:'t91p2',series:'',name:nameOf(c),coord:c.name,part:'絵',chara:'',link:c.key,qr:'',photo:'',thumb:qrDataUrl('T91PIC2'),group:'',ch:false,created:Date.now()}];cacheAdded();build();const ok=!!picIdOf(COORD_BY[c.key]);openBigPic(COORD_BY[c.key],qrDataUrl('X'),false);const r=ok&&!$('bpdel');closeSheet();S.added=S.added.filter(a=>a.id!=='t91p2');cacheAdded();build();refresh();return r})()"))
+        ck('着画（.bimg）から開いたときは「ごみ箱へ」を出さない',await E("(()=>{const c=shown[cur];S.added=[...S.added,{id:'t91p2',series:'',name:nameOf(c),coord:c.name,part:'絵',chara:'',link:c.key,qr:'',photo:'',thumb:qrDataUrl('T91PIC2'),group:'',ch:false,created:Date.now()}];cacheAdded();build();const ok=!!picIdOf(COORD_BY[c.key]);openBigPic(COORD_BY[c.key],qrDataUrl('X'),false);const r=ok&&!$('bpfx');closeSheet();S.added=S.added.filter(a=>a.id!=='t91p2');cacheAdded();build();refresh();return r})()"))
         # さいごの QR：一覧が空になっても（検索で1つだけ）、消えたコーデは開いたままにならない
         await E("U.q='テストコーデ91';refresh()");await pg.wait_for_timeout(300)
         k91=await E("shown[cur]&&shown[cur].key")
@@ -270,7 +270,7 @@ async def main():
         await E("closeView()")
         # 公式の絵には「消す」を出さない
         # （テストでは外の絵を止めているので、公式のコーデで大きい絵のシートを直接ひらく）
-        ck('公式の絵には消すがない',await E("(()=>{const c=COORDS.find(c=>c.series==='おねがいアイプリ'&&c.img&&!picIdOf(c));openBigPic(c,qrDataUrl('X'));return $('scrim').classList.contains('open')&&!$('bpdel')})()"))
+        ck('公式の絵には消すがない',await E("(()=>{const c=COORDS.find(c=>c.series==='おねがいアイプリ'&&c.img&&!picIdOf(c));openBigPic(c,qrDataUrl('X'));return $('scrim').classList.contains('open')&&!$('bpfx')})()"))
         await E("closeSheet();closeView()")
         # ならべかえ中は＋を出さない
         await E("U.tab='fav';COORDS.filter(c=>c.series==='おねがいアイプリ').slice(0,3).forEach(c=>setC(c,{fav:true}));U.reorder='fav';refresh()");await pg.wait_for_timeout(300)

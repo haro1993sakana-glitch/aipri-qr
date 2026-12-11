@@ -136,7 +136,7 @@ async def main():
         lb=await E("[...document.querySelectorAll('#view .qbox .lb span')].map(x=>x.textContent)")
         ck('コーデ画面にフレカ（あおい）が出る',any('あおい' in x for x in lb),lb)
         # 絵をかえる（コーデ画面の絵の下）
-        await pg.set_input_files('#vpicf',FIX+'/mycoord.jpg');await pg.wait_for_selector('#pcy');await pg.click('#pcy')
+        await pg.click('#vpen');await pg.wait_for_selector('#pmf',state='attached');await pg.set_input_files('#pmf',FIX+'/mycoord.jpg');await pg.wait_for_selector('#pcy');await pg.click('#pcy')
         try:await pg.wait_for_function("(S.added||[]).some(a=>a.part==='絵'&&a.link===shown[cur].key)",timeout=30000)
         except Exception:pass
         ck('絵をかえる',await E("(S.added||[]).some(a=>a.part==='絵'&&a.link===shown[cur].key)"),await E("document.querySelector('.toast')?.textContent||''"))
