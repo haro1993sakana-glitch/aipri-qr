@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 # ファイルには書かずにメモリのまま渡す（fixtures に書きこまない・古い画像がのこらない）
 DUMMY={}
 async def make_dummy(b):
-    pg=await b.new_page()
+    pg=await b.new_page();await pg.add_init_script("localStorage.setItem('aipri5-tab',JSON.stringify({t:'coords',at:Date.now()}))")
     await pg.set_content('<canvas id="c"></canvas>');await pg.add_script_tag(path=LIB+'/qrcode.js')
     for key,text,label in [('save1','DUMMYSAVE01','ももたん'),('save2','DUMMYSAVE02','あいこ')]:
         d=await pg.evaluate("""([t,l])=>{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount(),s=8,W=640,H=960,c=document.getElementById('c');c.width=W;c.height=H;
@@ -32,7 +32,7 @@ async def shot(pg,n):
     await pg.wait_for_timeout(250);await pg.screenshot(path=_os.path.join(__import__('tempfile').gettempdir(),f't52_{n}.png'));SHOT.append(n)
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(**CHROME);await make_dummy(b);pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+        b=await p.chromium.launch(**CHROME);await make_dummy(b);pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);await pg.add_init_script("localStorage.setItem('aipri5-tab',JSON.stringify({t:'coords',at:Date.now()}))")
         await pg.route('**/*',route)
         await pg.add_init_script(path=FIX+'/gasmock8.js')
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

@@ -40,7 +40,7 @@ async def img(pg,texts,opt=None,name='x.png'):
     d=await pg.evaluate(MK,[texts,opt or {}])
     return {'name':name,'mimeType':'image/png','buffer':base64.b64decode(d.split(',')[1])}
 async def boot(b,block=False):
-    ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True)
+    ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True);await ctx.add_init_script("localStorage.setItem('aipri5-tab',JSON.stringify({t:'coords',at:Date.now()}))")
     pg=await ctx.new_page();await pg.route('**/*',mkroute(block))
     await pg.add_init_script('window.__REAL='+REAL);await pg.add_init_script(path=FIX+'/gasmock_real.js')
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

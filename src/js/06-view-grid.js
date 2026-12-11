@@ -135,6 +135,30 @@ function toggleChance(){
 function chanceOff(){U.f.chance=false;const back=U.chanceFrom;U.chanceFrom='';if(back&&U.ser==='すべて'&&topSer(back)){U.ser=back;ls.set('aipri4-ser',back)}}
 // 自分でシリーズをかえたら もどり先はすてる。チャンスのないシリーズ（プリマジ・バース）では チャンスを外す
 function serChanged(){U.chanceFrom='';if(NOCH_SERS.includes(U.ser))U.f.chance=false}
+// 19a「きょう使う」：お気に入りのいちばん上に、今日 筐体に読ませる順で ピン留め（コーデのキー・Webフレンドコードは 'FC:'+行の id）。
+// この端末だけ（localStorage aipri5-today＝キーの配列）。GAS・見えないタグには入れない。QR を出すのは openToday（13）
+const todayKeys=()=>{const v=ls.get('aipri5-today',[]);return Array.isArray(v)?v.filter(k=>typeof k==='string'&&k):[]};
+function todaySet(keys){ls.set('aipri5-today',[...new Set(keys)])}
+const isToday=k=>todayKeys().includes(k);
+function todayToggle(k){const l=todayKeys(),on=!l.includes(k);todaySet(on?[...l,k]:l.filter(x=>x!==k));toast(on?'「きょう使う」に入れました':'「きょう使う」から外しました');return on}
+// ピンのボタン（コーデ画面・Webフレンドコードの QR）。おしたら そのボタンだけ 書きかえる
+const todayBtnIn=on=>`${ic(on?'check':'pin')}きょう使う`;
+function bindTodayBtn(b,k){if(!b)return;b.onclick=()=>{const on=todayToggle(k);b.setAttribute('aria-pressed',on);b.innerHTML=todayBtnIn(on)}}
+function todayEntry(k){
+  if(String(k).startsWith('FC:')){const a=(S.added||[]).find(x=>isCharaRow(x)&&kindOf(x)==='fc'&&'FC:'+x.id===k);if(!a)return null;
+    const l=myCharas();return fcPseudo(a,l.find(x=>x.rows.includes(a))||l[0]||null)}
+  return COORD_BY[k]||null}
+const todayItems=()=>todayKeys().map(todayEntry).filter(Boolean);   // 消えたコーデのキーは出さない（データを読む前に消してしまわないよう、ここでは けさない）
+function todayRow(){const l=todayItems(),ro=U.reorder==='today';
+  if(!l.length)return `<p class="tdnone">${ic('pin')}コーデやWebフレンドコードをピン留めできます</p>`;
+  return `<section class="today" aria-label="きょう使う"><div class="tdh"><b>${ic('pin')}きょう使う</b><small>${ro?'ドラッグでならべかえ':l.length+'こ'}</small>${ro?`<button class="fbtn" id="tdclr">${ic('x')}ぜんぶ外す</button>`:''}${reorderBar('today',l.length)}</div>
+    <div class="tdrow ${ro?'reorder':''}" id="tdbox">${l.map((c,i)=>`<button class="card tdc" data-k="${esc(c.key)}" style="${cvar(c.chara)}" aria-label="${i+1}ばんめ ${esc(nameOf(c)||c.name)}"><span class="tdp">${picTag(c,'')||`<span class="ph">${esc(nameOf(c)||c.name)}</span>`}<span class="tdn">${i+1}</span>${c._fc?`<span class="tdk">${ic('me')}</span>`:''}</span><span class="tdl">${esc(nameOf(c)||c.name)}</span></button>`).join('')}</div></section>`}
+function bindTodayRow(){const tb=$('tdbox');
+  if($('tdclr'))$('tdclr').onclick=()=>{const old=todayKeys();todaySet([]);U.reorder='';renderMain();toast('「きょう使う」をぜんぶ外しました',6000,{fn:()=>{todaySet(old);renderMain()}})};
+  if(!tb)return;
+  tb.addEventListener('click',e=>{const b=e.target.closest('.tdc');if(!b)return;e.stopPropagation();if(U.reorder||Date.now()-(U._noClick||0)<400)return;openToday(b.dataset.k)});
+  if(U.reorder==='today')bindReorder(tb,'.tdc',n=>n.dataset.k,keys=>{const rest=todayKeys().filter(k=>!keys.includes(k));todaySet([...keys,...rest]);renderMain()});
+  else bindLongReorder(tb,'today')}
 function renderMain(){
   // 一覧が空のときは grid を通らないので、ここで shown を空にする（消えたコーデを開きつづけないように）
   const el=$('list');el.className='';shown=[];CHG=null;   // 16a 内訳のピルは ついか の中だけ（下で作る）
@@ -166,12 +190,12 @@ function renderMain(){
     if($('errclr'))$('errclr').onclick=()=>{ls.set('aipri5-errlog',[]);refresh()};
   }else if(U.tab==='fav'){
     const all=favOrdered(COORDS.filter(c=>cstate(c).fav)),q=qWords(U.qs.fav).length,list=all.filter(c=>qHit(c,U.qs.fav));
-    if(q&&U.reorder==='fav')U.reorder='';
+    if(q&&(U.reorder==='fav'||U.reorder==='today'))U.reorder='';
     const ro=U.reorder==='fav';
     const mlb='';   // 18a マイリストはやめた（タグは下のメニューの「タグ」）
-    el.innerHTML=(all.length&&!list.length?`<div class="favbar"><span></span>${mlb}</div>`+noHit:list.length?`<div class="favbar"><span>${ro?'ドラッグでならべかえ':list.length+'こ'}</span>${mlb}${q?'':reorderBar('fav',list.length)}</div><div class="rbox ${ro?'reorder':''}" id="favbox">${grid(list,'')}</div>`:`<div class="favbar"><span></span>${mlb}</div><div class="empty"><b>お気に入りはまだありません</b>コーデを開いて ♡ を押すと、ここに集まります。</div>`);
+    el.innerHTML=(q?'':todayRow())+(all.length&&!list.length?`<div class="favbar"><span></span>${mlb}</div>`+noHit:list.length?`<div class="favbar"><span>${ro?'ドラッグでならべかえ':list.length+'こ'}</span>${mlb}${q?'':reorderBar('fav',list.length)}</div><div class="rbox ${ro?'reorder':''}" id="favbox">${grid(list,'')}</div>`:`<div class="favbar"><span></span>${mlb}</div><div class="empty"><b>お気に入りはまだありません</b>コーデを開いて ♡ を押すと、ここに集まります。</div>`);
     el.insertAdjacentHTML('beforeend',`<button class="linkbtn" id="tohelp">こまったときの記録・バージョン</button>`);
-    bindReorderBtns(el);
+    bindReorderBtns(el);bindTodayRow();
     if(ro)bindReorder($('favbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('fav',all.map(c=>c.key),keys,moved);renderMain()});
     else if(!q)bindLongReorder($('favbox'),'fav');
     $('tohelp').onclick=()=>{U.tab='help';scrollTo(0,0);refresh()};

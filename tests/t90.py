@@ -35,7 +35,7 @@ BRIDGE="""(()=>{const {g,fake}=loadGas(window.__GAS_CODE);window.__G=g;window.__
 })()"""
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True,accept_downloads=True)
+        b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True,accept_downloads=True);await ctx.add_init_script("localStorage.setItem('aipri5-tab',JSON.stringify({t:'coords',at:Date.now()}))")
         pg=await ctx.new_page();await pg.route('**/*',route)
         await pg.add_init_script('window.__REAL='+REAL);await pg.add_init_script(path=FIX+'/gasmock_real.js')
         await pg.add_init_script(path=LIB+'/gasfake.js');await pg.add_init_script('window.__GAS_CODE='+json.dumps(GAS));await pg.add_init_script(BRIDGE)

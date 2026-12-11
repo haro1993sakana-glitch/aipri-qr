@@ -13,7 +13,7 @@ async def route(r):
     await r.continue_()
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(**CHROME);pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+        b=await p.chromium.launch(**CHROME);pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);await pg.add_init_script("localStorage.setItem('aipri5-tab',JSON.stringify({t:'coords',at:Date.now()}))")
         await pg.route('**/*',route);await pg.add_init_script(path=FIX+'/gasmock8.js')
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto('http://localhost:8767/index.html');await pg.wait_for_selector('.card',timeout=120000)

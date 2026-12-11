@@ -21,7 +21,7 @@ COLS="getComputedStyle(document.querySelector('#list .grid')).gridTemplateColumn
 NMV="(()=>{const n=document.querySelector('#list .grid .card>.nm');return n?getComputedStyle(n).display!=='none':null})()"
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True)
+        b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True);await ctx.add_init_script("localStorage.setItem('aipri5-tab',JSON.stringify({t:'coords',at:Date.now()}))")
         pg=await ctx.new_page();await pg.route('**/*',route)
         await pg.add_init_script('window.__REAL='+REAL);await pg.add_init_script(path=FIX+'/gasmock_real.js')
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

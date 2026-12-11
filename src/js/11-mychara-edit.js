@@ -6,11 +6,15 @@ function openOneQr(ch,i,a){
   const accs=myCharas(),accMap=new Map(accs.map((x,j)=>[x.name,{ch:x,i:j}]));
   const icon=kind==='fc'?charaChipIcon(who,accMap):svIcon(ch,i);
   const fcObj=kind==='fc'?fcCoords().find(x=>x.key==='FC:'+a.id):null;
-  z.innerHTML=`<div class="svzh">${icon}<div><b>${esc(kind==='fc'?(a.coord||who||''):(ch.name||'マイキャラ'))}</b><small>${kind==='fc'?'Webフレンドコード'+(who?'・'+esc(who):''):'セーブデータ'}</small></div></div>
+  // 19a「きょう使う」の中（TZ）：上に何まいめか・下に［前へ］［とじる］［つぎへ］。QR だけ（関連・なおす は出さない）
+  const tz=!!TZ&&kind==='fc',pin=kind==='fc'&&!tz?'FC:'+a.id:'';
+  z.innerHTML=`${tz?tzCount():''}<div class="svzh">${icon}<div><b>${esc(kind==='fc'?(a.coord||who||''):(ch.name||'マイキャラ'))}</b><small>${kind==='fc'?'Webフレンドコード'+(who?'・'+esc(who):''):'セーブデータ'}</small></div></div>
     <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>
-    <div class="zs">${kind==='fc'?`<button id="zed">${ic('pen')}なおす</button>`:''}<button id="zx">${ic('x')}とじる</button></div>
-    ${fcObj?relSectionHtml(fcObj):''}`;
-  z.classList.add('open');z.scrollTop=0;keepAwake(true);$('zx').onclick=closeZoom;if($('zed'))$('zed').onclick=()=>{closeZoom();editFc(ch,a)};
+    ${tz?tzNav():`<div class="zs">${kind==='fc'?`<button id="zed">${ic('pen')}なおす</button>`:''}${pin?`<button class="zpin" id="zpin" aria-pressed="${isToday(pin)}">${todayBtnIn(isToday(pin))}</button>`:''}<button id="zx">${ic('x')}とじる</button></div>
+    ${fcObj?relSectionHtml(fcObj):''}`}`;
+  z.classList.add('open');z.scrollTop=0;keepAwake(true);
+  if(tz){bindTzNav();return}
+  $('zx').onclick=closeZoom;if($('zed'))$('zed').onclick=()=>{closeZoom();editFc(ch,a)};bindTodayBtn($('zpin'),pin);
   z.querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
 }
 // Webフレンドコードをたす・なおす：名前（コーデ）と、キャラ（選択中のキャラがあれば自動紐づけ）
@@ -52,7 +56,7 @@ function editFc(ch,row,preChara,lockChara){
 // QRを出しているあいだは、画面が暗くならないようにする（できる機種だけ）
 let wakeLock=null;
 async function keepAwake(on){try{if(on){if(!wakeLock&&navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen')}else if(wakeLock){const w=wakeLock;wakeLock=null;await w.release()}}catch(e){wakeLock=null}}
-function closeZoom(){$('zoom').classList.remove('open','svmode');keepAwake(false)}
+function closeZoom(){TZ=null;$('zoom').classList.remove('open','svmode','tz');keepAwake(false)}
 function openCharaQr(i,kind){
   const l=myCharas(),ch=l[i];if(!ch)return;if(!ch[kind])kind=ch.save?'save':'fc';const a=ch[kind];if(!a)return;
   dropUndo();const z=$('zoom');z.classList.add('svmode');

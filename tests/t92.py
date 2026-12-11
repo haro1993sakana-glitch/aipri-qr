@@ -33,7 +33,7 @@ MEASURE="""async(b64)=>{const im=new Image();im.src='data:image/png;base64,'+b64
   return {W,H,mod:Math.round(mod*10)/10,qz:Math.round(qz*10)/10,bad,n,text:r?r.data:null}}"""
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True)
+        b=await p.chromium.launch(**CHROME);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True);await ctx.add_init_script("localStorage.setItem('aipri5-tab',JSON.stringify({t:'coords',at:Date.now()}))")
         pg=await ctx.new_page();await pg.route('**/*',route)
         await pg.add_init_script('window.__REAL='+REAL);await pg.add_init_script(path=FIX+'/gasmock_real.js')
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

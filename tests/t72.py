@@ -19,7 +19,7 @@ async def route(rt):
     await rt.continue_()
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(**CHROME);pg=await b.new_page(viewport={'width':390,'height':844})
+        b=await p.chromium.launch(**CHROME);pg=await b.new_page(viewport={'width':390,'height':844});await pg.add_init_script("localStorage.setItem('aipri5-tab',JSON.stringify({t:'coords',at:Date.now()}))")
         await pg.route('**/*',route)
         await pg.add_init_script('window.__REAL='+REAL)
         await pg.add_init_script(path=FIX+'/gasmock_real.js')
