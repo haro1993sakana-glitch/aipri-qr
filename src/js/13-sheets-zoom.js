@@ -5,15 +5,15 @@ function askTrash(ttl,pic,ids,onNo,onDone){if(!ids.length)return;
     <div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">${ic('trash')}ごみ箱へ</button></div>`,()=>{
     $('dn').onclick=()=>{closeSheet();if(onNo)onNo()};
     $('dy').onclick=()=>{const back=$('view').classList.contains('open')?U.vkey:'';closeSheet();if(onDone)onDone();deleteAdded(ids,back)}})}
-// 大きい絵のシート：絵をかえる・とじる。自分で入れた絵（「絵をかえる」の絵／画像のまま入れたカード）には「ごみ箱へ」
+// 大きい絵のシート：画像変更・とじる。自分で入れた絵（「画像変更」の絵／画像のまま入れたカード）には「ごみ箱へ」
 // own＝カードの絵（.cimg）から開いた。着画（.bimg）から開いたときは「ごみ箱へ」を出さない（消えるのはカードの絵のほうなので）
 function openBigPic(c,src,own){const pid=own?picIdOf(c):'',isCard=!!pid&&pid===c.addCard;
   sheet(`<div class="bigpic"><img src="${esc(src)}" alt=""></div>
     ${pid?`<button class="trashbtn" id="bpdel">${ic('trash')}ごみ箱へ</button>`:''}
-    <div class="row"><label class="ok" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('camera')}絵をかえる<input type="file" accept="image/&#42;" id="bpf" hidden></label><button id="bpc">とじる</button></div>`,()=>{
+    <div class="row"><label class="ok" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('camera')}画像変更<input type="file" accept="image/&#42;" id="bpf" hidden></label><button id="bpc">とじる</button></div>`,()=>{
     $('bpc').onclick=closeSheet;$('bpf').onchange=e=>{const f=e.target.files[0];closeSheet();if(f)changePic(c,f)};
     if($('bpdel'))$('bpdel').onclick=()=>isCard?askTrash('このカードを ごみ箱に入れる？',src,addedIdsOf([c]),()=>openBigPic(c,src,own),closeView)
-      :askTrash('この絵を ごみ箱に入れる？'+(c.img||c.cardArt?'（公式の絵にもどります）':''),src,[pid],()=>openBigPic(c,src,own))})}
+      :askTrash('この画像を ごみ箱に入れる？'+(c.img||c.cardArt?'（公式の画像にもどります）':''),src,[pid],()=>openBigPic(c,src,own))})}
 let sx=null,sy=null;
 function inHScroll(target,root){
   let el=target&&target.nodeType===1?target:target&&target.parentElement;
@@ -70,27 +70,27 @@ const pickedList=()=>{const idx=new Map(COORDS.map((c,i)=>[c.key,i]));return [..
 // えらんだものを、まとめて。お気に入り・もってるは押したらすぐ（もう一度おすと元にもどる）
 function doBulk(a){
   const l=pickedList();if(!l.length){toast('えらんでください');return}
-  if(a==='fav'||a==='done'){const on=!l.every(c=>cstate(c)[a]);
+  if(a==='fav'){const on=!l.every(c=>cstate(c)[a]);
     l.forEach(c=>{if(!!cstate(c)[a]===on&&!!st(c.key)[a]===on)return;setState(c.key,{...st(c.key),[a]:on},true);if(!on)qrs(c).forEach(x=>{if(st(x.id)[a])setState(x.id,{[a]:false},true)})});
-    closeSheet();refresh();toast(a==='fav'?(on?`${l.length}こをお気に入りにしました`:`${l.length}こをお気に入りから外しました`):(on?`${l.length}こを「ゲームで使った」にしました`:`${l.length}こを「まだ使ってない」にもどしました`));return}
+    closeSheet();refresh();toast(on?`${l.length}こをお気に入りにしました`:`${l.length}こをお気に入りから外しました`);return}
   if(a==='own'){const own=l.filter(c=>c.ownIds.length);if(!own.length){toast('カードのあるものをえらんでください');return}
     const on=!own.every(owned),m={},info={};own.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});
     setCounts(m,info);toast(on?`${own.length}こを「もってる」にしました`:`${own.length}こを「もってない」にしました`);return}
   if(a==='list'){pickListsMany(l);return}
   if(a==='tag'){editTagsMany(l);return}
-  if(a==='more'){const hasQ=l.some(c=>qrCount(c)),allDone=l.every(c=>cstate(c).done);
+  if(a==='more'){
     sheet(`<h3>えらんだ ${l.length}こを、まとめて</h3><div class="bacts">
       <button class="bact" data-a="tag">${ic('pen')}<span>タグをつける・外す</span></button>
       ${l.some(canCh)?`<button class="bact" data-a="chance">${ic('check')}<span>${l.filter(canCh).every(myCh)?'チャンスを外す':'チャンスにする'}</span></button>`:''}
       <button class="bact" data-a="event">${ic('cards')}<span>イベントでまとめる（クリスマスなど）</span></button>
-      ${(()=>{const ids=addedIdsOf(l);return ids.length?`<button class="bact" data-a="delq">${ic('trash')}<span>追加したQR・カードをごみ箱へ（${ids.length}こ）</span></button>`:''})()}
+      ${(()=>{const ids=trashIdsOf(l);return ids.length?`<button class="bact" data-a="delq">${ic('trash')}<span>追加したQR・カードをごみ箱へ（${ids.length}こ）</span></button>`:''})()}
       <button class="bact" data-a="clear">${ic('x')}<span>えらんだのを、ぜんぶ外す</span></button></div>
       <div class="row"><button id="bkc">とじる</button></div>`,()=>{
       $('bkc').onclick=closeSheet;
       $('sheet').querySelectorAll('.bact').forEach(b=>b.onclick=()=>{const k=b.dataset.a;if(k==='clear'){U.pick.clear();closeSheet();refresh();return}
         if(k==='chance'){const t=l.filter(canCh),on=!t.every(myCh);t.forEach(c=>setState(c.key,{...st(c.key),ch:on},true));closeSheet();refresh();toast(on?`${t.length}こをチャンスにしました`:`${t.length}このチャンスを外しました`);return}
         if(k==='event'){pickEvent(l);return}
-        if(k==='delq'){const ids=addedIdsOf(l);askTrash(`追加したQR・カードを${ids.length}こ ごみ箱に入れる？`,'',ids,null,()=>U.pick.clear());return}
+        if(k==='delq'){const ids=trashIdsOf(l);askTrash(`追加したQR・カードを${ids.length}こ ごみ箱に入れる？`,'',ids,null,()=>U.pick.clear());return}
         doBulk(k)})});
   }
 }

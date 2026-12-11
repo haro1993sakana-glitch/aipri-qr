@@ -56,7 +56,7 @@ async def main():
         fab=await E(rect('#fab'));tabs=await E(rect('#tabs'))
         ck('図鑑に右下の＋（56px・右下・メニューの10px以上うえ・画面の下半分）',fab and round(fab[2]-fab[0])==56 and abs(fab[2]-374)<=1 and fab[3]<=tabs[1]-10 and fab[1]>=422,(fab,tabs))
         ck('下のメニューのボタンは高さ44以上',await E("[...document.querySelectorAll('#tabs button')].every(b=>b.getBoundingClientRect().height>=44)"))
-        ck('＋のなまえ',await E("$('fab').getAttribute('aria-label')")=='カードをたす')
+        ck('＋のなまえ',await E("$('fab').getAttribute('aria-label')")=='カード追加')
         await pg.screenshot(path=_os.path.join(TMP,'t91_zukan.png'))
         # いちばん下までスクロールしても、さいごのカードは＋にかくれない
         await E("(()=>{GV.n=GV.list.length;renderMain()})()");await pg.wait_for_timeout(300)
@@ -73,7 +73,7 @@ async def main():
         ck('お気に入りの＋もカードをたす',await E("[!$('fab').hidden,$('fab').dataset.a]")==[True,'card'])
         await pg.click('#tabs [data-t="friend"]');await pg.wait_for_timeout(300)
         await pg.click('#fab');await pg.wait_for_timeout(300)
-        ck('フレンドカードの＋はフレンドカードをたす',await E("document.querySelector('#sheet h3').textContent")=='フレンドカードをたす')
+        ck('フレンドカードの＋はフレンドカードをたす',await E("document.querySelector('#sheet h3').textContent")=='フレンドカード追加')
         # QR が1つなら フレンドカード になる
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T91-FC'),x:.3,y:.3,w:.3,h:.3}]")
         await pg.set_input_files('#afile',FIX+'/mycoord.jpg');await pg.wait_for_function("document.querySelectorAll('#sheet .qpick').length===1",timeout=20000)
@@ -243,14 +243,14 @@ async def main():
         await pg.click('#zdel');await pg.wait_for_timeout(300);await pg.click('#dy');await pg.wait_for_timeout(500)
         r=await E(f"[!S.added.some(a=>a.id==='{zid}'),(S.trashRows||[]).some(a=>a.id==='{zid}'),!$('zoom').classList.contains('open'),$('view').classList.contains('open'),document.querySelectorAll('#view .qbox[data-z]').length]")
         ck('その場でごみ箱へ・コーデ画面にもどる',r[:4]==[True,True,True,True] and r[4]==nq-1,(r,nq))
-        # 絵をかえる → 絵をタップ → この絵を消す
+        # 画像変更 → 絵をタップ → この画像を消す
         await E("""(async()=>{const c=shown[cur];const r={id:'t91p',series:'',name:nameOf(c),coord:c.name,part:'絵',chara:'',link:c.key,qr:'',photo:'',thumb:qrDataUrl('T91PIC'),group:'',ch:false,created:Date.now()};
           S.added=[...S.added,r];cacheAdded();build();refresh()})()""");await pg.wait_for_timeout(400)
         await pg.click('#view .cimg');await pg.wait_for_timeout(300)
         ck('絵をタップ → 「ごみ箱へ」',await E("!!$('bpdel')&&$('bpdel').textContent.includes('ごみ箱')"))
         await pg.screenshot(path=_os.path.join(TMP,'t91_pic.png'))
         await pg.click('#bpdel');await pg.wait_for_timeout(300)
-        ck('確認「この絵を」（公式の絵がないコーデなので「公式の絵にもどります」は出ない）',await E("document.querySelector('#sheet h3').textContent.includes('この絵を')&&!document.querySelector('#sheet h3').textContent.includes('公式')"))
+        ck('確認「この画像を」（公式の絵がないコーデなので「公式の画像にもどります」は出ない）',await E("document.querySelector('#sheet h3').textContent.includes('この画像を')&&!document.querySelector('#sheet h3').textContent.includes('公式')"))
         await pg.click('#dn');await pg.wait_for_timeout(300)
         ck('やめる → 大きい絵にもどる',await E("!!$('bpdel')"))
         await pg.click('#bpdel');await pg.wait_for_timeout(300);await pg.click('#dy');await pg.wait_for_timeout(500)

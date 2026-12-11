@@ -7,14 +7,14 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.
   scrollTo(0,0);refresh()};
 function syncNav(){const cur=U.tab==='coords'&&U.ser==='マイキャラ'?'chara':U.tab;
   $('tabs').querySelectorAll('button').forEach(x=>{if(x.dataset.t===cur)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});syncFab()}
-// 14a 右下の＋（FAB）：図鑑・お気に入り＝カードをたす、マイキャラ＝えらんでいるキャラにたす（メニュー）、フレンドカード＝フレンドカードをたす。
+// 14a 右下の＋（FAB）：図鑑・お気に入り＝カード追加、マイキャラ＝えらんでいるキャラに追加（メニュー）、フレンドカード＝フレンドカード追加。
 // ならべかえ中・マイリスト・こまったときの記録では出さない（シート・コーデ画面・QR・えらぶ中は CSS でかくす）
 function fabAct(){if(U.reorder||$('list').querySelector('.loading,.setup'))return '';if(U.tab==='coords')return U.ser==='マイキャラ'?'chara':'card';return U.tab==='fav'?'card':U.tab==='friend'?'friend':''}
-const FAB_LABEL={card:'カードをたす',chara:'マイキャラにたす',friend:'フレンドカードをたす'};
+const FAB_LABEL={card:'カード追加',chara:'マイキャラに追加',friend:'フレンドカード追加'};
 function syncFab(){const b=$('fab'),a=fabAct();b.hidden=!a;b.dataset.a=a;b.setAttribute('aria-label',FAB_LABEL[a]||'ついか');document.body.classList.toggle('hasfab',!!a)}
 $('fab').onclick=()=>{const a=fabAct();
   if(a==='card')openAdd({series:U.tab==='coords'&&SER_OF[U.ser]?U.ser:'おねがいアイプリ'});
-  else if(a==='friend')openAdd({part:'カード',title:'フレンドカードをたす'});
+  else if(a==='friend')openAdd({part:'カード',title:'フレンドカード追加'});
   else if(a==='chara')openMcAdd()};
 $('list').onclick=e=>{const pb=e.target.closest('.gh .pall');if(pb){pickGroup(pb);return}const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);return}const t=e.target.closest('.card');if(!t)return;const c=shown[+t.dataset.i];if(!c)return;
   if(U.reorder||Date.now()-(U._noClick||0)<400)return;
@@ -28,8 +28,8 @@ $('list').onclick=e=>{const pb=e.target.closest('.gh .pall');if(pb){pickGroup(pb
 function swipeSteps(){
   const out=[];SERIES_TOP.forEach(sr=>{const k=sr.key;
     const pool=poolOf(k);if(!pool.length&&k!==U.ser)return;const groups=[...new Set(pool.map(c=>c.group))];
-    const chips=pool.length&&k!=='すべて'&&(groups.length>1||!MINE_SERS.includes(k));
-    out.push([k,'__all',sr.label+(chips?' ぜんぶ':'')]);if(chips)groups.forEach(g=>out.push([k,g,sr.label+' '+g]))});
+    const chips=pool.length&&k!=='すべて'&&k!=='ついか'&&(groups.length>1||!MINE_SERS.includes(k));   // 16a ついか は1つとして移る（チップはスワイプでは かえない）
+    out.push([k,'__all',sr.label+(chips?' ぜんぶ':'')+(k==='ついか'&&U.mineKind?'・'+(U.mineKind==='new'?'新規':'編集した公式'):'')]);if(chips)groups.forEach(g=>out.push([k,g,sr.label+' '+g]))});
   return out}
 function swipeGo(dir){
   const steps=swipeSteps(),searching=!!(U.q.trim()||nFilters());
@@ -66,7 +66,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11l';
+const APP_VER='2026-12-11m';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
@@ -92,8 +92,8 @@ function setupScreen(msg){
     <h4>API の URL（または、送ってもらったリンク）</h4><input class="field" id="cfa" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(CFG.api)}">
     <h4>合言葉（setupApi を実行したときに出たもの）</h4><input class="field" id="cfk" type="text" autocomplete="off" value="${esc(CFG.key)}">
     <button class="wide pink" id="cfok" style="margin-top:14px">つないでみる</button>
-    ${share?`<h4>真衣ちゃんに送るリンク</h4><input class="field" readonly value="${esc(share)}" id="cfs"><button class="wide" id="cfc" style="margin-top:8px">リンクをコピー</button>
-      <p class="hint">真衣ちゃんのiPhoneでこのリンクを Safari で開き、共有ボタン →「ホーム画面に追加」をおすと、アプリになります。</p>`:''}</div>`;
+    ${share?`<h4>家族に送るリンク</h4><input class="field" readonly value="${esc(share)}" id="cfs"><button class="wide" id="cfc" style="margin-top:8px">リンクをコピー</button>
+      <p class="hint">家族のiPhoneでこのリンクを Safari で開き、共有ボタン →「ホーム画面に追加」をおすと、アプリになります。</p>`:''}</div>`;
   $('cfok').onclick=async()=>{const g=readCfgCode($('cfa').value);if(g){CFG.api=g.a;CFG.key=g.k}else{CFG.api=$('cfa').value.trim();CFG.key=$('cfk').value.trim()}
     $('cfok').textContent='たしかめ中…';
     try{await gs('getManifest2');ls.set('aipri5-api',CFG.api);ls.set('aipri5-key',CFG.key);location.replace(location.pathname+'?s='+cfgCode())}

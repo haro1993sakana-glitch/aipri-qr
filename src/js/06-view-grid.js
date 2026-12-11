@@ -12,17 +12,22 @@ function tile(c,i){
   const s=cstate(c),nm=nameOf(c),img=coordImg(c),pend=!img&&pendingArt(c),n=c.ownIds.length===1?cnt(c.ownIds[0]):0,qn=qrCount(c);
   const off=c.series==='おねがいアイプリ'&&c.ownIds.length&&!owned(c)&&!qrMode(c);
   const pk=U.picking&&U.tab==='coords',pok=pk,pon=pok&&U.pick.has(c.key);
-  return `<button class="card ${off?'off':''} ${s.done?'done':''} ${pk?(pok?(pon?'picked':''):'nopick'):''}" data-i="${i}" style="${cvar(c.chara)}" aria-label="${esc(nm||'名前なし')}"${pok?` aria-pressed="${pon}"`:''}>
+  return `<button class="card ${off?'off':''} ${pk?(pok?(pon?'picked':''):'nopick'):''}" data-i="${i}" style="${cvar(c.chara)}" aria-label="${esc(nm||'名前なし')}"${pok?` aria-pressed="${pon}"`:''}>
     <div class="sleeve ${isLookImg(c)?'look':isItemImg(c)&&(img||pend)?'':'card59'}">${pok?`<span class="pk">${ic('check')}</span>`:''}${img||pend?picTag(c,''):''}${img?'':`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(c.name)}</span>`}
       ${s.fav?`<span class="heart"><svg><use href="#i-heart"/></svg></span>`:''}
       ${c._fc?`<span class="qrn fcb" title="Webフレンドコード">${ic('me')}</span>`:qrMode(c)&&!U.editing?qrBadge(c):`<span class="qrn ${qn?'':'none'}">QR ${qn}/${qrs(c).length}</span>${U.editing&&U.tab==='coords'||c.ownIds.length>1?ownBadge(c,n):''}`}${badges(c,true)}</div>
-    <div class="nm ${nm?'':'none'}">${nm?esc(nm):'名前なし'}</div></button>`;
+    <div class="nm ${nm?'':'none'}">${nm?esc(nm):'名前なし'}</div>${chgPill(c)}</button>`;
 }
+// 16a「ついか」の中だけ：名前の下に、なにをしたか（新規・QR追加(n)・画像変更…）。1こ＋のこりの数。CHG は renderMain が ついか のときだけ作る
+let CHG=null;
+function chgPill(c){const l=CHG&&CHG.get(c.key);if(!l||!l.length)return '';
+  return `<div class="chg"><span class="cp${l[0]==='新規'?' new':''}">${esc(l[0])}</span>${l.length>1?`<span class="cpn">+${l.length-1}</span>`:''}</div>`}
+function chgMap(pool){const pics=picRowsBy(),m=new Map();pool.forEach(c=>m.set(c.key,isNewCard(c)?['新規']:editLabels(editsOf(c,pics))));return m}
 // 一覧は、はじめに少しだけ作って、下までスクロールしたら続きを足す（iPhone で重くならないように）
 const CHUNK=48;
 const GV={key:'',n:CHUNK,list:[],group:'',io:null};
 const chunkN=()=>Math.max(CHUNK,(typeof curCols==='function'?curCols():4)*12);
-function viewKey(){return [U.tab,U.ser,U.grp,U.q,JSON.stringify(U.f),U.sort,U.openList||'',U.editing,U.picking].join('|')}
+function viewKey(){return [U.tab,U.ser,U.grp,U.q,JSON.stringify(U.f),U.sort,U.openList||'',U.editing,U.picking,U.ser==='ついか'?U.mineKind:''].join('|')}
 function gName(c,group){if(group==='ev')return evOf(c)||'イベントなし';const e=evOf(c);return (group==='series'?c.series+' '+c.group:c.group)+(e?'・'+e:'')}
 function gHead(list,group,g){const l=list.filter(x=>gName(x,group)===g);const o=l.filter(owned).length,ow=l.filter(x=>x.ownIds.length).length;
   const pg=prog(l);return `<div class="gh">${esc(g)}<small>${pg.t?pg.o+' / '+pg.t+' '+pg.lab:l.length}</small>${U.editing&&U.tab==='coords'&&ow?`<button class="all ${o===ow?'off':''}" data-g="${esc(g)}">${o===ow?'ぜんぶ外す':'ぜんぶもってる'}</button>`:''}${U.picking&&U.tab==='coords'&&l.length?(()=>{const al=l.every(x=>U.pick.has(x.key));return `<button class="all pall ${al?'off':''}" data-g="${esc(g)}">${al?'ぜんぶ外す':'ぜんぶえらぶ'}</button>`})():''}</div>`}
@@ -95,10 +100,10 @@ function renderHeader(){
   const chips=[{key:'__all',label:'ぜんぶ',list:pool,on:!searching&&U.grp==='__all'},...groups.map(g=>({key:g,label:g,list:pool.filter(c=>c.group===g),on:!searching&&U.grp===g}))];
   const af=[...U.f.chara.map(v=>['chara',v,v]),...U.f.attr.map(v=>['attr',v,v]),...U.f.tag.map(v=>['tag',v,'#'+v]),...U.f.rare.map(v=>['rare',v,v]),
     ...(U.f.chance?[['chance','1','チャンス']]:[]),...(U.f.qr?[['qr',U.f.qr,U.f.qr==='has'?'QRあり':'QRまだ']]:[]),
-    ...(U.f.own?[['own',U.f.own,{own:'もってる',not:'もってない'}[U.f.own]]]:[]),...(U.f.state?[['state',U.f.state,U.f.state==='done'?'ゲームで使った':'まだ使ってない']]:[])];
+    ...(U.f.own?[['own',U.f.own,{own:'もってる',not:'もってない'}[U.f.own]]]:[])];
   const canPick=pool.length>0,hasOwn=U.ser==='おねがいアイプリ'&&pool.some(c=>c.ownIds.length);
   hd.innerHTML=`${segHtml}
-    ${pool.length&&U.ser!=='すべて'&&(groups.length>1||!MINE_SERS.includes(U.ser))?grpBtn(chips):''}
+    ${pool.length&&U.ser!=='すべて'&&U.ser!=='ついか'&&(groups.length>1||!MINE_SERS.includes(U.ser))?grpBtn(chips):''}
     <div class="qrow"><label class="search wide-s">${ic('search')}<input id="q" type="search" placeholder="さがす" value="${esc(U.q)}" autocomplete="off" aria-label="さがす"></label>
       <button class="fbtn ib" id="fbtn" aria-label="しぼる" title="しぼる" aria-pressed="${!!nFilters()}">${ic('filter')}${nFilters()?`<span class="n">${nFilters()}</span>`:''}</button>
       <button class="fbtn ib" id="sbtn" aria-label="ならべかえ" title="ならべかえ" aria-pressed="${!!U.sort}">${ic('sort')}</button>
@@ -117,7 +122,7 @@ function renderHeader(){
   if($('pkend'))$('pkend').onclick=endPick;
   if($('pkall'))$('pkall').onclick=()=>{const l=shown;const al=l.length&&l.every(c=>U.pick.has(c.key));l.forEach(c=>al?U.pick.delete(c.key):U.pick.add(c.key));refresh()};
   hd.querySelectorAll('.af').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
-    if(['state','qr','own'].includes(k))U.f[k]='';else if(k==='chance')chanceOff();else U.f[k]=U.f[k].filter(x=>x!==v);refresh()});
+    if(['qr','own'].includes(k))U.f[k]='';else if(k==='chance')chanceOff();else U.f[k]=U.f[k].filter(x=>x!==v);refresh()});
 }
 // 14a チャンスをワンタップで（もう一度おすと もどる）。チャンスがあるのは ひみつ・おねがい（とそれをふくむ すべて）。
 // プリマジ・バース・ついか で おしたら すべて のチャンスへ行き、外したら もとのシリーズ（U.chanceFrom）にもどる
@@ -132,18 +137,24 @@ function chanceOff(){U.f.chance=false;const back=U.chanceFrom;U.chanceFrom='';if
 function serChanged(){U.chanceFrom='';if(NOCH_SERS.includes(U.ser))U.f.chance=false}
 function renderMain(){
   // 一覧が空のときは grid を通らないので、ここで shown を空にする（消えたコーデを開きつづけないように）
-  const el=$('list');el.className='';shown=[];
+  const el=$('list');el.className='';shown=[];CHG=null;   // 16a 内訳のピルは ついか の中だけ（下で作る）
   if(U.tab==='coords'&&U.ser==='マイキャラ'){
     renderCharas(el);
   }else if(U.tab==='coords'){
     const searching=!!(U.q.trim()||nFilters());
     const list=filteredSorted();
-    const nt=(S.trashRows||[]).length;
-    const addBtn=U.ser==='ついか'?`<div class="favbar minebar"><span>自分で入れたもの ${poolOf('ついか').length}こ</span><button class="fbtn" id="totrash">${ic('trash')}ごみ箱${nt?'（'+nt+'）':''}</button></div>`+(poolOf('ついか').length?'':`<div class="empty"><b>自分で入れたものはまだありません</b>右下の＋から、QRやカードを入れられます。</div>`):U.ser==='マイコーデ'?`<div class="mybtns"><button class="wide pink" id="mixb">${ic('cards')}コーデを作る</button><button class="wide ghostpick pick" id="addqr">${ic('camera')}画像からたす</button></div>`:'';
+    const nt=(S.trashRows||[]).length,mp=U.ser==='ついか'?poolOf('ついか'):[];
+    CHG=U.ser==='ついか'?chgMap(mp):null;
+    const nNew=mp.filter(isNewCard).length,mk=U.mineKind,mkN={'':mp.length,new:nNew,edit:mp.length-nNew}[mk]||0;
+    const mineBar=()=>`<div class="favbar minebar"><div class="mctabs mk" id="mktabs">${[['','すべて',mp.length],['new','新規',nNew],['edit','編集した公式',mp.length-nNew]].map(([k,l,n])=>`<button data-mk="${k}" aria-pressed="${mk===k}"><span>${l}</span><small>${n}</small></button>`).join('')}</div>
+      <button class="fbtn ib" id="totrash" aria-label="ごみ箱${nt?'（'+nt+'こ）':''}" title="ごみ箱">${ic('trash')}${nt?`<span class="n">${nt}</span>`:''}</button></div>`+
+      (mkN?'':`<div class="empty">${mk==='new'?'<b>新規のカードはまだありません</b>右下の＋から入れられます。':mk==='edit'?'<b>編集した公式カードはまだありません</b>公式カードのコーデ画面の「QR追加」「画像変更」から入れられます。':'<b>まだありません</b>右下の＋か、公式カードのコーデ画面の「QR追加」から入れられます。'}</div>`);
+    const addBtn=U.ser==='ついか'?mineBar():U.ser==='マイコーデ'?`<div class="mybtns"><button class="wide pink" id="mixb">${ic('cards')}コーデを作る</button><button class="wide ghostpick pick" id="addqr">${ic('camera')}画像から追加</button></div>`:'';
     if(!poolOf(U.ser).length&&U.ser!=='ついか'&&U.ser!=='マイコーデ'){el.innerHTML=`<div class="empty"><b>まだありません</b>${U.ser==='おねがいアイプリ'||U.ser==='ひみつのアイプリ'?'Apps Script のエディタで importCards を1回実行すると、公式サイトのカードが入ります。':''}</div>`;syncFab();return}
-    el.innerHTML=addBtn+(list.length?grid(list,U.q.trim()||U.f.tag.length||U.ser==='ついか'?'':U.ser==='すべて'?'series':searching||U.grp==='__all'?'group':(list.some(evOf)?'ev':'')):((U.ser==='ついか'||U.ser==='マイコーデ')&&!poolOf(U.ser).length?'':U.f.chance&&!U.q.trim()&&nFilters()===1?'<div class="empty"><b>チャンスのカードはありません</b>★をもう一度おすと もどります。</div>':'<div class="empty"><b>見つかりませんでした</b>ことばを短くするか、しぼりこみを外してみてください。</div>'));
+    el.innerHTML=addBtn+(list.length?grid(list,U.q.trim()||U.f.tag.length||U.ser==='ついか'?'':U.ser==='すべて'?'series':searching||U.grp==='__all'?'group':(list.some(evOf)?'ev':'')):(U.ser==='ついか'&&!mkN||U.ser==='マイコーデ'&&!poolOf(U.ser).length?'':U.f.chance&&!U.q.trim()&&nFilters()===1?'<div class="empty"><b>チャンスのカードはありません</b>★をもう一度おすと もどります。</div>':'<div class="empty"><b>見つかりませんでした</b>ことばを短くするか、しぼりこみを外してみてください。</div>'));
     if($('mixb'))$('mixb').onclick=()=>openMix();
     if($('totrash'))$('totrash').onclick=openTrash;
+    if($('mktabs'))$('mktabs').onclick=e=>{const b=e.target.closest('[data-mk]');if(!b||U.mineKind===b.dataset.mk)return;U.mineKind=b.dataset.mk;scrollTo(0,0);renderMain()};
     if(U.ser!=='マイコーデ')bindLongPick(el);
     if($('addqr'))$('addqr').onclick=()=>openAdd(U.ser==='マイコーデ'?{series:'マイコーデ'}:undefined);
   }else if(U.tab==='help'){

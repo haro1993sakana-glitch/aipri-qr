@@ -37,7 +37,7 @@ async def main():
         await pg.click('#vedit');await pg.wait_for_timeout(200);await pg.click('#nmr');await pg.wait_for_timeout(300)
         print('reset:',await pg.evaluate("COORD_BY['AP5-021'].chara"),await pg.evaluate("JSON.stringify(st('AP5-021').tags)"))
         await pg.evaluate("openAdd({coord:COORD_BY['AP5-021']})");await pg.wait_for_timeout(300)
-        print('fullcoord opt:',await pg.evaluate("partOpts(COORD_BY['AP5-021']).join(',')"),await pg.evaluate("labelWord('フルコーデ')"))
+        print('fullcoord opt:',await pg.evaluate("ALL_QP.join(',')"))
         print('errors',errs)
         await b.close()
 asyncio.run(main())

@@ -248,9 +248,6 @@
   .heart{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--sleeve);color:var(--accent);
     display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(46,31,58,.15)}
   .heart svg{width:13px;height:13px;fill:currentColor;stroke:none}
-  .stamp{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;border:2px solid var(--done);color:var(--done);
-    background:rgba(255,255,255,.85);font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);letter-spacing:-.02em}
-  .card.done .sleeve img{opacity:.42;filter:saturate(.6)}
   .empty{text-align:center;color:var(--mute);padding:56px 24px;font-size:14px;line-height:1.9}
   .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 
@@ -340,13 +337,9 @@
   .b-fav{background:var(--sleeve);box-shadow:0 0 0 1px var(--rule);color:var(--accent)}
   .b-fav[aria-pressed="true"] svg.i{fill:var(--accent)}
   .b-list{background:var(--sleeve);box-shadow:0 0 0 1px var(--rule)}
-  .b-done{background:var(--sleeve);color:var(--ink);font-size:14px!important;box-shadow:inset 0 0 0 1.5px var(--rule)}
-  .b-done[aria-pressed="true"]{background:var(--done);color:#fff}
   .wide.ghostadd{background:var(--sleeve);color:var(--accent);border:1.5px dashed color-mix(in srgb,var(--accent) 40%,white);margin-top:12px}
   .vchip.chq{background:var(--sleeve);border:1.5px dashed var(--rule);color:var(--mute)}
   .vchip.chq[aria-pressed="true"]{background:#FFE14D;border:1.5px solid #E8B923;color:#5A4300}
-  .zdone{display:block;margin:0 auto 10px;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;background:rgba(255,255,255,.9);color:#333}
-  .zdone[aria-pressed="true"]{background:var(--done);color:#fff}
   .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
   .steps button{border:0;background:none;padding:8px 0;font-size:14px;font-weight:700;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:4px}
   .steps button:disabled{opacity:.3}
@@ -460,7 +453,6 @@
   .badges{position:absolute;left:6px;bottom:6px;display:flex;gap:3px;flex-wrap:wrap}
   .bd{font-size:9px;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
   .bd.ch{background:#FFE14D;box-shadow:none}
-  .card.noq .sleeve::after{content:"QRまだ";position:absolute;right:6px;top:6px;font-size:9px;font-weight:900;color:var(--mute);background:rgba(255,255,255,.9);padding:3px 5px;border-radius:6px}
   .card.off .nm{color:var(--mute)}
   .card.off .sleeve img{filter:grayscale(1);opacity:.5}
   .qbox.ng .in img.q{opacity:.28;filter:grayscale(1)}.qbox{position:relative}
@@ -498,7 +490,6 @@
   .qno{position:absolute;left:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:#E5004F;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
   .qpos{display:block;font-size:14px;margin:2px 0 6px}
   .ocrnote{font-size:13px;font-weight:700;background:var(--paper);border-radius:var(--r-md);padding:10px 12px;margin:10px 0 0}
-  .ocrnote.run{color:var(--accent)}
   .ghostpick{background:var(--sleeve)!important;color:var(--ink)!important;border:1.5px dashed var(--rule)}
   details.more{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
   details.more>summary{font-weight:700;font-size:14px;cursor:pointer;padding:6px 0;color:var(--mute)}
@@ -761,7 +752,7 @@
   .qbox .in{border-radius:15px}
   .qbox.cardq{background:linear-gradient(135deg,#FFE07A,#FF9CCC)}
   .qbox.miss{background:repeating-linear-gradient(45deg,#FBE3EE 0 8px,#FFF1F7 8px 16px)}
-  .b-fav,.b-list,.b-done,.ownrow button,.icon-btn{box-shadow:inset 0 0 0 1.5px var(--rule)!important;border-radius:999px!important}
+  .b-fav,.b-list,.ownrow button,.icon-btn{box-shadow:inset 0 0 0 1.5px var(--rule)!important;border-radius:999px!important}
   .b-fav[aria-pressed="true"]{background:#FFEAF3}
   .vacts button{border-radius:999px}
   .ownrow button{border-radius:14px!important}
@@ -844,7 +835,6 @@
   .zseg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:inset 0 0 0 1.5px var(--rule)}
   .zseg button{border:0;background:none;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800;color:var(--mute)}
   .zseg button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 6px 12px -6px rgba(236,74,147,.8)}
-  .svtip{margin:0;font-size:12px;color:var(--mute);text-align:center;line-height:1.6}
   .svpick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:100%}
   .svpick button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mute);padding:2px;max-width:72px}
   .svpick button span:last-child{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -938,3 +928,38 @@
   .colpill b{font-size:28px;font-weight:900;line-height:1}
   .colpill.shake{animation:pillshake .4s}
   @keyframes pillshake{0%,100%{translate:0}25%,75%{translate:-4px}50%{translate:4px}}
+  /* 16a「ついか」：上の行のチップ［すべて］［新規］［編集した公式］と ごみ箱（まるいボタン・数は右上の丸） */
+  .minebar .mctabs.mk{flex:1 1 auto;min-width:0;flex-wrap:nowrap;margin:0;padding:0;gap:5px}
+  .minebar .mctabs.mk button{min-height:44px;padding:0 11px;font-size:13px;gap:4px;color:var(--ink)}
+  .minebar .mctabs.mk button[aria-pressed="true"]{color:#fff}
+  .minebar #totrash{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;position:relative;color:var(--ink)}
+  .minebar #totrash svg.i{width:20px;height:20px}
+  .minebar #totrash .n{position:absolute;top:-3px;right:-3px}
+  /* タイルの内訳（ついかの中だけ）：.bd と同じ形のピル1こ＋のこりの数 */
+  .card>.chg{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:2px;min-height:16px}
+  .chg .cp{font-size:9px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;background:#fff;color:var(--accent);white-space:nowrap;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,white);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .chg .cp.new{background:var(--accent);color:#fff;box-shadow:none}
+  .chg .cpn{font-size:9px;font-weight:900;color:var(--accent)}
+  body.cols-5 .chg .cp{font-size:8px;padding:2px 4px}body.cols-5 .chg .cpn{display:none}
+  body.dense .card>.chg{display:none}
+  /* コーデ画面：じぶんの変更の内訳（見るだけ）・リセットの確認シート */
+  .vmine{flex:1 0 100%;font-size:12px;font-weight:800;color:var(--accent);line-height:1.4;padding:2px 2px 0}
+  .rsch{text-align:center;margin:6px 0 2px}
+  /* QR追加のあと、入れたカードの場所で 一瞬光る */
+  .card.flash .sleeve{animation:cflash 1.6s ease-out}
+  @keyframes cflash{0%,40%{box-shadow:0 0 0 3px var(--accent),0 0 18px 4px color-mix(in srgb,var(--accent) 50%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+  /* 16a QR追加のシートの中の知らせ（読めない わけ・［もう一度］［マイキャラで見る］） */
+  .ocrnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ocrnote>span{flex:1 1 170px}
+  .ocrnote .nbtn{flex:0 0 auto;min-height:44px;border:0;border-radius:999px;background:#fff;color:var(--accent);font:inherit;font-size:13px;font-weight:800;padding:0 14px;
+    display:flex;align-items:center;gap:4px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,white)}
+  .ocrnote .nbtn .i{width:17px;height:17px}
+  .addbox.tgt{margin:0 0 6px;padding:8px 10px}
+  /* 16a せまい画面（360px など）：ついかのチップを少し小さく（ごみ箱に重ならない・よこスクロールしない） */
+  @media (max-width:374px){.minebar .mctabs.mk{gap:4px}.minebar .mctabs.mk button{padding:0 8px;font-size:12px;gap:3px}}
+  /* QR追加の「どこに追加するか」の絵（読めないときの名前も このわくの中） */
+  .addbox.tgt .tgpic{flex:0 0 52px;width:52px;height:52px;border-radius:8px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+  .addbox.tgt .tgpic img{width:100%;height:100%;object-fit:cover;padding:0;border-radius:0;image-rendering:auto}
+  .addbox.tgt .tgpic .ph{font-size:9px!important;padding:2px!important;line-height:1.2!important;color:var(--mute);overflow:hidden;max-height:100%}
+  .addbox.tgt>div{min-width:0}

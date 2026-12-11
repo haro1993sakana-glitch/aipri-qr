@@ -31,7 +31,6 @@ const MANUAL=`<div class="manual">
 <details><summary>QRを読ませる</summary><div class="body"><ol>
 <li>コーデをおすと、そのコーデのQRがならびます。QRをおすと大きくなり、左右にスワイプでとなりのQRへ。</li>
 <li><b>黄色のわく</b>はフレンドカード（カードのうらのハートのQRなど）、虹色のわくはパーツ（アウター・トップスなど）のQRです。</li>
-<li>大きくしたQRの下に、<b>どこで使えるか</b>が出ます。</li>
 <li>おねがいアイプリのカードは、下に<b>カードのうら</b>が出ます。うらの写真やスクショを読ませると、QRのところが本物になります。</li>
 </ol></div></details>
 <details><summary>QRの種類と使えるところ</summary><div class="body"><ul>
@@ -44,7 +43,7 @@ const MANUAL=`<div class="manual">
 <li>下の「マイキャラ」で、キャラの名前と、<b>セーブカード</b>・<b>Webフレンドコード</b>のスクショを入れます。どちらか1つだけでもOKです。</li>
 <li>Webフレンドコードのカードの絵から、まるいアイコンを自動でつくります。好きな写真にもできます。</li>
 <li>セーブカードのQRは、右上の「セーブ」で大きく出ます。2つ以上あるときは、えらんだ1つだけが出ます。</li>
-<li>マイコーデ（じぶんで組み合わせたコーデ）も、マイキャラの画面にあります。「コーデを作る」「画像からたす」で入れます。</li>
+<li>マイコーデ（じぶんで組み合わせたコーデ）も、マイキャラの画面にあります。「コーデを作る」「画像から追加」で入れます。</li>
 </ol><div class="note">セーブカードはログインに使う大事なコードです。じぶんのGoogleドライブの中にだけ保存され、スクショそのものは保存しません。</div></div></details>
 <details><summary>もってるカードを記録する</summary><div class="body"><ol>
 <li>カードを開いて「もってる／もってない」をおします。おねがいアイプリは、パラレル・シークレットまでぜんぶ記録できます。</li>
@@ -53,16 +52,17 @@ const MANUAL=`<div class="manual">
 <li>だんがそろうと「コンプリート！」のお祝いが出ます。</li>
 </ol></div></details>
 <details><summary>見つけたQR・カードをついかする</summary><div class="body"><ol>
-<li>右下の「＋」か、コーデの画面の「QRをたす」をおします。</li>
+<li>右下の「＋」か、コーデの画面の「QR追加」をおします。</li>
 <li>画像をえらぶと、QRを全部読みとり、画像のどこにあったかを赤いわくで出します。</li>
-<li>それぞれのQRが「アクセ」「トップス」「フレンドカード」などのどれかをえらんで保存します。QRの近くに文字がある画像なら、自動でえらばれます。</li>
+<li>それぞれのQRが「アクセ」「トップス」「フレンドカード」などのどれかをえらんで保存します。</li>
 <li>公式の一覧にないカードは「入れる場所」で「ミラクル・イベント」「グミ」「プロモ・限定」などをえらびます。</li>
+<li>図鑑の「ついか」で、じぶんで入れたカード（新規）と、QR・画像・名前を足した公式カード（編集した公式）を見られます。公式カードは、コーデの画面の「変更をリセット」で もとにもどせます。</li>
 </ol></div></details>
 <details><summary>お気に入り・チャンス・タグ</summary><div class="body"><ul>
 <li>ハートでお気に入りに入ります。下の「お気に入り」で見られます。</li>
 <li>チャンスのカードには黄色の「チャンス」がつきます。自分でつけることもできます。図鑑の検索の右の ★ をおすと、チャンスのカードだけになります（もう一度おすと もどる）。</li>
 <li>自分で入れたQRや絵は、タップして「ごみ箱へ」で消せます。図鑑の「ついか」→ ごみ箱 から もどせます。</li>
-<li>「タグ」や「ゲームで使った？」をつけると、しぼりこみで使えます。</li>
+<li>「タグ」をつけると、しぼりこみで使えます。</li>
 </ul></div></details>
 <details><summary>開くのがおそいとき</summary><div class="body"><ul>
 <li>LINE などの中ではなく、<b>Safari で開いて</b>「ホーム画面に追加」しておくと、次からすぐ開けます。</li>
@@ -88,7 +88,8 @@ function hay(c){const s=cstate(c);return [nameOf(c),c.name,c.chara,c.group,c.ser
 function poolOf(ser){if(ser==='ついか')return minePool();return ser==='すべて'?COORDS.filter(c=>c.series!=='マイキャラ'):COORDS.filter(c=>c.series===ser)}
 function filtered(){
   const f=U.f,q=U.q.trim(),searching=!!(q||nFilters());
-  let l=poolOf(U.ser);if(!searching&&U.grp!=='__all')l=l.filter(c=>c.group===U.grp);
+  let l=poolOf(U.ser);if(!searching&&U.grp!=='__all'&&U.ser!=='ついか')l=l.filter(c=>c.group===U.grp);
+  if(U.ser==='ついか'&&U.mineKind)l=l.filter(c=>U.mineKind==='new'?isNewCard(c):!isNewCard(c));
   return l.filter(c=>{const s=cstate(c);
     if(f.chara.length&&!f.chara.includes(charaKey(c.chara)))return false;
     if(f.attr.length&&!f.attr.includes(c.attr))return false;
@@ -97,7 +98,6 @@ function filtered(){
     if(f.qr==='has'&&!qrCount(c))return false;if(f.qr==='no'&&qrCount(c))return false;
     if(f.own==='own'&&!owned(c))return false;if(f.own==='not'&&(owned(c)||!c.ownIds.length))return false;
     if(f.tag.length&&!f.tag.every(t=>s.tags.includes(t)||t.startsWith('イベント:')&&evOf(c)===t.slice(5)||t.startsWith('曲:')&&s.songs.includes(t.slice(2))))return false;
-    if(f.state==='done'&&!s.done)return false;if(f.state==='todo'&&s.done)return false;
     if(q&&!q.split(/\s+/).every(w=>hay(c).includes(w)))return false;
     return true});
 }
@@ -105,6 +105,8 @@ const filteredSorted=()=>sortList(filtered());
 const qWords=q=>String(q||'').trim().split(/\s+/).filter(Boolean);
 const qHit=(c,q)=>{const w=qWords(q);if(!w.length)return true;const h=hay(c);return w.every(x=>h.includes(x))};
 const noHit='<div class="empty"><b>見つかりませんでした</b>ことばを短くしてみてください。</div>';
-const nFilters=()=>U.f.chara.length+U.f.attr.length+U.f.tag.length+U.f.rare.length+(U.f.state?1:0)+(U.f.chance?1:0)+(U.f.qr?1:0)+(U.f.own?1:0);
+// しぼりこみを ぜんぶ外す（図鑑の U.f・しぼるシートの f）
+const clearF=f=>Object.assign(f,{chara:[],attr:[],tag:[],rare:[],chance:false,qr:'',own:''});
+const nFilters=()=>U.f.chara.length+U.f.attr.length+U.f.tag.length+U.f.rare.length+(U.f.chance?1:0)+(U.f.qr?1:0)+(U.f.own?1:0);
 let shown=[],cur=-1;
 function badges(c,list){const b=[];if(isCh(c))b.push('<span class="bd ch">チャンス</span>');if(c.attr&&!list)b.push(`<span class="bd">${esc(c.attr)}</span>`);return b.length?`<span class="badges">${b.join('')}</span>`:''}

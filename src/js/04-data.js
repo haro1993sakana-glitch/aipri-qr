@@ -39,6 +39,8 @@ async function loadCards(){
   try{const rows=await gs('getCards');ls.set('aipri4-cards',rows);CARD_ROWS=rows;if(ITEMS.length){build();refresh()}}catch(e){}
 }
 
+// じぶんで追加したカードのシリーズ（ADD_SERIES のうち SERIES にないもの＝そのほか などは ついか）。build と uniqueMineName で使う
+const serKey=s=>SERIES.some(x=>x.key===s)?s:'ついか';
 function build(){
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);FAM=null;FAM_N=-1;
   ITEMS.forEach(it=>{delete it.qa;delete it.qp;delete it.addId;delete it.look;delete it.ch});
@@ -138,7 +140,6 @@ function build(){
     Object.keys(addedFor).forEach(k=>{const c=ofItem[k];if(!c)return;mergeAdded(c,addedFor[k]);delete addedFor[k]})}
   leftover();
   // じぶんで追加したカード・QR（つなげる先がないもの）は、そのシリーズの「じぶんで追加」に
-  const serKey=s=>SERIES.some(x=>x.key===s)?s:'ついか';
   const mc={};
   cardOnly.forEach(a=>{if(a.link&&COORD_BY[a.link]){const c=COORD_BY[a.link];if(!c.img&&!c.cardImg)c.cardImg=a.thumb;return}
     const k=serKey(a.series)+'|'+norm(a.coord||a.name||a.id);(mc[k]=mc[k]||{l:[],cards:[]}).cards.push(a)});

@@ -8,7 +8,6 @@ function openOneQr(ch,i,a){
   const fcObj=kind==='fc'?fcCoords().find(x=>x.key==='FC:'+a.id):null;
   z.innerHTML=`<div class="svzh">${icon}<div><b>${esc(kind==='fc'?(a.coord||who||''):(ch.name||'マイキャラ'))}</b><small>${kind==='fc'?'Webフレンドコード'+(who?'・'+esc(who):''):'セーブデータ'}</small></div></div>
     <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>
-    ${useTag(KIND[kind].use)}
     <div class="zs">${kind==='fc'?`<button id="zed">${ic('pen')}なおす</button>`:''}<button id="zx">${ic('x')}とじる</button></div>
     ${fcObj?relSectionHtml(fcObj):''}`;
   z.classList.add('open');z.scrollTop=0;keepAwake(true);$('zx').onclick=closeZoom;if($('zed'))$('zed').onclick=()=>{closeZoom();editFc(ch,a)};
@@ -22,7 +21,7 @@ function editFc(ch,row,preChara,lockChara){
   const whoL=[...new Set([...accs.map(x=>x.name).filter(Boolean),...fcRows,...CHARAS.map(baseChara),...userCharas(),...(o.chara?[o.chara]:[])])];
   const draw=()=>{const keepY=$('scrim').classList.contains('open')?$('sheet').scrollTop:0;
     const locked=!!(lockChara&&o.chara&&!row);
-    sheet(`<h3>${row?'コーデをなおす':'コーデをたす'}</h3>
+    sheet(`<h3>${row?'コーデをなおす':'コーデ追加'}</h3>
       <div class="fcedit"><label class="fcph big">${o.thumb?`<img src="${esc(o.thumb)}" alt="">`:`<span class="ph">${ic('camera')}<br>コーデの写真</span>`}<input type="file" accept="image/&#42;" id="fcp" hidden></label>
         <div class="fcqr">${o.qr?`<img src="${charaQrUrl(o.qr)}" alt="QR">`:'<span class="ph">QRまだ</span>'}</div></div>
       <button class="wide pick ${o.qr?'ghostpick':'pink'}">${ic('qr')}${reading?'読みとり中…':o.qr?'Webフレンドコードをえらびなおす':'Webフレンドコードのスクショを読む'}<input type="file" accept="image/&#42;" id="fcf" ${reading?'disabled':''}></button>
@@ -60,8 +59,6 @@ function openCharaQr(i,kind){
   z.innerHTML=`<div class="svzh">${svIcon(ch,i)}<div><b>${esc(ch.name||'マイキャラ')}</b><small>${kind==='fc'?'Webフレンドコード':'セーブカード'}</small></div></div>
     ${ch.save&&ch.fc?`<div class="zseg" role="group" aria-label="出すQR">${['save','fc'].map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${KIND[k].label}</button>`).join('')}</div>`:''}
     <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="${esc(ch.name||'')}の${KIND[kind].label}のQR"></div></div>
-    ${useTag(KIND[kind].use,kind==='fc'?'このキャラをよびだせる':'')}
-    <p class="svtip">${kind==='save'?'ゲーム機のカメラにかざしてね。':'アイプリのゲーム機でも、バースでも読みとれます。'}<br>画面を明るくすると読みとりやすいよ</p>
     ${l.length>1?`<div class="svpick">${l.map((x,j)=>`<button data-j="${j}" aria-pressed="${j===i}">${svIcon(x,j)}<span>${esc(x.name||'マイキャラ')}</span></button>`).join('')}</div>`:''}
     <div class="zs"><button id="zx">${ic('x')}とじる</button></div>`;
   z.classList.add('open');keepAwake(true);

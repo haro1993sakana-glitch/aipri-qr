@@ -140,9 +140,11 @@ let CARD_ROWS=[];
 const META={h:{},o:{},chance:new Set(),extra:[],oPar:[],oExtra:[],oImg:{},hImg:{},look:null};
 let COORDS=[];const COORD_BY={},COORD_OF_ITEM={};
 const U={mcSel:ls.get('aipri5-mcsel',''),tab:'coords',ser:ls.get('aipri4-ser','ひみつのアイプリ'),grp:'__all',q:'',
-  f:{chara:[],attr:[],tag:[],rare:[],state:'',chance:false,qr:'',own:''},sort:ls.get('aipri4-sort',''),editing:false,openList:null,picking:false,pick:new Set()};
+  f:{chara:[],attr:[],tag:[],rare:[],chance:false,qr:'',own:''},sort:ls.get('aipri4-sort',''),editing:false,openList:null,picking:false,pick:new Set()};
 if(!SERIES.some(x=>x.key===U.ser)||U.ser==='マイコーデ')U.ser='すべて';
 U.qs={fav:'',chara:'',friend:''};  // お気に入り・マイキャラ・フレンドカードの検索（図鑑の U.q とは別）
+// 16a「ついか」のチップ：''＝すべて・'new'＝新規・'edit'＝編集した公式。revealKey＝＋で入れて自動で開いたコーデ（とじたら一覧のその場所へ）
+U.mineKind='';U.revealKey='';
 const topSer=k=>SERIES_TOP.some(x=>x.key===k);
 U.prevSer=ls.get('aipri4-prev','');if(!topSer(U.prevSer))U.prevSer=topSer(U.ser)?U.ser:'すべて';
 function rememberSer(){if(topSer(U.ser)){U.prevSer=U.ser;ls.set('aipri4-prev',U.ser)}}

@@ -5,10 +5,10 @@ function logErr(kind,msg,where){let v='';try{v=APP_VER}catch(e){}try{const l=ls.
   ls.set('aipri5-errlog',l.slice(-20))}catch(e){}}
 addEventListener('error',e=>logErr('error',e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));
 addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('promise',r&&r.message||r,r&&r.stack&&String(r.stack).split('\n').slice(0,2).join(' / '))});
-// 15c：act＝{fn,label} を渡すと、右に「もとにもどす」などの丸いボタンがつく（ごみ箱に入れたあと）。
+// 15c：act＝{fn,label,icon} を渡すと、右に「もとにもどす」などの丸いボタンがつく（ごみ箱に入れたあと）。
 // お知らせは1つだけ（つぎのお知らせが来たら、前のボタンはなくなる）。押せるのはボタンだけ（まわりのカードはさわれるまま）
 function toast(t,ms,act){const e=$('toast');clearTimeout(e._t);e._act=act||null;e.classList.toggle('act',!!act);
-  if(act){e.innerHTML=`<span>${esc(t)}</span><button class="tact" type="button">${ic('undo')}${esc(act.label||'もとにもどす')}</button>`;
+  if(act){e.innerHTML=`<span>${esc(t)}</span><button class="tact" type="button">${ic(act.icon||'undo')}${esc(act.label||'もとにもどす')}</button>`;
     e.querySelector('.tact').onclick=()=>{const a=e._act;e._act=null;clearTimeout(e._t);e.classList.remove('show');if(a)a.fn()}}
   else e.textContent=t;
   e.classList.add('show');e._t=setTimeout(()=>{e.classList.remove('show');e._act=null},ms||2000)}

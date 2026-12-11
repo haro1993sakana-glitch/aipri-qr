@@ -8,7 +8,7 @@ const kindOf=a=>a&&a.part==='フレコ'?'fc':'save';
 const KIND={
   save:{part:'セーブ',label:'セーブカード',use:'game',how:'アイプリのサイトのマイキャラルームで「セーブカード」を出して、スクショをとってからえらんでね。'},
   fc:{part:'フレコ',label:'Webフレンドコード',use:'both',how:'マイキャラの「Webフレンドコード」の画像（スクショ）をえらんでね。'}};
-// QRの使えるところ（真衣ちゃんのメモより）：フレコはアイプリでもバースでも、カードのQR（コーデ・フレカ）はバースだけ
+// QRの使えるところ（使う人のメモより）：フレコはアイプリでもバースでも、カードのQR（コーデ・フレカ）はバースだけ
 const USE={both:'アイプリ・バース どっちでも使える',verse:'バースだけで使える',game:'ゲーム機でログイン'};
 const useTag=(k,extra)=>`<span class="use ${k}">${k==='both'?ic('check'):k==='game'?ic('qr'):''}${USE[k]}${extra?'・'+extra:''}</span>`;
 function myCharas(){
@@ -83,7 +83,7 @@ function renderCharas(el){
     $('sheet').querySelectorAll('.mcpi').forEach(b=>b.onclick=()=>{closeSheet();setSel(b.dataset.k)});
     $('mcpc').onclick=closeSheet});
   // セーブデータ・マイキャラをたすのは、右下の＋（FAB）のメニューから（14a。12a のチップの右はしの＋はなくした）。なおす・消すは キャラをえらんで えんぴつ
-  const openAccAdd=()=>sheet(`<h3>セーブデータ・マイキャラをたす</h3><div class="mcplist">
+  const openAccAdd=()=>sheet(`<h3>マイキャラ・セーブデータ追加</h3><div class="mcplist">
     <button class="mcpi" id="mapnew">${ic('plus')}<span>新しいマイキャラ・セーブデータ</span></button>
     ${accs.map((ch,i)=>ch.save?'':`<button class="mcpi" data-sva="${i}">${svIcon(ch,i)}<span>${esc(ch.name||'マイキャラ')}にセーブデータを入れる</span></button>`).join('')}</div>
     <div class="row"><button id="mapc">とじる</button></div>`,()=>{
@@ -111,13 +111,13 @@ function renderCharas(el){
   MC_ADD={who:pick,fc:()=>active?editFc(active.acc?active.acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,'',false),
     mix:()=>openMix({chara:pick}),img:()=>openAdd({series:'マイコーデ',chara:pick}),acc:openAccAdd};
 }
-// 14a マイキャラの＋：えらんでいるキャラに Webフレンドコード／コーデを作る／画像からたす、と マイキャラ・セーブデータをたす
+// 14a マイキャラの＋：えらんでいるキャラに Webフレンドコード／コーデを作る／画像から追加、と マイキャラ・セーブデータ追加
 let MC_ADD=null;
 function openMcAdd(){const m=MC_ADD;if(!m)return;
-  sheet(`<h3>${m.who?esc(m.who)+'に ':'マイキャラに '}たす</h3><div class="bacts">
+  sheet(`<h3>${m.who?esc(m.who)+'に追加':'マイキャラに追加'}</h3><div class="bacts">
     <button class="bact" data-k="fc" id="fcadd">${ic('qr')}<span>Webフレンドコード<small>スクショを読む</small></span></button>
     <button class="bact" data-k="mix" id="mixb">${ic('cards')}<span>コーデを作る（パーツをえらぶ）</span></button>
-    <button class="bact" data-k="img" id="addqr">${ic('camera')}<span>画像からたす（マイコーデ）</span></button>
+    <button class="bact" data-k="img" id="addqr">${ic('camera')}<span>画像から追加（マイコーデ）</span></button>
     <h4 class="bacth">マイキャラ</h4>
     <button class="bact" data-k="acc" id="mcacc">${ic('me')}<span>マイキャラ・セーブデータ</span></button></div>
     <div class="row"><button id="mac">とじる</button></div>`,()=>{

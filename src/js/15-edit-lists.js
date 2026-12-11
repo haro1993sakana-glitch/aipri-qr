@@ -135,7 +135,7 @@ function openFilter(){
       const pick=(id,k)=>{if($(id))$(id).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;f[k]=b.dataset.v;draw()}};
       pick('fo','own');pick('fqr','qr');
       if($('fch'))$('fch').onclick=()=>{f.chance=!f.chance;draw()};
-      $('fcl').onclick=()=>{Object.assign(f,{chara:[],attr:[],tag:[],rare:[],state:'',chance:false,qr:'',own:''});draw()};
+      $('fcl').onclick=()=>{clearF(f);draw()};
       $('fok').onclick=()=>{const was=U.f.chance;U.f=f;if(was&&!f.chance){U.f.chance=true;chanceOff()}closeSheet();scrollTo(0,0);refresh()};
     })};
   draw();

@@ -36,8 +36,8 @@ function groupAll(b){const g=b.dataset.g,l=shown.filter(c=>c.group===g&&c.ownIds
   const m={},info={};l.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});setCounts(m,info);toast(on?`${l.length}こを「もってる」にしました`:`${l.length}こを外しました`)}
 const coordOf=id=>COORD_BY[id]||COORD_BY[COORD_OF_ITEM[id]];
 const listCoords=l=>{const seen=new Set();return (l.items||[]).map(coordOf).filter(c=>c&&!seen.has(c.key)&&seen.add(c.key))};
-// フレンドカード（カードのうらのQR＝フレカ）があるコーデ
-const isFriendCard=c=>!!backQrOf(c)||qrs(c).some(q=>hasQr(q)&&partBase(q.part||'')==='カード');
+// フレンドカード（カードのうらのQR＝フレカ）があるコーデ。㉚ 絵だけで入れたカード（QR なし）も、あとから QR を足せるように入れる
+const isFriendCard=c=>!!backQrOf(c)||qrs(c).some(q=>hasQr(q)&&partBase(q.part||'')==='カード')||(!!c.addCard&&!qrs(c).length&&c.series!=='マイコーデ');
 // お気に入りの並び（この端末に保存）
 // 11e ならびかえ：記録の ord（{場所:数}）。v2 では fav は user_cards.fav_order、ほかは extra_json に入る（13b）
 // 場所：fav＝お気に入り、my＝マイコーデ、fc＝マイキャラの Webフレンドコード（キーは 'FC:'+行の id）
