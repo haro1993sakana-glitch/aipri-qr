@@ -23,7 +23,7 @@ const MANUAL=`<div class="manual">
 <details open><summary>コーデをさがす</summary><div class="body"><ol>
 <li>下の「図鑑」で、上の「すべて・ひみつ・おねがい・プリマジ・バース」をえらびます。</li>
 <li>「だん：ぜんぶ ▼」をおすと、だんを一覧でえらべます。</li>
-<li>虫めがねの欄に、コーデ名の一部・キャラ・色・タグを入れると探せます。お気に入り・マイキャラ・フレンドカードにも、それぞれ虫めがねがあります。</li>
+<li>虫めがねの欄に、コーデ名の一部・キャラ・色・タグを入れると探せます。お気に入り・マイキャラにも、それぞれ虫めがねがあります。フレンドカードは「しぼる」の「フレンドカードだけ」で出ます。</li>
 <li>「しぼる」でもってる・キャラ・属性などを組み合わせ、「ならべかえ」で順番をかえられます。</li>
 <li>一覧を<b>左右にスワイプ</b>すると、となりのだん・シリーズへ進みます。</li>
 <li>右上の ⚙️ で、よこにならべる数（3・4・5）と、カードの名前を出すかをえらべます。</li>
@@ -94,6 +94,7 @@ function filtered(){
     if(f.chara.length&&!f.chara.includes(charaKey(c.chara)))return false;
     if(f.attr.length&&!f.attr.includes(c.attr))return false;
     if(f.chance&&!isCh(c))return false;
+    if(f.fc&&!isFriendCard(c))return false;   // 20a フレンドカードだけ（前の下のメニュー「フレンドカード」）
     if(f.rare.length&&!f.rare.includes(rareLabel(c)))return false;
     if(f.qr==='has'&&!qrCount(c))return false;if(f.qr==='no'&&qrCount(c))return false;
     if(f.own==='own'&&!owned(c))return false;if(f.own==='not'&&(owned(c)||!c.ownIds.length))return false;
@@ -106,7 +107,7 @@ const qWords=q=>String(q||'').trim().split(/\s+/).filter(Boolean);
 const qHit=(c,q)=>{const w=qWords(q);if(!w.length)return true;const h=hay(c);return w.every(x=>h.includes(x))};
 const noHit='<div class="empty"><b>見つかりませんでした</b>ことばを短くしてみてください。</div>';
 // しぼりこみを ぜんぶ外す（図鑑の U.f・しぼるシートの f）
-const clearF=f=>Object.assign(f,{chara:[],attr:[],tag:[],rare:[],chance:false,qr:'',own:''});
-const nFilters=()=>U.f.chara.length+U.f.attr.length+U.f.tag.length+U.f.rare.length+(U.f.chance?1:0)+(U.f.qr?1:0)+(U.f.own?1:0);
+const clearF=f=>Object.assign(f,{chara:[],attr:[],tag:[],rare:[],chance:false,qr:'',own:'',fc:false});
+const nFilters=()=>U.f.chara.length+U.f.attr.length+U.f.tag.length+U.f.rare.length+(U.f.chance?1:0)+(U.f.qr?1:0)+(U.f.own?1:0)+(U.f.fc?1:0);
 let shown=[],cur=-1;
 function badges(c,list){const b=[];if(isCh(c))b.push('<span class="bd ch">チャンス</span>');if(c.attr&&!list)b.push(`<span class="bd">${esc(c.attr)}</span>`);return b.length?`<span class="badges">${b.join('')}</span>`:''}

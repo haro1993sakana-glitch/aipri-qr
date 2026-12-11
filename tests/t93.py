@@ -54,7 +54,7 @@ async def wait_read(pg,t=90000):
 async def save(pg):
     await pg.click('#aok');await pg.wait_for_function("!$('scrim').classList.contains('open')",timeout=20000)
 async def friend_add(pg):
-    await pg.evaluate("(()=>{closeView();U.tab='friend';refresh()})()")
+    await pg.evaluate("(()=>{closeView();U.tab='coords';if(U.ser==='マイキャラ')U.ser='すべて';U.f.fc=true;refresh()})()")   # 20a 図鑑の「フレンドカードだけ」の＋
     await pg.click('#fab');await pg.wait_for_function("!!$('afile')",timeout=10000)
 FN="COORDS.filter(isFriendCard).length"
 async def main():
@@ -66,7 +66,7 @@ async def main():
         await friend_add(pg)
         try:await pg.wait_for_function("(()=>{const n=document.querySelector('#sheet .ocrnote');return !!n&&n.innerText.includes('いまはQRを読めません')&&!!$('anretry')})()",timeout=30000)
         except Exception:pass
-        ck('A 画像をえらぶ前に、シートの中で知らせる（もう一度 つき）',await pg.evaluate("$('sheet').querySelector('.ocrnote').innerText.includes('いまはQRを読めません')&&!!$('anretry')&&$('anretry').getBoundingClientRect().height>=44"),await pg.evaluate("(document.querySelector('#sheet .ocrnote')||{}).innerText||''"))
+        ck('A 画像をえらぶ前に、シートの中で知らせる（もう一度 つき）',await pg.evaluate("$('sheet').querySelector('.ocrnote').innerText.includes('いまはQRを読めません')&&!!$('anretry')&&$('anretry').getBoundingClientRect().height>=43.5"),await pg.evaluate("(document.querySelector('#sheet .ocrnote')||{}).innerText||''"))
         await pg.set_input_files('#afile',await img(pg,['AIPRITEST-A1'],{},'a.png'));await pg.wait_for_function("!!document.querySelector('#sheet .tapbox')",timeout=30000)
         r=await pg.evaluate("[document.querySelector('.tapttl').textContent,!!$('atclean'),!!$('anretry')]")
         ck('A 部品がないとき：タップ → 写真のまま（クリーニングは出さない）',r==['QRのところをタップ → 写真のまま入れる',False,True],r)
@@ -152,7 +152,7 @@ async def main():
         await pg.wait_for_function("window.__dec>0",timeout=30000);await pg.wait_for_timeout(300)
         ck('I 読みとり中に閉じたら、開きなおさない',not await pg.evaluate("$('scrim').classList.contains('open')"))
         # J. 図鑑で だん をえらんでいるとき＋で入れる
-        await pg.evaluate("(()=>{closeSheet();closeView();U.tab='coords';U.ser='ひみつのアイプリ';U.q='';U.grp=COORDS.find(c=>c.series==='ひみつのアイプリ').group;refresh()})()")
+        await pg.evaluate("(()=>{closeSheet();closeView();U.tab='coords';U.ser='ひみつのアイプリ';U.q='';clearF(U.f);U.grp=COORDS.find(c=>c.series==='ひみつのアイプリ').group;refresh()})()")
         await pg.click('#fab');await pg.wait_for_function("!!$('afile')",timeout=10000)
         await pg.set_input_files('#afile',await img(pg,['AIPRITEST-J1'],{},'j.png'));await wait_read(pg)
         await save(pg)

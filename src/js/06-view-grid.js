@@ -85,7 +85,7 @@ function renderHeader(){
   const hd=$('hd');document.body.classList.toggle('editing',U.editing&&U.tab==='coords');
   const qk=U.tab==='coords'&&U.ser==='マイキャラ'?'chara':U.tab;
   if(U.qs&&qk in U.qs){
-    const ph={fav:'お気に入りをさがす',chara:'マイキャラ・マイコーデをさがす',friend:'フレンドカードをさがす'}[qk];
+    const ph={fav:'お気に入りをさがす',chara:'マイキャラ・マイコーデをさがす'}[qk];
     if(!$('q2')||$('q2').dataset.k!==qk){
       hd.innerHTML=`<label class="search wide-s">${ic('search')}<input id="q2" data-k="${qk}" type="search" placeholder="${ph}" value="${esc(U.qs[qk])}" autocomplete="off" aria-label="${ph}"></label>`;
       $('q2').oninput=e=>{U.qs[qk]=e.target.value;renderMain()}}
@@ -99,7 +99,7 @@ function renderHeader(){
   const searching=!!(U.q.trim()||nFilters());
   const chips=[{key:'__all',label:'ぜんぶ',list:pool,on:!searching&&U.grp==='__all'},...groups.map(g=>({key:g,label:g,list:pool.filter(c=>c.group===g),on:!searching&&U.grp===g}))];
   const af=[...U.f.chara.map(v=>['chara',v,v]),...U.f.attr.map(v=>['attr',v,v]),...U.f.tag.map(v=>['tag',v,'#'+v]),...U.f.rare.map(v=>['rare',v,v]),
-    ...(U.f.chance?[['chance','1','チャンス']]:[]),...(U.f.qr?[['qr',U.f.qr,U.f.qr==='has'?'QRあり':'QRまだ']]:[]),
+    ...(U.f.fc?[['fc','1','フレンドカード']]:[]),...(U.f.chance?[['chance','1','チャンス']]:[]),...(U.f.qr?[['qr',U.f.qr,U.f.qr==='has'?'QRあり':'QRまだ']]:[]),
     ...(U.f.own?[['own',U.f.own,{own:'もってる',not:'もってない'}[U.f.own]]]:[])];
   const canPick=pool.length>0,hasOwn=U.ser==='おねがいアイプリ'&&pool.some(c=>c.ownIds.length);
   hd.innerHTML=`${segHtml}
@@ -122,7 +122,7 @@ function renderHeader(){
   if($('pkend'))$('pkend').onclick=endPick;
   if($('pkall'))$('pkall').onclick=()=>{const l=shown;const al=l.length&&l.every(c=>U.pick.has(c.key));l.forEach(c=>al?U.pick.delete(c.key):U.pick.add(c.key));refresh()};
   hd.querySelectorAll('.af').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
-    if(['qr','own'].includes(k))U.f[k]='';else if(k==='chance')chanceOff();else U.f[k]=U.f[k].filter(x=>x!==v);refresh()});
+    if(['qr','own'].includes(k))U.f[k]='';else if(k==='fc')U.f.fc=false;else if(k==='chance')chanceOff();else U.f[k]=U.f[k].filter(x=>x!==v);refresh()});
 }
 // 14a チャンスをワンタップで（もう一度おすと もどる）。チャンスがあるのは ひみつ・おねがい（とそれをふくむ すべて）。
 // プリマジ・バース・ついか で おしたら すべて のチャンスへ行き、外したら もとのシリーズ（U.chanceFrom）にもどる
@@ -175,7 +175,7 @@ function renderMain(){
       (mkN?'':`<div class="empty">${mk==='new'?'<b>新規のカードはまだありません</b>右下の＋から入れられます。':mk==='edit'?'<b>編集した公式カードはまだありません</b>公式カードのコーデ画面の「QR追加」「画像変更」から入れられます。':'<b>まだありません</b>右下の＋か、公式カードのコーデ画面の「QR追加」から入れられます。'}</div>`);
     const addBtn=U.ser==='ついか'?mineBar():U.ser==='マイコーデ'?`<div class="mybtns"><button class="wide pink" id="mixb">${ic('cards')}コーデを作る</button><button class="wide ghostpick pick" id="addqr">${ic('camera')}画像から追加</button></div>`:'';
     if(!poolOf(U.ser).length&&U.ser!=='ついか'&&U.ser!=='マイコーデ'){el.innerHTML=`<div class="empty"><b>まだありません</b>${U.ser==='おねがいアイプリ'||U.ser==='ひみつのアイプリ'?'Apps Script のエディタで importCards を1回実行すると、公式サイトのカードが入ります。':''}</div>`;syncFab();return}
-    el.innerHTML=addBtn+(list.length?grid(list,U.q.trim()||U.f.tag.length||U.ser==='ついか'?'':U.ser==='すべて'?'series':searching||U.grp==='__all'?'group':(list.some(evOf)?'ev':'')):(U.ser==='ついか'&&!mkN||U.ser==='マイコーデ'&&!poolOf(U.ser).length?'':U.f.chance&&!U.q.trim()&&nFilters()===1?'<div class="empty"><b>チャンスのカードはありません</b>★をもう一度おすと もどります。</div>':'<div class="empty"><b>見つかりませんでした</b>ことばを短くするか、しぼりこみを外してみてください。</div>'));
+    el.innerHTML=addBtn+(list.length?grid(list,U.q.trim()||U.f.tag.length||U.ser==='ついか'?'':U.ser==='すべて'?'series':searching||U.grp==='__all'?'group':(list.some(evOf)?'ev':'')):(U.ser==='ついか'&&!mkN||U.ser==='マイコーデ'&&!poolOf(U.ser).length?'':U.f.chance&&!U.q.trim()&&nFilters()===1?'<div class="empty"><b>チャンスのカードはありません</b>★をもう一度おすと もどります。</div>':U.f.fc&&!U.q.trim()&&nFilters()===1?'<div class="empty"><b>フレンドカードはまだありません</b>右下の＋か、カードのうらのQRを入れると、ここに出ます。</div>':'<div class="empty"><b>見つかりませんでした</b>ことばを短くするか、しぼりこみを外してみてください。</div>'));
     if($('mixb'))$('mixb').onclick=()=>openMix();
     if($('totrash'))$('totrash').onclick=openTrash;
     if($('mktabs'))$('mktabs').onclick=e=>{const b=e.target.closest('[data-mk]');if(!b||U.mineKind===b.dataset.mk)return;U.mineKind=b.dataset.mk;scrollTo(0,0);renderMain()};
@@ -199,9 +199,6 @@ function renderMain(){
     if(ro)bindReorder($('favbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('fav',all.map(c=>c.key),keys,moved);renderMain()});
     else if(!q)bindLongReorder($('favbox'),'fav');
     $('tohelp').onclick=()=>{U.tab='help';scrollTo(0,0);refresh()};
-  }else if(U.tab==='friend'){
-    const all=COORDS.filter(isFriendCard),list=all.filter(c=>qHit(c,U.qs.friend));
-    el.innerHTML=all.length&&!list.length?noHit:list.length?grid(list,'series'):`<div class="empty"><b>フレンドカードはまだありません</b>カードのうらのQRを入れると、ここに集まります。</div>`;
   }else if(U.tab==='tags')renderTags(el);
   armMore();syncFab();
 }

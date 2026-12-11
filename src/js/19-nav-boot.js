@@ -6,15 +6,15 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.
   else{U.tab=t;if(t==='coords'&&!topSer(U.ser)){U.ser=topSer(U.prevSer)?U.prevSer:'すべて';ls.set('aipri4-ser',U.ser)}}
   scrollTo(0,0);refresh()};
 // 19a 起動したときは お気に入り（いちばん上に「きょう使う」）。1時間以内に開きなおしたとき（新しい版への入れかえ・iPhone がアプリを とじた）だけ、前の画面にもどす
-const TAB_KEEP=60*60*1000,BOOT_TABS=['coords','chara','fav','friend','tags'];
+const TAB_KEEP=60*60*1000,BOOT_TABS=['coords','chara','fav','tags'];   // 20a 前の「friend」（フレンドカードのタブ）は ここにないので お気に入りで開く
 function bootTab(){const v=ls.get('aipri5-tab',null),ok=!!v&&typeof v==='object'&&BOOT_TABS.includes(v.t)&&Date.now()-(+v.at||0)<TAB_KEEP,t=ok?v.t:'fav';
   if(t==='chara'){U.tab='coords';U.ser='マイキャラ';return}
   U.tab=t}   // 図鑑は おぼえている シリーズのまま（前と同じ。U.ser がマイキャラなら マイキャラ）
 function syncNav(){const cur=U.tab==='coords'&&U.ser==='マイキャラ'?'chara':U.tab;if(BOOT_TABS.includes(cur))ls.set('aipri5-tab',{t:cur,at:Date.now()});
   $('tabs').querySelectorAll('button').forEach(x=>{if(x.dataset.t===cur)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});syncFab()}
-// 14a 右下の＋（FAB）：図鑑・お気に入り＝カード追加、マイキャラ＝えらんでいるキャラに追加（メニュー）、フレンドカード＝フレンドカード追加。
+// 14a 右下の＋（FAB）：図鑑・お気に入り＝カード追加、マイキャラ＝えらんでいるキャラに追加（メニュー）。20a 図鑑を「フレンドカードだけ」でしぼっているときは フレンドカード追加（前のフレンドカードのタブと同じ）
 // ならべかえ中・マイリスト・こまったときの記録では出さない（シート・コーデ画面・QR・えらぶ中は CSS でかくす）
-function fabAct(){if(U.reorder||$('list').querySelector('.loading,.setup'))return '';if(U.tab==='coords')return U.ser==='マイキャラ'?'chara':'card';return U.tab==='fav'?'card':U.tab==='friend'?'friend':''}
+function fabAct(){if(U.reorder||$('list').querySelector('.loading,.setup'))return '';if(U.tab==='coords')return U.ser==='マイキャラ'?'chara':U.f.fc?'friend':'card';return U.tab==='fav'?'card':''}
 const FAB_LABEL={card:'カード追加',chara:'マイキャラに追加',friend:'フレンドカード追加'};
 function syncFab(){const b=$('fab'),a=fabAct();b.hidden=!a;b.dataset.a=a;b.setAttribute('aria-label',FAB_LABEL[a]||'ついか');document.body.classList.toggle('hasfab',!!a)}
 $('fab').onclick=()=>{const a=fabAct();
@@ -71,7 +71,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-12c';
+const APP_VER='2026-12-12d';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

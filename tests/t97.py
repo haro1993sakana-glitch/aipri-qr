@@ -28,7 +28,7 @@ async def main():
         E=pg.evaluate
         # ---- リストはもうない・下のメニューは5つ（タグ）
         r=await E("[document.querySelectorAll('nav.bottom button').length,!!document.querySelector('nav.bottom [data-t=\"tags\"]'),!document.querySelector('#pickbar [data-a=\"list\"]'),typeof renderLists,typeof pickLists]")
-        ck('下のメニューに「タグ」・リストの処理はない',r[0]==5 and r[1] and r[2] and r[3]=='undefined' and r[4]=='undefined',r)
+        ck('下のメニューに「タグ」・リストの処理はない',r[0]==4 and r[1] and r[2] and r[3]=='undefined' and r[4]=='undefined',r)
         r=await E("[...document.querySelectorAll('nav.bottom button')].map(b=>{const x=b.getBoundingClientRect();return [Math.round(x.width),Math.round(x.height),b.scrollWidth<=b.clientWidth+1]})")
         ck('下のメニュー：5つとも 44px 以上・文字が切れない',all(w>=44 and h>=44 and fit for w,h,fit in r),r)
         # ---- タグの一覧 → そのタグのカード

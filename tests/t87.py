@@ -30,8 +30,8 @@ async def main():
         ck('横にスクロールしない',r[1] and r[2]=='hidden' and r[3],r[1:])
         # 下のメニュー
         r=await E("(()=>{const l=[...document.querySelectorAll('#tabs button')];return [l.length,l.map(b=>{const u=b.querySelector('use');return u?u.getAttribute('href'):''}),l.every(b=>b.scrollWidth<=b.clientWidth+1),Math.round($('tabs').getBoundingClientRect().height)]})()")
-        ck('下のメニューは5つ（18a でタグ）',r[0]==5,r)
-        ck('図鑑とフレンドカードは別のアイコン',r[1][0]=='#i-book' and r[1][3]=='#i-idcard',r[1])
+        ck('下のメニューは4つ（20a でフレンドカードをなくした）',r[0]==4,r)
+        ck('左から お気に入り・図鑑・マイキャラ・タグ',r[1]==['#i-heart','#i-book','#i-me','#i-tag'],r[1])
         ck('ラベルは1行',r[2])
         ck('下のメニューは細い（64px以下）',r[3]<=64,r[3])
         # 自分で入れたもの（写真のままのQR・カードの絵）

@@ -72,7 +72,7 @@ function openSort(){
     $('so').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;U.sort=b.dataset.v;ls.set('aipri4-sort',U.sort);closeSheet();scrollTo(0,0);refresh()}});
 }
 function openFilter(){
-  const f=JSON.parse(JSON.stringify(U.f)),pool=poolOf(U.ser);f.rare=f.rare||[];
+  const f=JSON.parse(JSON.stringify(U.f)),pool=poolOf(U.ser);f.rare=f.rare||[];f.fc=!!f.fc;
   const draw=()=>{const tags=allTags().filter(t=>!sysTag(t));
     const rs=RARE_ORDER.filter(r=>pool.some(c=>rareLabel(c)===r));
     const chs=[...new Set(pool.map(c=>charaKey(c.chara)))];const ch=[...CHARAS.filter(x=>chs.includes(x)),...(chs.includes('そのほか')?['そのほか']:[])];
@@ -80,6 +80,7 @@ function openFilter(){
     const grp=(k,vals,lab=v=>v)=>`<div class="opts" data-k="${k}">${vals.map(v=>`<button class="opt" data-v="${esc(v)}" aria-pressed="${f[k].includes(v)}">${k==='chara'?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(lab(v))}</button>`).join('')}</div>`;
     const one=(id,vals,cur)=>`<div class="opts" id="${id}">${vals.map(([v,l])=>`<button class="opt" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
     sheet(`<h3>しぼりこみ</h3>
+      ${f.fc||pool.some(isFriendCard)?`<h4>カードのしゅるい</h4><div class="opts"><button class="opt" id="ffc" aria-pressed="${f.fc}">${ic('idcard')}フレンドカードだけ</button></div>`:''}
       ${pool.some(c=>c.ownIds.length)?`<h4>もってる？</h4>${one('fo',[['','ぜんぶ'],['own','もってる'],['not','もってない']],f.own)}`:''}
       ${ch.length?`<h4>キャラ</h4>${grp('chara',ch)}`:''}
       ${at.length?`<h4>属性</h4>${grp('attr',at)}`:''}
@@ -96,6 +97,7 @@ function openFilter(){
       const pick=(id,k)=>{if($(id))$(id).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;f[k]=b.dataset.v;draw()}};
       pick('fo','own');pick('fqr','qr');
       if($('fch'))$('fch').onclick=()=>{f.chance=!f.chance;draw()};
+      if($('ffc'))$('ffc').onclick=()=>{f.fc=!f.fc;draw()};   // 20a 前の下のメニュー「フレンドカード」は ここへ
       $('fcl').onclick=()=>{clearF(f);draw()};
       $('fok').onclick=()=>{const was=U.f.chance;U.f=f;if(was&&!f.chance){U.f.chance=true;chanceOff()}closeSheet();scrollTo(0,0);refresh()};
     })};

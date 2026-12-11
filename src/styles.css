@@ -250,7 +250,7 @@
   .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 
   /* ---------- bottom bar ---------- */
-  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
     background:color-mix(in srgb,var(--sleeve) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-top:1px solid var(--rule);padding:4px 5px calc(env(safe-area-inset-bottom) + 4px)}
   nav.bottom button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px 4px;
@@ -1015,3 +1015,4 @@
   #zoom .tzs button{min-height:48px;padding:10px 16px}
   #zoom .tzc.shake{animation:pillshake .4s}
   body:has(#zoom.open) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 14px)}   /* 拡大の下のボタンに かさねない */
+  #sheet #ffc{min-height:44px}   /* 20a しぼる「フレンドカードだけ」（前の下のメニュー）。1タップで 44px */

@@ -50,7 +50,7 @@ async def main():
 
         # ---- 5. 下のメニューは4つ、右下の＋（FAB）----
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニューは5つ（18a でタグ・＋なし）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード','タグ'],nav)
+        ck('下のメニューは4つ（20a・＋なし）',nav==['お気に入り','図鑑','マイキャラ','タグ'],nav)
         r=await E("(()=>{const l=[...document.querySelectorAll('#tabs button')];return [l.every(b=>b.scrollWidth<=b.clientWidth+1),Math.round($('tabs').getBoundingClientRect().height),!document.querySelector('#tabs .navadd')]})()")
         ck('ラベル1行・細い',r[0] and r[1]<=64 and r[2],r)
         fab=await E(rect('#fab'));tabs=await E(rect('#tabs'))
@@ -71,14 +71,15 @@ async def main():
         await E("closeSheet()")
         await pg.click('#tabs [data-t="fav"]');await pg.wait_for_timeout(300)
         ck('お気に入りの＋もカードをたす',await E("[!$('fab').hidden,$('fab').dataset.a]")==[True,'card'])
-        await pg.click('#tabs [data-t="friend"]');await pg.wait_for_timeout(300)
+        await pg.click('#tabs [data-t="coords"]');await pg.wait_for_timeout(300)
+        await E("U.f.fc=true;refresh()");await pg.wait_for_timeout(300)   # 20a 図鑑を「フレンドカードだけ」でしぼると、＋は フレンドカード追加
         await pg.click('#fab');await pg.wait_for_timeout(300)
         ck('フレンドカードの＋はフレンドカードをたす',await E("document.querySelector('#sheet h3').textContent")=='フレンドカード追加')
         # QR が1つなら フレンドカード になる
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T91-FC'),x:.3,y:.3,w:.3,h:.3}]")
         await pg.set_input_files('#afile',FIX+'/mycoord.jpg');await pg.wait_for_function("document.querySelectorAll('#sheet .qpick').length===1",timeout=20000)
         ck('QRが1つならフレンドカードにえらばれている',await E("document.querySelector('#sheet .qpick .opts[data-i=\"0\"] .opt[aria-pressed=\"true\"]')?.dataset.v")=='カード')
-        await E("closeSheet()")
+        await E("closeSheet();U.f.fc=false;refresh()")
         await pg.click('#tabs [data-t="fav"]');await pg.click('#tohelp');await pg.wait_for_timeout(300)
         ck('こまったときの記録では＋を出さない',await E("$('fab').hidden"))
         await pg.click('#tabs [data-t="coords"]');await pg.wait_for_timeout(300)

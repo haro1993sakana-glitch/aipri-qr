@@ -53,7 +53,7 @@ async def main():
         await pg.evaluate("U.f.chara=['あまね'];refresh()");await pg.wait_for_timeout(300);await mark('filter chara');print('filter',await pg.evaluate("shown.length"))
         await pg.evaluate("U.f.chara=[];U.f.qr='yes';refresh()");await pg.wait_for_timeout(300);await mark('filter qr')
         await pg.evaluate("U.f.qr='';refresh()")
-        for t in ['fav','friend','chara','coords']:
+        for t in ['fav','tags','chara','coords']:   # 20a フレンドカードのタブはなくした
             await pg.click(f'#tabs [data-t="{t}"]');await pg.wait_for_timeout(250);await mark('nav '+t)
         print('after nav coords',await pg.evaluate("U.ser"))
         # マイキャラのまま開きなおしてから「コーデ」

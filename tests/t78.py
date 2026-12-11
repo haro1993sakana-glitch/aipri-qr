@@ -27,7 +27,7 @@ async def main():
         seg=await E("[...document.querySelectorAll('#seg button')].map(b=>b.textContent.trim())")
         ck('上のタブは6つ',seg==['すべて','ひみつ','おねがい','プリマジ','バース','ついか'],seg)
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニュー（14a：＋は右下）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード','タグ'],nav)
+        ck('下のメニュー（14a：＋は右下）',nav==['お気に入り','図鑑','マイキャラ','タグ'],nav)
         # スワイプの行き先に マイキャラ・マイコーデ が入らない
         ck('スワイプは5シリーズだけ',await E("!swipeSteps().some(s=>s[0]==='マイキャラ'||s[0]==='マイコーデ')"))
         # マイコーデ・マイキャラ・セーブデータを用意
@@ -78,9 +78,7 @@ async def main():
         await pg.fill('#q2','ぜったいにないことば');await pg.wait_for_timeout(200)
         ck('お気に入り：見つからない',await E("document.querySelector('#list .empty b').textContent")=='見つかりませんでした')
         # フレンドカードの検索バー
-        await pg.click('#tabs [data-t="friend"]');await pg.wait_for_timeout(300)
-        ck('フレンドカードの検索バー',await E("!!$('q2')&&$('q2').dataset.k==='friend'"))
-        await pg.screenshot(path='/tmp/t78_friend.png')
+        ck('フレンドカードのタブはない（20a。図鑑の しぼる へ）',await E("!document.querySelector('#tabs [data-t=\"friend\"]')&&!('friend' in U.qs)"))
         # 前のバージョンで「マイコーデ」タブをおぼえていても、すべてで開く
         await E("ls.set('aipri4-ser','マイコーデ')");await pg.reload();await pg.wait_for_selector('.card',timeout=120000);await pg.wait_for_timeout(500)
         ck('古い マイコーデ はすべてに',await E("U.ser")=='すべて')

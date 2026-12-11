@@ -19,7 +19,7 @@ function openAdd(ctx){
   const missingOf=()=>{const t=tgt();return t?t.parts.filter(p=>!hasQr(p)).map(p=>p.part):[]};
   // ラベルが読めなかったときの予想：まちがえるより空のほうがよいので、答えが1つに決まるときだけ入れる
   const guessFill=()=>{if(item){o.qrs.forEach(q=>{if(!q.part)q.part=item.part||''});return}
-    // ㉚ フレンドカードの画面の＋・カードのうらから：えらんでいない QR はぜんぶフレンドカードにしておく（えらびなおせる）。
+    // ㉚ フレンドカードの＋（20a から 図鑑の しぼる「フレンドカードだけ」の＋）・カードのうらから：えらんでいない QR はぜんぶフレンドカードにしておく（えらびなおせる）。
     // 14a は「1つのときだけ」だったが、空のまま保存すると「そのほか」になり、フレンドカードにも カードのうらにも出なかった
     if(ctx.part){o.qrs.forEach(q=>{if(!q.part)q.part=ctx.part});return}
     const t=tgt(),used=o.qrs.map(q=>q.part).filter(Boolean),left=missingOf().filter(p=>!used.includes(p));
@@ -105,7 +105,7 @@ function openAdd(ctx){
             const mc=(S.added||[]).find(a=>isCharaRow(a)&&a.qr===g.qr);
             if(mc&&kindOf(mc)==='save'){saveHit++;saveRow=mc;return}
             if(!mc&&(S.added||[]).some(a=>a.qr===g.qr))dup++;
-            // ㉚ フレンドカードの画面・カードのうらでは、Webフレンドコードと同じQRもフレンドカードとして入れる（マイキャラのフレカは同じQR）
+            // ㉚ フレンドカードの＋（図鑑の「フレンドカードだけ」）・カードのうらでは、Webフレンドコードと同じQRもフレンドカードとして入れる（マイキャラのフレカは同じQR）
             const asCard=!!mc&&partBase(ctx.part)==='カード';
             const q={qr:g.qr,part:mc?(asCard?'カード:':'フレコ:')+mc.name:'',auto:!mc,lab:mc?'フレコ:'+mc.name:'',loc:locThumb(im,g),pos:where||posWord(g)};o.qrs.push(q);fresh.push([q,g]);add++});
           if(item)o.qrs=o.qrs.slice(-1);

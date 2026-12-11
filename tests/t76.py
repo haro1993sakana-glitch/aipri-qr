@@ -29,7 +29,7 @@ async def main():
         ck('一覧は4列',await E("getComputedStyle(document.querySelector('#list .grid')).gridTemplateColumns.split(' ').length")==4)
         # ⑭ 下のメニュー
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニュー（14a：＋は右下）',nav==['図鑑','お気に入り','マイキャラ','フレンドカード','タグ'],nav)
+        ck('下のメニュー（14a：＋は右下）',nav==['お気に入り','図鑑','マイキャラ','タグ'],nav)
         ck('わたしのQRタブはない',await E("!SERIES.some(x=>x.key==='ついか')"))
         ck('えらぶのメルカリ・リストは出ない',await E("[...document.querySelectorAll('#pickbar .pacts button')].filter(b=>!b.hidden).map(b=>b.dataset.a).join(',')")=='fav,own,more')
         # ③ すべて
@@ -95,8 +95,9 @@ async def main():
         ck('お気に入りのならべかえ',after[0]==before[2],(before[:3],after[:3]))
         ck('こまったときの記録へ行ける',await E("!!$('tohelp')"))
         # ⑭ フレンドカード
-        await pg.click('#tabs [data-t="friend"]');await pg.wait_for_timeout(300)
-        ck('フレンドカードの画面',await E("U.tab==='friend'&&(document.querySelectorAll('#list .card').length>0||!!document.querySelector('#list .empty'))"))
+        await E("U.tab='coords';U.ser='すべて';clearF(U.f);U.f.fc=true;refresh()");await pg.wait_for_timeout(300)   # 20a 図鑑の しぼる「フレンドカードだけ」
+        ck('フレンドカードの画面',await E("U.tab==='coords'&&shown.every(isFriendCard)&&(document.querySelectorAll('#list .card').length>0||!!document.querySelector('#list .empty'))"))
+        await E("clearF(U.f);refresh()")
         # ⑧⑨ QRをたす：文字読み取りなし・全部の選択肢・えらばなくても保存
         await pg.click('#tabs [data-t="coords"]');await E("window.__calls=[]");await pg.click('#fab');await pg.wait_for_timeout(300)
         ck('＋でQRをたす',await E("!!$('afile')&&$('scrim').classList.contains('open')"))
