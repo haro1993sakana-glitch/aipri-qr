@@ -614,7 +614,6 @@
   .sec-h{font-size:12px;color:var(--mute);font-weight:700;margin:16px 2px -6px}
   #zoom{position:fixed;inset:0;z-index:30;background:rgba(251,248,255,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
   #zoom.open{display:flex}
-  #zoom .holo img{width:min(84vw,60vh,420px)}
   #zoom .zl{font-size:15px;font-weight:900;text-align:center}
   #zoom .zs{display:flex;gap:10px}
   #zoom .zs button{border:0;border-radius:999px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule);padding:10px 18px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:4px}
@@ -856,7 +855,6 @@
   .use.game{background:#EEEAFF;color:#5B45D6}
   #zoom.svmode{gap:12px;overflow-y:auto;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px)}
   #zoom.svmode .rel{width:100%;max-width:440px;margin:4px 0 0}
-  #zoom.svmode .holo img{width:min(84vw,52vh,440px)}
   .svzh{display:flex;align-items:center;gap:14px}
   .svzh .svic{width:58px;height:58px;font-size:24px;box-shadow:0 0 0 3px #fff,0 0 0 5px #FFD1E5}
   .svzh b{display:block;font-size:21px;font-weight:900;line-height:1.2}
@@ -902,17 +900,14 @@
   /* 11h スマホでも QR が画面にかならず全部入る（アイテムの絵が小さくなって、QR はできるだけ大きく） */
   #zoom{overflow-y:auto;justify-content:safe center}
   #zoom>*{flex:0 0 auto}
-  #zoom .holo img{width:min(calc(100vw - 96px),60vh,420px);width:min(calc(100vw - 96px),60dvh,420px)}
   #zoom .zitem{flex:0 1 auto;min-height:0;margin:0;gap:4px}
   #zoom .zitem img{width:auto;max-width:40vw;height:auto;max-height:min(22vh,180px);max-height:min(22dvh,180px)}
   #zoom .zitem b{font-size:15px}
   #zoom .holo.sm{width:auto;margin:0}
-  #zoom .holo.sm img{width:min(calc(100vw - 96px),46vh,420px);width:min(calc(100vw - 96px),46dvh,420px)}
   @media (orientation:landscape) and (max-height:560px){
     #zoom.open:not(.svmode){display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;justify-items:center;column-gap:24px;row-gap:8px}
     #zoom:not(.svmode) .holo{grid-column:1;grid-row:1 / span 6;align-self:center}
     #zoom:not(.svmode)>*:not(.holo){grid-column:2}
-    #zoom:not(.svmode) .holo img,#zoom:not(.svmode) .holo.sm img{width:min(calc(100vh - 90px),45vw,420px);width:min(calc(100dvh - 90px),45vw,420px)}
     #zoom:not(.svmode) .zitem img{max-height:min(30vh,140px);max-height:min(30dvh,140px)}
     #zoom:not(.svmode) .zng{margin:4px 0}
   }
@@ -927,6 +922,40 @@
   @keyframes bob{50%{transform:translateY(-6px)}}
   @keyframes blink{50%{opacity:.25}}
   @media (prefers-reduced-motion:reduce){.loading img,.loading .dots3 i{animation:none}}
+
+  /* 15c QR 拡大の読みとりやすさ：白い板（.in）を正方形にし、QR のまわりに4マス以上の白（クワイエットゾーン）をとる。
+     白＝QR の絵の中の2マス＋板の padding 9%（いちばん小さい21マスの QR でも 4.7 マス。角の丸みのにじみが4マスの帯にかからない）。板の一辺は --qs だけで決める（ふつう・絵つき .sm・セーブ svmode・よこ向き）。
+     ホロの色・影・角丸は板の外だけ（板の中に半とうめい・グラデーション・影を置かない） */
+  #zoom{--qs:min(calc(100vw - 64px),calc(60vh + 32px),452px)}
+  #zoom .holo.sm{--qs:min(calc(100vw - 64px),calc(46vh + 32px),452px)}
+  #zoom.svmode{--qs:min(calc(100vw - 44px),calc(52vh + 32px),472px)}
+  @supports (height:1dvh){
+    #zoom{--qs:min(calc(100vw - 64px),calc(60dvh + 32px),452px)}
+    #zoom .holo.sm{--qs:min(calc(100vw - 64px),calc(46dvh + 32px),452px)}
+    #zoom.svmode{--qs:min(calc(100vw - 44px),calc(52dvh + 32px),472px)}
+  }
+  #zoom .holo{padding:6px;border-radius:14px}
+  #zoom .holo .in{box-sizing:border-box;width:var(--qs);height:var(--qs);padding:calc(var(--qs) * .09);border-radius:6px;background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center}
+  #zoom .holo .in img{width:100%;height:100%;object-fit:contain}
+  @media (orientation:landscape) and (max-height:560px){
+    #zoom:not(.svmode) .holo{--qs:min(calc(100vh - 58px),calc(45vw + 32px),452px)}
+    @supports (height:1dvh){#zoom:not(.svmode) .holo{--qs:min(calc(100dvh - 58px),calc(45vw + 32px),452px)}}
+  }
+  /* 15c ごみ箱に入れたあとのお知らせ：右に「もとにもどす」の丸いボタン（44px）。押せるのはボタンだけ */
+  .toast.act{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px 4px 16px;border-radius:26px;text-align:left}
+  .toast .tact{flex:0 0 auto;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#fff;color:var(--accent);
+    font:inherit;font-size:13px;font-weight:800;padding:0 14px;display:flex;align-items:center;gap:4px;white-space:nowrap;pointer-events:none}
+  .toast .tact .i{width:18px;height:18px}
+  .toast.show .tact{pointer-events:auto}
+  .toast:not(.show) .tact{visibility:hidden}
+  /* 15c ピンチで よこの数がかわった瞬間の ピル（指の少し上・一瞬） */
+  .colpill{position:fixed;left:50%;top:50%;z-index:55;height:48px;padding:0 20px;border-radius:999px;background:rgba(43,24,40,.88);color:#fff;
+    display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);
+    transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .colpill.show{opacity:1;transform:translate(-50%,-50%) scale(1);transition:opacity .16s,transform .16s}
+  .colpill b{font-size:28px;font-weight:900;line-height:1}
+  .colpill.shake{animation:pillshake .4s}
+  @keyframes pillshake{0%,100%{translate:0}25%,75%{translate:-4px}50%{translate:4px}}
 </style>
 </head>
 <body>
@@ -954,6 +983,7 @@
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 20h1M20 14v1"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/><circle cx="12" cy="12" r="6.3"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
   <symbol id="i-chance" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
   <symbol id="i-own" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
 </svg>
@@ -990,6 +1020,7 @@
 </div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="colpill" id="colpill" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -1038,7 +1069,15 @@ function logErr(kind,msg,where){let v='';try{v=APP_VER}catch(e){}try{const l=ls.
   ls.set('aipri5-errlog',l.slice(-20))}catch(e){}}
 addEventListener('error',e=>logErr('error',e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));
 addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('promise',r&&r.message||r,r&&r.stack&&String(r.stack).split('\n').slice(0,2).join(' / '))});
-function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2000)}
+// 15c：act＝{fn,label} を渡すと、右に「もとにもどす」などの丸いボタンがつく（ごみ箱に入れたあと）。
+// お知らせは1つだけ（つぎのお知らせが来たら、前のボタンはなくなる）。押せるのはボタンだけ（まわりのカードはさわれるまま）
+function toast(t,ms,act){const e=$('toast');clearTimeout(e._t);e._act=act||null;e.classList.toggle('act',!!act);
+  if(act){e.innerHTML=`<span>${esc(t)}</span><button class="tact" type="button">${ic('undo')}${esc(act.label||'もとにもどす')}</button>`;
+    e.querySelector('.tact').onclick=()=>{const a=e._act;e._act=null;clearTimeout(e._t);e.classList.remove('show');if(a)a.fn()}}
+  else e.textContent=t;
+  e.classList.add('show');e._t=setTimeout(()=>{e.classList.remove('show');e._act=null},ms||2000)}
+// 15c：QR 拡大・シートを開いたら「もとにもどす」のお知らせは消す（拡大の「つぎ」や QR の白にかぶる・ごみ箱のシートの古い一覧から「完全に消す」へ進めてしまうので）
+function dropUndo(){const e=$('toast');if(e&&e._act){e._act=null;clearTimeout(e._t);e.classList.remove('show')}}
 function showNote(t){const n=$('note');n.textContent=t;n.style.display=t?'block':'none'}
 
 const S={items:{},lists:{},counts:{},memos:{},added:[],trash:{}};
@@ -1272,7 +1311,7 @@ function makeQr(b64,cell,margin){const t=atob(b64);const q=qrcode(0,'M');
   q.make();return q.createDataURL(cell,margin)}
 function qrDataUrl(b64){
   if(QR_CACHE[b64]!==undefined)return QR_CACHE[b64];
-  try{QR_CACHE[b64]=makeQr(b64,8,4)}catch(e){QR_CACHE[b64]=''}
+  try{QR_CACHE[b64]=makeQr(b64,8,16)}catch(e){QR_CACHE[b64]=''}   // 15c：白は2マス（8px×2）。公式の QR の絵とそろう
   return QR_CACHE[b64];
 }
 const hasQr=it=>!!(it&&(it.q||it.qa||it.qp));
@@ -1982,7 +2021,7 @@ function svIcon(a,i){return `<span class="svic" style="background:linear-gradien
 function charaQrUrl(b64){
   const k='mc:'+b64;if(QR_CACHE[k])return QR_CACHE[k];
   const kept=ls.get('aipri5-svqr',{});
-  try{QR_CACHE[k]=makeQr(b64,10,4);
+  try{QR_CACHE[k]=makeQr(b64,10,20);   // 15c：白は2マス（10px×2）
     if(kept[b64]!==QR_CACHE[k]){const n={};(S.added||[]).filter(isCharaRow).forEach(a=>{if(kept[a.qr])n[a.qr]=kept[a.qr]});n[b64]=QR_CACHE[k];ls.set('aipri5-svqr',n)}
   }catch(e){QR_CACHE[k]=kept[b64]||''}
   return QR_CACHE[k];
@@ -2112,6 +2151,12 @@ applyView();$('gear').onclick=openSettings;
 function setCols(n){const c=curCols();n=Math.max(3,Math.min(10,n));if(n===c)return false;
   const L=$('list'),mid=[...L.querySelectorAll('.grid .card')].find(x=>{const r=x.getBoundingClientRect();return r.bottom>innerHeight*0.4});
   ls.set('aipri5-cols',n);applyView();if(mid&&mid.scrollIntoView)mid.scrollIntoView({block:'center'});return true}
+// 15c ピンチで よこの数がかわった・はしだった、を指の少し上に一瞬だけ出す（toast とは別。手でかくれない所）
+// y＝2本の指のまん中。よこは画面のまん中、たては指の 96px 上を 画面の高さの 22〜60% におさめる。edge＝はし（いちばん大きい・小さい）
+function colPill(html,y,edge){const e=$('colpill');if(!e)return;const h=innerHeight;
+  e.innerHTML=html;e.style.top=Math.round(Math.max(h*.22,Math.min(h*.6,(y||h/2)-96)))+'px';
+  e.classList.remove('shake');if(edge){void e.offsetWidth;e.classList.add('shake')}
+  e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show','shake'),edge?1400:900)}
 // 14a 2本指ピンチのしくみは、これ1つ（一覧・ミックスのパーツえらび）。ひろげる（1.25倍）＝列をへらす、せばめる（0.8倍）＝ふやす。1回のピンチで1だんかいだけ
 // 2本指のあいだは touchmove を止める（passive:false）ので、縦スクロール・ブラウザの拡大と取りあわない
 function bindPinch(el,o){let d0=0,done=false;
@@ -2119,9 +2164,9 @@ function bindPinch(el,o){let d0=0,done=false;
   el.addEventListener('touchstart',e=>{if(e.touches.length===2&&o.ok(e)){d0=dist(e.touches);done=false}else if(e.touches.length!==2)d0=0},{passive:true});
   el.addEventListener('touchmove',e=>{if(!d0||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(done)return;
     const r=dist(e.touches)/d0,c=o.get(),n=r>1.25?c-1:r<0.8?c+1:c;if(n===c)return;
-    done=true;U._noClick=Date.now();const m=Math.max(3,Math.min(10,n));
-    if(m===c){toast(m===3?'よこ3まいが いちばん大きいよ':'よこ10まいが いちばん小さいよ',1200);return}
-    if(o.set(m)!==false){toast('よこ'+m+'まい',900);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:false});
+    done=true;U._noClick=Date.now();const m=Math.max(3,Math.min(10,n)),y=(e.touches[0].clientY+e.touches[1].clientY)/2;
+    if(m===c){colPill(m===3?'よこ3まいが いちばん大きいよ':'よこ10まいが いちばん小さいよ',y,true);return}
+    if(o.set(m)!==false){colPill('よこ <b>'+m+'</b> まい',y);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:false});
   const up=e=>{if(e.touches.length<2){d0=0;done=false}};
   el.addEventListener('touchend',up,{passive:true});el.addEventListener('touchcancel',up,{passive:true})}
 // 一覧のピンチは、ヘッダーと下のメニューのあいだ ぜんたいで受ける（マイキャラなど一覧が短いと、指が #list の外＝下の空白にあることが多い）
@@ -2144,7 +2189,7 @@ function renderSvTop(){
 // ==== src/js/11-mychara-edit.js：QR を1つ大きく出す・Webフレンドコード・マイキャラの編集（スクショ読みとり・切りぬき） ====
 // ⑭ QRは1つだけ大きく出す（となりのQRをまちがえて読ませないよう、ほかは出さない）
 function openOneQr(ch,i,a){
-  const kind=kindOf(a),z=$('zoom');z.classList.add('svmode');
+  dropUndo();const kind=kindOf(a),z=$('zoom');z.classList.add('svmode');
   const who=kind==='fc'?fcWho(a):(ch&&ch.name||'');
   const accs=myCharas(),accMap=new Map(accs.map((x,j)=>[x.name,{ch:x,i:j}]));
   const icon=kind==='fc'?charaChipIcon(who,accMap):svIcon(ch,i);
@@ -2199,7 +2244,7 @@ async function keepAwake(on){try{if(on){if(!wakeLock&&navigator.wakeLock)wakeLoc
 function closeZoom(){$('zoom').classList.remove('open','svmode');keepAwake(false)}
 function openCharaQr(i,kind){
   const l=myCharas(),ch=l[i];if(!ch)return;if(!ch[kind])kind=ch.save?'save':'fc';const a=ch[kind];if(!a)return;
-  const z=$('zoom');z.classList.add('svmode');
+  dropUndo();const z=$('zoom');z.classList.add('svmode');
   z.innerHTML=`<div class="svzh">${svIcon(ch,i)}<div><b>${esc(ch.name||'マイキャラ')}</b><small>${kind==='fc'?'Webフレンドコード':'セーブカード'}</small></div></div>
     ${ch.save&&ch.fc?`<div class="zseg" role="group" aria-label="出すQR">${['save','fc'].map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${KIND[k].label}</button>`).join('')}</div>`:''}
     <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="${esc(ch.name||'')}の${KIND[kind].label}のQR"></div></div>
@@ -2486,7 +2531,7 @@ function renderView(){
   if($('om'))$('om').onclick=()=>{setCounts({[c.ownIds[0]]:cnt(c.ownIds[0])-1},ownInfo(c))};
   if($('op'))$('op').onclick=()=>{setCounts({[c.ownIds[0]]:cnt(c.ownIds[0])+1},ownInfo(c))};
   if($('otog'))$('otog').onclick=()=>setOwned(c,!owned(c));
-  $('view').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>openZoom(c,+b.dataset.z));
+  $('view').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>openZoom(c,+b.dataset.z,false));   // 15c：QR はいつも「QRだけ」で（読ませやすい）
   $('view').querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>{U.tab='coords';U.ser='すべて';serChanged();U.grp='__all';U.q='';U.f.tag=['曲:'+b.dataset.song];closeView();scrollTo(0,0)});
   $('vsong').onclick=()=>editSongs(c);
   if($('vtrash'))$('vtrash').onclick=()=>askTrash('このカードを ごみ箱に入れる？',coordImg(c),addedIdsOf([c]),null,closeView);
@@ -2503,7 +2548,7 @@ function askTrash(ttl,pic,ids,onNo,onDone){if(!ids.length)return;
   sheet(`<h3>${esc(ttl)}</h3>${pic?`<div class="trpic"><img src="${esc(pic)}" alt="" referrerpolicy="no-referrer"></div>`:''}<p class="hint" style="text-align:center">図鑑の「ついか」→ ごみ箱 から もどせます。</p>
     <div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">${ic('trash')}ごみ箱へ</button></div>`,()=>{
     $('dn').onclick=()=>{closeSheet();if(onNo)onNo()};
-    $('dy').onclick=()=>{closeSheet();if(onDone)onDone();deleteAdded(ids)}})}
+    $('dy').onclick=()=>{const back=$('view').classList.contains('open')?U.vkey:'';closeSheet();if(onDone)onDone();deleteAdded(ids,back)}})}
 // 大きい絵のシート：絵をかえる・とじる。自分で入れた絵（「絵をかえる」の絵／画像のまま入れたカード）には「ごみ箱へ」
 // own＝カードの絵（.cimg）から開いた。着画（.bimg）から開いたときは「ごみ箱へ」を出さない（消えるのはカードの絵のほうなので）
 function openBigPic(c,src,own){const pid=own?picIdOf(c):'',isCard=!!pid&&pid===c.addCard;
@@ -2535,7 +2580,7 @@ $('view').addEventListener('touchcancel',()=>{sx=null},{passive:true});
 $('view').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const b=$(dx<0?'vnext':'vprev');if(b&&!b.disabled)b.click()}});
 let zc=null,zi=0;
-function openZoom(c,i,asCard){zc=c;zi=i;if(asCard!==undefined)zCard=!!asCard;$('zoom').classList.remove('svmode');renderZoom();$('zoom').classList.add('open');keepAwake(true)}
+function openZoom(c,i,asCard){dropUndo();zc=c;zi=i;if(asCard!==undefined)zCard=!!asCard;$('zoom').classList.remove('svmode');renderZoom();$('zoom').classList.add('open');keepAwake(true)}
 let zCard=false;
 function renderZoom(){
   const l=qrs(zc).filter(hasQr),all=qrs(zc);const it=all[zi];const k=l.indexOf(it);
@@ -2563,7 +2608,7 @@ document.addEventListener('keydown',e=>{
   if(!$('view').classList.contains('open')||$('scrim').classList.contains('open'))return;
   if(e.key==='ArrowRight')$('vnext').click();else if(e.key==='ArrowLeft')$('vprev').click();else if(e.key==='Escape')closeView()});
 
-function sheet(html,bind){$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').classList.add('open');$('sheet').scrollTop=0;bind&&bind()}
+function sheet(html,bind){dropUndo();$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').classList.add('open');$('sheet').scrollTop=0;bind&&bind()}
 function closeSheet(){$('scrim').classList.remove('open')}
 const pickedList=()=>{const idx=new Map(COORDS.map((c,i)=>[c.key,i]));return [...U.pick].map(k=>COORD_BY[k]).filter(Boolean).sort((a,b)=>idx.get(a.key)-idx.get(b.key))};
 // えらんだものを、まとめて。お気に入り・もってるは押したらすぐ（もう一度おすと元にもどる）
@@ -3234,8 +3279,12 @@ function splitTrash(){const m=trashMap(),seen=new Set(),all=[...(S.added||[]),..
 function setTrash(add,remove){const now=Date.now(),m=trashMap();remove.forEach(id=>delete m[id]);add.forEach(id=>m[id]=now);
   if(DB.v===2){if(add.length)write('trash','trashV2',add,true).catch(()=>{});if(remove.length)write('trash','trashV2',remove,false).catch(()=>{})}else saveTrashV1();
   splitTrash();cacheAdded();build();refresh()}
-function deleteAdded(ids){ids=[...new Set(ids)].filter(Boolean);if(!ids.length)return;setTrash(ids,[]);
-  toast((ids.length>1?ids.length+'こ ':'')+'ごみ箱に入れました',2600)}
+// 15c：入れたあと6秒、「もとにもどす」つきのお知らせ（まちがえて入れても1タップで もどせる）。続けて入れたら、もどせるのは あとのほうだけ
+// back＝そのとき開いていたコーデ。さいごのQR・カードを入れてコーデ画面が閉じたときは、もどしたあと開きなおす
+function deleteAdded(ids,back){ids=[...new Set(ids)].filter(Boolean);if(!ids.length)return;setTrash(ids,[]);
+  const reopen=!!back&&!$('view').classList.contains('open');   // 入れたことでコーデ画面が閉じたときだけ（自分で閉じたあとは開かない）
+  toast((ids.length>1?ids.length+'こ ':'')+'ごみ箱に入れました',6000,{fn:()=>{restoreTrash(ids);
+    if(reopen&&COORD_BY[back]&&!$('view').classList.contains('open'))openRelKey(back)}})}
 function restoreTrash(ids){setTrash([],ids);toast(ids.length>1?ids.length+'こ もとにもどしました':'もとにもどしました')}
 async function purgeAdded(ids){
   const back=(S.trashRows||[]).filter(x=>ids.includes(x.id));S.trashRows=(S.trashRows||[]).filter(x=>!ids.includes(x.id));cacheAdded();
@@ -3350,7 +3399,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11k';
+const APP_VER='2026-12-11l';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

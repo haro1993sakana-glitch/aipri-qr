@@ -27,7 +27,7 @@ function svIcon(a,i){return `<span class="svic" style="background:linear-gradien
 function charaQrUrl(b64){
   const k='mc:'+b64;if(QR_CACHE[k])return QR_CACHE[k];
   const kept=ls.get('aipri5-svqr',{});
-  try{QR_CACHE[k]=makeQr(b64,10,4);
+  try{QR_CACHE[k]=makeQr(b64,10,20);   // 15c：白は2マス（10px×2）
     if(kept[b64]!==QR_CACHE[k]){const n={};(S.added||[]).filter(isCharaRow).forEach(a=>{if(kept[a.qr])n[a.qr]=kept[a.qr]});n[b64]=QR_CACHE[k];ls.set('aipri5-svqr',n)}
   }catch(e){QR_CACHE[k]=kept[b64]||''}
   return QR_CACHE[k];

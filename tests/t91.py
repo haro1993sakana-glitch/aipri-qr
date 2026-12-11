@@ -118,9 +118,10 @@ async def main():
         ck('2本目の指が一覧の外でも、長おし（なおす・ならべかえ）は動かない',await E("!U.reorder&&!$('scrim').classList.contains('open')&&!U._mt"))
         await pinch(195,60,90,220)
         ck('ヘッダーの上のピンチでは変わらない',await E(cols)==4)
-        await E("ls.set('aipri5-cols',3);applyView();window.__tt=[];const ot=toast;window.toast=(m,...a)=>{window.__tt.push(m);return ot(m,...a)}")
+        await E("ls.set('aipri5-cols',3);applyView()")
         await pinch(195,640,90,220)
-        ck('3まいでひろげると「いちばん大きい」',await E(cols)==3 and 'いちばん' in ''.join(map(str,await E("window.__tt"))),await E("window.__tt"))
+        # 15c：よこの数のお知らせは toast ではなく、指の上のピル（#colpill）
+        ck('3まいでひろげると「いちばん大きい」',await E(cols)==3 and 'いちばん' in await E("$('colpill').textContent"),await E("$('colpill').textContent"))
         await E("ls.set('aipri5-cols',4);applyView()")
         ck('マイキャラの＋（FAB）',await E("[!$('fab').hidden,$('fab').dataset.a,!document.querySelector('.mcadds')]")==[True,'chara',True])
         await pg.click('#fab');await pg.wait_for_timeout(300)

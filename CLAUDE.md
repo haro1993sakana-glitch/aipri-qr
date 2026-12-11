@@ -10,7 +10,7 @@
 - 画面は **`src/` を直して `python scripts/build.py`**（`index.html`・`gas/index.html` を直接直さない。下の「全体のしくみ」）。
 
 ## 作業の始め方（毎回）
-1. このファイルと `docs/` を読む（`app_status.md`＝しくみ、`decisions.md`＝決めたことと理由）。
+1. このファイルと `docs/` を読む（`app_status.md`＝しくみ、`decisions.md`＝決めたことと理由、`user_journey.md`＝家族がゲーセンでどう使うか）。
 2. 要望を回収する：`docs/requests.md` の手順で、ドライブ「98_アイプリ / 要望」の新しいメモを読む。
 3. 1回の作業は1テーマ。機能を足す・変えるときは下の「品質サイクル（4役）」を回す。直したら `bash tests/run_all.sh` → 公開（下の「公開のしかた」）→ 要望メモに「なおしました」を書いて「済み」へ。
 4. 大事な判断をしたら `docs/decisions.md` に1行足す。画面やデータのしくみを変えたら `docs/app_status.md` も直す。
@@ -26,6 +26,7 @@
    - 今ある処理と同じことをする関数をもう1つ作っている（ピンチ＝`bindPinch`、長おし＝`bindLongPick`/`bindLongReorder`、ごみ箱＝`deleteAdded` など、今あるものを使う）
    - `<script>` の中の `/*`、`index.html` を直接直している（`python scripts/build.py --check`）、`sw.js` の SHELL のあげわすれ
 4. **UX 評価者（Evaluator）**：Playwright（chromium・390×844・タッチあり）で実際に操作してスクショをとり、「直感的か・反応がにぶくないか・見切れ／重なりがないか」を見る。だめなら 2 にもどす。確かめたことは `tests/tNN.py` にのこして `run_all.sh` に入れる。
+   - 家族の「ゲーセン1プレイの行動タイムライン」（[`docs/user_journey.md`](docs/user_journey.md)）の場面（片手・うしろに人・数秒）をなぞり、その場面で迷わないか・まにあうかも見る（書かれている分だけ）。
 - 合格：Guard と Evaluator の両方が OK、かつ `bash tests/run_all.sh` がぜんぶ ○。
 - 完了の報告には、4役それぞれの結果（差し戻した点と、どう直したか）を1〜2行ずつ書く。
 

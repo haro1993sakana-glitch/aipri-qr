@@ -155,7 +155,7 @@ function makeQr(b64,cell,margin){const t=atob(b64);const q=qrcode(0,'M');
   q.make();return q.createDataURL(cell,margin)}
 function qrDataUrl(b64){
   if(QR_CACHE[b64]!==undefined)return QR_CACHE[b64];
-  try{QR_CACHE[b64]=makeQr(b64,8,4)}catch(e){QR_CACHE[b64]=''}
+  try{QR_CACHE[b64]=makeQr(b64,8,16)}catch(e){QR_CACHE[b64]=''}   // 15c：白は2マス（8px×2）。公式の QR の絵とそろう
   return QR_CACHE[b64];
 }
 const hasQr=it=>!!(it&&(it.q||it.qa||it.qp));

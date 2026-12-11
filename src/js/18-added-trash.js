@@ -32,8 +32,12 @@ function splitTrash(){const m=trashMap(),seen=new Set(),all=[...(S.added||[]),..
 function setTrash(add,remove){const now=Date.now(),m=trashMap();remove.forEach(id=>delete m[id]);add.forEach(id=>m[id]=now);
   if(DB.v===2){if(add.length)write('trash','trashV2',add,true).catch(()=>{});if(remove.length)write('trash','trashV2',remove,false).catch(()=>{})}else saveTrashV1();
   splitTrash();cacheAdded();build();refresh()}
-function deleteAdded(ids){ids=[...new Set(ids)].filter(Boolean);if(!ids.length)return;setTrash(ids,[]);
-  toast((ids.length>1?ids.length+'こ ':'')+'ごみ箱に入れました',2600)}
+// 15c：入れたあと6秒、「もとにもどす」つきのお知らせ（まちがえて入れても1タップで もどせる）。続けて入れたら、もどせるのは あとのほうだけ
+// back＝そのとき開いていたコーデ。さいごのQR・カードを入れてコーデ画面が閉じたときは、もどしたあと開きなおす
+function deleteAdded(ids,back){ids=[...new Set(ids)].filter(Boolean);if(!ids.length)return;setTrash(ids,[]);
+  const reopen=!!back&&!$('view').classList.contains('open');   // 入れたことでコーデ画面が閉じたときだけ（自分で閉じたあとは開かない）
+  toast((ids.length>1?ids.length+'こ ':'')+'ごみ箱に入れました',6000,{fn:()=>{restoreTrash(ids);
+    if(reopen&&COORD_BY[back]&&!$('view').classList.contains('open'))openRelKey(back)}})}
 function restoreTrash(ids){setTrash([],ids);toast(ids.length>1?ids.length+'こ もとにもどしました':'もとにもどしました')}
 async function purgeAdded(ids){
   const back=(S.trashRows||[]).filter(x=>ids.includes(x.id));S.trashRows=(S.trashRows||[]).filter(x=>!ids.includes(x.id));cacheAdded();

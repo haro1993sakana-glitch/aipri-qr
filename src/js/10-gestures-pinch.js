@@ -3,6 +3,12 @@
 function setCols(n){const c=curCols();n=Math.max(3,Math.min(10,n));if(n===c)return false;
   const L=$('list'),mid=[...L.querySelectorAll('.grid .card')].find(x=>{const r=x.getBoundingClientRect();return r.bottom>innerHeight*0.4});
   ls.set('aipri5-cols',n);applyView();if(mid&&mid.scrollIntoView)mid.scrollIntoView({block:'center'});return true}
+// 15c ピンチで よこの数がかわった・はしだった、を指の少し上に一瞬だけ出す（toast とは別。手でかくれない所）
+// y＝2本の指のまん中。よこは画面のまん中、たては指の 96px 上を 画面の高さの 22〜60% におさめる。edge＝はし（いちばん大きい・小さい）
+function colPill(html,y,edge){const e=$('colpill');if(!e)return;const h=innerHeight;
+  e.innerHTML=html;e.style.top=Math.round(Math.max(h*.22,Math.min(h*.6,(y||h/2)-96)))+'px';
+  e.classList.remove('shake');if(edge){void e.offsetWidth;e.classList.add('shake')}
+  e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show','shake'),edge?1400:900)}
 // 14a 2本指ピンチのしくみは、これ1つ（一覧・ミックスのパーツえらび）。ひろげる（1.25倍）＝列をへらす、せばめる（0.8倍）＝ふやす。1回のピンチで1だんかいだけ
 // 2本指のあいだは touchmove を止める（passive:false）ので、縦スクロール・ブラウザの拡大と取りあわない
 function bindPinch(el,o){let d0=0,done=false;
@@ -10,9 +16,9 @@ function bindPinch(el,o){let d0=0,done=false;
   el.addEventListener('touchstart',e=>{if(e.touches.length===2&&o.ok(e)){d0=dist(e.touches);done=false}else if(e.touches.length!==2)d0=0},{passive:true});
   el.addEventListener('touchmove',e=>{if(!d0||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(done)return;
     const r=dist(e.touches)/d0,c=o.get(),n=r>1.25?c-1:r<0.8?c+1:c;if(n===c)return;
-    done=true;U._noClick=Date.now();const m=Math.max(3,Math.min(10,n));
-    if(m===c){toast(m===3?'よこ3まいが いちばん大きいよ':'よこ10まいが いちばん小さいよ',1200);return}
-    if(o.set(m)!==false){toast('よこ'+m+'まい',900);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:false});
+    done=true;U._noClick=Date.now();const m=Math.max(3,Math.min(10,n)),y=(e.touches[0].clientY+e.touches[1].clientY)/2;
+    if(m===c){colPill(m===3?'よこ3まいが いちばん大きいよ':'よこ10まいが いちばん小さいよ',y,true);return}
+    if(o.set(m)!==false){colPill('よこ <b>'+m+'</b> まい',y);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:false});
   const up=e=>{if(e.touches.length<2){d0=0;done=false}};
   el.addEventListener('touchend',up,{passive:true});el.addEventListener('touchcancel',up,{passive:true})}
 // 一覧のピンチは、ヘッダーと下のメニューのあいだ ぜんたいで受ける（マイキャラなど一覧が短いと、指が #list の外＝下の空白にあることが多い）

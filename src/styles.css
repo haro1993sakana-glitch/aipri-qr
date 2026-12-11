@@ -596,7 +596,6 @@
   .sec-h{font-size:12px;color:var(--mute);font-weight:700;margin:16px 2px -6px}
   #zoom{position:fixed;inset:0;z-index:30;background:rgba(251,248,255,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
   #zoom.open{display:flex}
-  #zoom .holo img{width:min(84vw,60vh,420px)}
   #zoom .zl{font-size:15px;font-weight:900;text-align:center}
   #zoom .zs{display:flex;gap:10px}
   #zoom .zs button{border:0;border-radius:999px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule);padding:10px 18px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:4px}
@@ -838,7 +837,6 @@
   .use.game{background:#EEEAFF;color:#5B45D6}
   #zoom.svmode{gap:12px;overflow-y:auto;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px)}
   #zoom.svmode .rel{width:100%;max-width:440px;margin:4px 0 0}
-  #zoom.svmode .holo img{width:min(84vw,52vh,440px)}
   .svzh{display:flex;align-items:center;gap:14px}
   .svzh .svic{width:58px;height:58px;font-size:24px;box-shadow:0 0 0 3px #fff,0 0 0 5px #FFD1E5}
   .svzh b{display:block;font-size:21px;font-weight:900;line-height:1.2}
@@ -884,17 +882,14 @@
   /* 11h スマホでも QR が画面にかならず全部入る（アイテムの絵が小さくなって、QR はできるだけ大きく） */
   #zoom{overflow-y:auto;justify-content:safe center}
   #zoom>*{flex:0 0 auto}
-  #zoom .holo img{width:min(calc(100vw - 96px),60vh,420px);width:min(calc(100vw - 96px),60dvh,420px)}
   #zoom .zitem{flex:0 1 auto;min-height:0;margin:0;gap:4px}
   #zoom .zitem img{width:auto;max-width:40vw;height:auto;max-height:min(22vh,180px);max-height:min(22dvh,180px)}
   #zoom .zitem b{font-size:15px}
   #zoom .holo.sm{width:auto;margin:0}
-  #zoom .holo.sm img{width:min(calc(100vw - 96px),46vh,420px);width:min(calc(100vw - 96px),46dvh,420px)}
   @media (orientation:landscape) and (max-height:560px){
     #zoom.open:not(.svmode){display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;justify-items:center;column-gap:24px;row-gap:8px}
     #zoom:not(.svmode) .holo{grid-column:1;grid-row:1 / span 6;align-self:center}
     #zoom:not(.svmode)>*:not(.holo){grid-column:2}
-    #zoom:not(.svmode) .holo img,#zoom:not(.svmode) .holo.sm img{width:min(calc(100vh - 90px),45vw,420px);width:min(calc(100dvh - 90px),45vw,420px)}
     #zoom:not(.svmode) .zitem img{max-height:min(30vh,140px);max-height:min(30dvh,140px)}
     #zoom:not(.svmode) .zng{margin:4px 0}
   }
@@ -909,3 +904,37 @@
   @keyframes bob{50%{transform:translateY(-6px)}}
   @keyframes blink{50%{opacity:.25}}
   @media (prefers-reduced-motion:reduce){.loading img,.loading .dots3 i{animation:none}}
+
+  /* 15c QR 拡大の読みとりやすさ：白い板（.in）を正方形にし、QR のまわりに4マス以上の白（クワイエットゾーン）をとる。
+     白＝QR の絵の中の2マス＋板の padding 9%（いちばん小さい21マスの QR でも 4.7 マス。角の丸みのにじみが4マスの帯にかからない）。板の一辺は --qs だけで決める（ふつう・絵つき .sm・セーブ svmode・よこ向き）。
+     ホロの色・影・角丸は板の外だけ（板の中に半とうめい・グラデーション・影を置かない） */
+  #zoom{--qs:min(calc(100vw - 64px),calc(60vh + 32px),452px)}
+  #zoom .holo.sm{--qs:min(calc(100vw - 64px),calc(46vh + 32px),452px)}
+  #zoom.svmode{--qs:min(calc(100vw - 44px),calc(52vh + 32px),472px)}
+  @supports (height:1dvh){
+    #zoom{--qs:min(calc(100vw - 64px),calc(60dvh + 32px),452px)}
+    #zoom .holo.sm{--qs:min(calc(100vw - 64px),calc(46dvh + 32px),452px)}
+    #zoom.svmode{--qs:min(calc(100vw - 44px),calc(52dvh + 32px),472px)}
+  }
+  #zoom .holo{padding:6px;border-radius:14px}
+  #zoom .holo .in{box-sizing:border-box;width:var(--qs);height:var(--qs);padding:calc(var(--qs) * .09);border-radius:6px;background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center}
+  #zoom .holo .in img{width:100%;height:100%;object-fit:contain}
+  @media (orientation:landscape) and (max-height:560px){
+    #zoom:not(.svmode) .holo{--qs:min(calc(100vh - 58px),calc(45vw + 32px),452px)}
+    @supports (height:1dvh){#zoom:not(.svmode) .holo{--qs:min(calc(100dvh - 58px),calc(45vw + 32px),452px)}}
+  }
+  /* 15c ごみ箱に入れたあとのお知らせ：右に「もとにもどす」の丸いボタン（44px）。押せるのはボタンだけ */
+  .toast.act{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px 4px 16px;border-radius:26px;text-align:left}
+  .toast .tact{flex:0 0 auto;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#fff;color:var(--accent);
+    font:inherit;font-size:13px;font-weight:800;padding:0 14px;display:flex;align-items:center;gap:4px;white-space:nowrap;pointer-events:none}
+  .toast .tact .i{width:18px;height:18px}
+  .toast.show .tact{pointer-events:auto}
+  .toast:not(.show) .tact{visibility:hidden}
+  /* 15c ピンチで よこの数がかわった瞬間の ピル（指の少し上・一瞬） */
+  .colpill{position:fixed;left:50%;top:50%;z-index:55;height:48px;padding:0 20px;border-radius:999px;background:rgba(43,24,40,.88);color:#fff;
+    display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);
+    transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .colpill.show{opacity:1;transform:translate(-50%,-50%) scale(1);transition:opacity .16s,transform .16s}
+  .colpill b{font-size:28px;font-weight:900;line-height:1}
+  .colpill.shake{animation:pillshake .4s}
+  @keyframes pillshake{0%,100%{translate:0}25%,75%{translate:-4px}50%{translate:4px}}
