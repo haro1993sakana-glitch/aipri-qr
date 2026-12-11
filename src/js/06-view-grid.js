@@ -13,7 +13,7 @@ function tile(c,i){
   const off=c.series==='おねがいアイプリ'&&c.ownIds.length&&!owned(c)&&!qrMode(c);
   const pk=U.picking&&U.tab==='coords',pok=pk,pon=pok&&U.pick.has(c.key);
   return `<button class="card ${off?'off':''} ${pk?(pok?(pon?'picked':''):'nopick'):''}" data-i="${i}" style="${cvar(c.chara)}" aria-label="${esc(nm||'名前なし')}"${pok?` aria-pressed="${pon}"`:''}>
-    <div class="sleeve ${isLookImg(c)?'look':isItemImg(c)&&(img||pend)?'':'card59'}">${pok?`<span class="pk">${ic('check')}</span>`:''}${img||pend?picTag(c,''):''}${img?'':`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(c.name)}</span>`}
+    <div class="sleeve ${isLookImg(c)?'look':isItemImg(c)&&(img||pend)?'':'card59'}">${pok?`<span class="pk">${ic('check')}</span>`:''}${img||pend?picTag(c,''):''}${img?'':`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(phName(c))}</span>`}
       ${s.fav?`<span class="heart"><svg><use href="#i-heart"/></svg></span>`:''}
       ${c._fc?`<span class="qrn fcb" title="Webフレンドコード">${ic('me')}</span>`:qrMode(c)&&!U.editing?qrBadge(c):`<span class="qrn ${qn?'':'none'}">QR ${qn}/${qrs(c).length}</span>${U.editing&&U.tab==='coords'||c.ownIds.length>1?ownBadge(c,n):''}`}${badges(c,true)}</div>
     <div class="nm ${nm?'':'none'}">${nm?esc(nm):'名前なし'}</div>${chgPill(c)}</button>`;

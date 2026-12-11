@@ -53,7 +53,7 @@ function openAdd(ctx){
     return null};
   const draw=()=>{
     const chs=CHARA_BY[o.series]||[];
-    const cands=!c&&cq.trim()?COORDS.filter(x=>(x.name+x.chara+(x.key.indexOf(':')<0?x.key:'')).includes(cq.trim())).slice(0,30):[];
+    const cands=!c&&cq.trim()?COORDS.filter(x=>!x.loose&&(x.name+x.chara+(x.key.indexOf(':')<0?x.key:'')).includes(cq.trim())).slice(0,30):[];
     const linked=!c&&o.link&&COORD_BY[o.link];
     const t=tgt(),opts=isMy()?[...ALL_QP,'アイテム']:ALL_QP;
     const left=o.qrs.filter(q=>!q.part).length;
@@ -197,7 +197,7 @@ function openAdd(ctx){
           for(let k=0;k<recs.length;k++){const r=recs[k];
             let link=o.link;
             if(item)link=item.id;
-            else if(t){const isC=partBase(r.part)==='カード',pool=isC?t.cardQrs:t.parts;const hit=pool.find(p=>!hasQr(p)&&(isC||p.part===pRoot(r.part))&&!usedLinks.has(p.id));link=hit?hit.id:t.key;if(hit)usedLinks.add(hit.id)}
+            else if(t){const isC=partBase(r.part)==='カード',pool=isC?t.cardQrs:t.parts;const hit=pool.find(p=>!hasQr(p)&&(isC||p.part===pRoot(r.part))&&!usedLinks.has(p.id));link=hit?hit.id:t.key;if(hit)usedLinks.add(hit.id);if(!hit&&t.loose)link=qrs(t)[0].id}   // 17a 番号なしのコーデは、キー（HX:）ではなく中のアイテムにつなぐ（番号の表で公式カードにつないでも、足した QR がついてくる）
             const nm=recs.length>1?(base?base+' ':'')+partLabel(r.part):(base||partLabel(r.part));
             const pay={series:o.series,name:nm,coord:coordName,part:r.part,chara:o.chara,link,qr:r.qr,photo:k===0?o.photo:'',thumb:k===0?o.thumb:'',
               group:c||o.link?'':o.group,ch:o.ch&&r.part==='カード'};

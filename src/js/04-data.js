@@ -41,6 +41,14 @@ async function loadCards(){
 
 // じぶんで追加したカードのシリーズ（ADD_SERIES のうち SERIES にないもの＝そのほか などは ついか）。build と uniqueMineName で使う
 const serKey=s=>SERIES.some(x=>x.key===s)?s:'ついか';
+// 17a：番号なしの QR・名前なしのパーツのだん（シリーズの さいごに まとめる。groupRank の 950 台）
+function looseGroup(sec){let m;sec=String(sec||'');
+  if((m=sec.match(/リング編\s*R(\d+)だん/)))return 'リング'+m[1]+'だん・番号なし';
+  for(const k of ['スペシャル','グミ','ミルフィー'])if(sec.includes(k))return k+'・番号なし';
+  return (sec||'そのほか')+'・番号なし'}
+const verseLooseGroup=sec=>(sec||'そのほか')+'・名前なし';
+// 名前のないコーデの絵のかわりの文字（番号なし・名前なしは だん名）
+const phName=c=>c.name||(c.loose?c.group:'');
 function build(){
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);FAM=null;FAM_N=-1;
   ITEMS.forEach(it=>{delete it.qa;delete it.qp;delete it.addId;delete it.look;delete it.ch});
@@ -67,11 +75,12 @@ function build(){
   });
   const leftover=()=>{Object.values(addedFor).forEach(l=>addedFree.push(...l));Object.keys(addedFor).forEach(k=>delete addedFor[k])};
   // ひみつのアイプリのカードのうらQR（ファン資料）
-  const himByCard={};ITEMS.filter(x=>x.src==='himitsu').forEach(x=>(himByCard[x.cardId]=himByCard[x.cardId]||[]).push(x));
+  // 17a：番号（no）のない QR は key '' の1つにまとめない（まとめると名前も空で一覧から消えていた＝416件）。あとで1まいずつ HX: のコーデに
+  const himByCard={},himLoose=[];ITEMS.filter(x=>x.src==='himitsu').forEach(x=>{if(!x.cardId){himLoose.push(x);return}(himByCard[x.cardId]=himByCard[x.cardId]||[]).push(x)});
   // アイプリバースのパーツ（コーデ名＋キャラでさがす）
   const verseBy={};ITEMS.filter(x=>x.src==='verse').forEach(x=>{const k=norm(x.coord);(verseBy[k]=verseBy[k]||[]).push(x)});
   const usedVerse=new Set();
-  const versePartsFor=(name,chara)=>{const l=verseBy[norm(name)]||[];if(!l.length)return [];
+  const versePartsFor=(name,chara)=>{if(!norm(name))return [];const l=verseBy[norm(name)]||[];if(!l.length)return [];
     const bc=baseChara(chara);let m=l.filter(x=>!x.chara||!bc||baseChara(x.chara)===bc);if(!m.length)m=l;
     // 同じパーツが何弾かに出ている時は、最初のものだけ
     const seen={};return m.filter(x=>{const k=x.part||x.id;if(seen[k])return false;seen[k]=1;return true})};
@@ -111,6 +120,11 @@ function build(){
     add({key:id,series:'ひみつのアイプリ',group:base.group,name:base.name+'（サイン）',chara:base.chara,img:'',rare:base.rare,attr:m.a||base.attr,chance:!!m.c,brand:m.b||base.brand,
       note:'シークレット（サイン入り）',ownIds:[id],cardQrs:(himByCard[id]||[]),parts:base.parts.slice()});
   });
+  // 17a：番号がまだ分からないカードうら QR（リング編・スペシャル・グミ・ミルフィー）は、1まい＝1コーデ。だんは公式のだんのすぐうしろの「○○・番号なし」
+  //   （公式の同じカードが QR なしで並んでいるので まぜない。番号の表（meta_fix）でつないだら、公式のカードに入る）
+  himLoose.forEach(x=>{const key='HX:'+x.id;
+    add({key,series:'ひみつのアイプリ',group:looseGroup(x.sec),name:x.name||x.coord||'',chara:x.chara,img:'',cardArt:hasArt(x)?x:null,rare:'',attr:'',chance:false,brand:x.brand||'',
+      ownIds:[key],cardQrs:[x],parts:[],loose:true})});
   // おねがいアイプリのパラレル（ID の最後が P）とグミのシークレット：公式の一覧にないので、中古カード店の一覧と画像で足す
   META.oPar.filter(id=>!COORD_BY[id]).forEach(id=>{const base=COORD_BY[id.replace(/P$/,'')];if(!base)return;
     add({key:id,series:'おねがいアイプリ',group:base.group,name:base.name+'（パラレル）',chara:base.chara,img:META.oImg[id]||base.img,rare:base.rare,attr:base.attr,chance:false,brand:'',
@@ -131,10 +145,11 @@ function build(){
     add({key:'PMC:'+k,series:'ワッチャプリマジ',group:x.sec,name:o&&o.n?o.n:x.coord,ofLook:o?o.i:'',chara:x.chara,img:'',itemArt:l.find(hasArt)||null,rare:x.rare,attr:'',chance:false,brand:x.brand,
       ownIds:l.map(y=>y.id),cardQrs:[],parts:l,colors:[...new Set(l.map(y=>y.color))].join(' '),tastes:[...new Set(l.map(y=>y.taste))].join(' ')})});
   // アイプリバースだけのコーデ（カードとつながらなかったもの）
-  const vc={};ITEMS.filter(x=>x.src==='verse'&&!usedVerse.has(x.id)).forEach(x=>{const k=x.sec+'|'+norm(x.coord)+'|'+baseChara(x.chara);(vc[k]=vc[k]||[]).push(x)});
-  Object.entries(vc).forEach(([k,l])=>{l.sort((a,b)=>PART_ORDER(a.part)-PART_ORDER(b.part));const x=l[0];
-    add({key:'VC:'+k,series:'アイプリバース',group:x.sec,name:x.coord||x.name,chara:x.chara,img:'',itemArt:l.find(hasArt)||null,rare:'',attr:'',
-      chance:META.chance.has(norm(x.coord)),brand:x.brand,ownIds:[],cardQrs:[],parts:l})});
+  // 17a：名前（コーデ名）のないパーツは まとめる手がかりがないので、1こ＝1コーデ（VX:）。だんは「○○・名前なし」
+  const vc={};ITEMS.filter(x=>x.src==='verse'&&!usedVerse.has(x.id)).forEach(x=>{if(!norm(x.coord)){vc['VX:'+x.id]=[x];return}const k=x.sec+'|'+norm(x.coord)+'|'+baseChara(x.chara);(vc['VC:'+k]=vc['VC:'+k]||[]).push(x)});
+  Object.entries(vc).forEach(([key,l])=>{l.sort((a,b)=>PART_ORDER(a.part)-PART_ORDER(b.part));const x=l[0],lz=key.startsWith('VX:');
+    add({key,series:'アイプリバース',group:lz?verseLooseGroup(x.sec):x.sec,name:lz?'':x.coord||x.name,chara:x.chara,img:'',itemArt:l.find(hasArt)||null,rare:'',attr:'',
+      chance:!lz&&META.chance.has(norm(x.coord)),brand:x.brand,ownIds:[],cardQrs:[],parts:l,loose:lz})});
   // つなげた先がアイテム（もうQRがあるもの）のときは、そのアイテムが入っているコーデに入れる
   if(Object.keys(addedFor).length){const ofItem={};COORDS.forEach(c=>[...c.cardQrs,...c.parts].forEach(it=>{if(!ofItem[it.id])ofItem[it.id]=c}));
     Object.keys(addedFor).forEach(k=>{const c=ofItem[k];if(!c)return;mergeAdded(c,addedFor[k]);delete addedFor[k]})}
@@ -192,6 +207,7 @@ function officialGroup(c){
   return null;
 }
 function groupRank(g){let m;g=String(g||'');
+  if((m=g.match(/^(.*)・(番号|名前)なし$/)))return 950+groupRank(m[1])/1000;   // 17a 番号なし・名前なしは さいごに（中は もとのだんの順）
   if((m=g.match(/^(\d+)だん$/)))return 100+ +m[1];
   if((m=g.match(/^第(\d+)章$/)))return 100+ +m[1];
   if((m=g.match(/^リング(\d+)だん$/)))return 200+ +m[1];
@@ -245,7 +261,7 @@ const pendingArt=c=>{if(coordImg(c))return null;const it=c.cardArt||c.itemArt;re
 function picAlts(c,u){const it=c.cardArt||c.itemArt;
   const l=[picUrl(c.myPic),c.img,picUrl(c.cardImg),META.hImg[c.key],META.oImg[c.key],c.cardArt&&THUMB[c.cardArt.id],lookPic(c),c.itemArt&&THUMB[c.itemArt.id]].filter(x=>x&&x!==u&&!/\s/.test(x));
   const fa=it&&it.ht&&it.ht!==1&&!THUMB[it.id]?` data-fa="${esc(it.id)}" data-fh="${esc(it.ht)}"`:'';
-  return ` data-alt="${esc([...new Set(l)].join(' '))}"${fa} data-nm="${esc(c.name||'')}" onerror="imgNext(this)"`}
+  return ` data-alt="${esc([...new Set(l)].join(' '))}"${fa} data-nm="${esc(phName(c))}" onerror="imgNext(this)"`}
 function imgNext(im){const l=(im.dataset.alt||'').split(' ').filter(Boolean),n=l.shift();im.dataset.alt=l.join(' ');
   if(n){im.src=n;return}
   im.onerror=null;im.removeAttribute('onerror');im.removeAttribute('src');im.style.display='none';

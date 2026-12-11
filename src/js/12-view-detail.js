@@ -65,6 +65,8 @@ function famIndex(){if(FAM&&FAM_N===COORDS.length)return FAM;const byBase=new Ma
 function famBase(c){const n=relName(c);if(!n)return '';
   return famIndex().find(b=>{if(!n.startsWith(b))return false;const t=n.slice(b.length);return !t||(FAM_COL.test(t)&&t.replace(FAM_COL,'')==='')||t.length<=5})||''}
 // 真ん中の絵のうち、じぶんで入れたもの（画像変更・カードの写真）の行
+// 17a 公式のカード（カードうらの QR なし）と同じ名前の「番号なし」のカード（QR あり）。公式のコーデ画面から1タップで開く
+const looseTwins=c=>{if(c.loose||c.series!=='ひみつのアイプリ'||c.cardQrs.some(hasQr))return [];const k=norm(c.name);return k?COORDS.filter(x=>x.loose&&x.series===c.series&&norm(x.name)===k):[]};
 const picIdOf=c=>{const r=(S.added||[]).find(a=>a.part==='絵'&&a.link===c.key);return r?r.id:(c.addCard||'')};
 function fcCoords(){
   const l=myCharas();
@@ -123,7 +125,8 @@ function renderView(){
   const c=shown[cur];if(!c){closeView();return}U.vkey=c.key;
   const s=cstate(c),nm=nameOf(c),img=coordImg(c),list=qrs(c);
   const n1=c.ownIds.length===1?cnt(c.ownIds[0]):null;
-  const meta=[[c.series+' '+c.group],c.chara?[c.chara,true]:null,c.brand?[c.brand]:null,c.key.indexOf(':')<0?[c.key]:null].filter(Boolean);
+  const meta=[[c.series+' '+c.group],c.chara?[c.chara,true]:null,c.brand?[c.brand]:null,c.key.indexOf(':')<0?[c.key]:null].filter(Boolean);   // 17a 番号なし・名前なしの中の ID（h-… など）は家族の手がかりにならないので出さない
+  const twins=looseTwins(c);
   const qcards=c.cardQrs,qparts=c.parts,look=lookPic(c),hasPic=!!(c.myPic||c.img||c.cardImg||c.cardArt);
   const ordered=[...qcards.map(it=>[it,true]),...qparts.map(it=>[it,false])];
   const board=()=>{const side=ordered.slice(0,8),rest=ordered.slice(8);const L=[],Rr=[];side.forEach((x,k)=>(k%2?Rr:L).push(x));
@@ -135,7 +138,7 @@ function renderView(){
   $('view').innerHTML=`<div class="vtop"><button class="back" id="vclose">${ic('back')}もどる</button><div class="vpos">${cur+1} / ${shown.length}</div></div>
     <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div><label class="vpicb" id="vpic">${ic('camera')}画像変更<input type="file" accept="image/&#42;" id="vpicf" hidden></label></div>`}
       <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前とキャラをなおす">${ic('pen')}</button></div>
-        <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>
+        <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>${c.loose?`<p class="hint loosehint">${c.series==='アイプリバース'?'名前':'番号'}はまだ調べています</p>`:''}${twins.length?`<div class="twins"><p class="hint">QRは「番号なし」のほうにあります</p><div class="twl">${twins.map((x,k)=>`<button class="twin" data-tw="${k}" aria-label="${esc(nameOf(x)||'名前なし')}のQR">${picTag(x,'')}<span class="twq">${ic('qr')}</span></button>`).join('')}</div></div>`:''}
         <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const on=myCharaNames().some(n=>norm(n)===norm(c.chara||''));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
         ${c.note?`<div class="vnote" style="margin-top:6px">${esc(c.note)}</div>`:''}
         ${c.ownIds.length?(n1!==null?`<div class="ownrow"><button class="tog" id="otog" aria-pressed="${!!n1}">${n1?ic('check')+'もってる':'もってない'}</button></div>`
@@ -175,6 +178,7 @@ function renderView(){
   $('view').querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>{U.tab='coords';U.ser='すべて';serChanged();U.grp='__all';U.q='';U.f.tag=['曲:'+b.dataset.song];closeView();scrollTo(0,0)});
   $('vsong').onclick=()=>editSongs(c);
   if($('vreset'))$('vreset').onclick=()=>askReset(c);
+  $('view').querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{shown=twins.slice();openView(+b.dataset.tw)});
   if($('vtrash'))$('vtrash').onclick=()=>askTrash('このカードを ごみ箱に入れる？',coordImg(c),addedIdsOf([c]),null,closeView);
   $('view').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAdd({coord:c,item:ITEM_BY[b.dataset.add]}));
   $('vfav').onclick=()=>{const v=!cstate(c).fav;setC(c,{fav:v});toast(v?'お気に入りに入れました':'お気に入りから外しました')};

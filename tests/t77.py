@@ -25,9 +25,10 @@ async def main():
         E=pg.evaluate
         await E("(()=>{const n=Date.now.bind(Date);let k=0;Date.now=()=>n()+(k++)})()")
         # ㉛ キャラの紐づけ
+        # 17a：番号なし・名前なし（c.loose）は データにキャラがないので数えない
         ch=await E("['まつりスクール','プリマジユニフォームみゃむ','ポッピンハートバズリウム（サイン）'].map(n=>{const c=COORDS.find(c=>c.name===n);return c?c.chara:null})")
         ck('キャラをつなぐ（名前・サイン）',ch[0]=='まつり' and ch[1]=='みゃむ' and ch[2] not in ('',None),ch)
-        before=await E("COORDS.filter(c=>!c.chara&&!MINE_SERS.includes(c.series)).length")
+        before=await E("COORDS.filter(c=>!c.chara&&!c.loose&&!MINE_SERS.includes(c.series)).length")
         ck('キャラのないコーデがへった',before<245,before)
         # ㉚ フレンドカードの番号
         ck('フレンドカードの番号は①',await E("cardLabel({who:'チィ',no:'AP1-001-1'})")=='フレンドカード（チィ） ①')

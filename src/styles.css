@@ -963,3 +963,11 @@
   .addbox.tgt .tgpic img{width:100%;height:100%;object-fit:cover;padding:0;border-radius:0;image-rendering:auto}
   .addbox.tgt .tgpic .ph{font-size:9px!important;padding:2px!important;line-height:1.2!important;color:var(--mute);overflow:hidden;max-height:100%}
   .addbox.tgt>div{min-width:0}
+  .loosehint{margin:4px 2px 0}
+  /* 17a 公式のコーデ画面 →「番号なし」の同じ名前のカード（QR あり）。タップで開く */
+  .twins{margin:8px 2px 0}.twins .hint{margin:0 0 6px}
+  .twl{display:flex;gap:8px;overflow-x:auto}
+  .twin{position:relative;flex:0 0 56px;width:56px;height:80px;border-radius:8px;overflow:hidden;background:#fff;border:1.5px solid var(--accent);padding:0}
+  .twin img{width:100%;height:100%;object-fit:cover}
+  .twin .twq{position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
+  .twin .twq svg{width:14px;height:14px}
