@@ -10,7 +10,7 @@ function openAdd(ctx){
   const o={series:c?(c.series==='マイコーデ'?'マイコーデ':SER_OF[c.series]||'そのほか'):(ctx.series==='マイコーデ'?'マイコーデ':SER_OF[ctx.series]||'おねがいアイプリ'),name:item?(item.name||''):(c?nameOf(c):''),coord:c?(c.name||''):'',
     chara:c?baseChara(c.chara):String(ctx.chara||''),link:item?item.id:(c?c.key:''),photo:'',thumb:'',thumbFrom:'',group:'',ch:false,qrs:[]};
   // QRをつける先のコーデ（コーデの画面から開いたとき、または「カードとつなげる」でえらんだとき）
-  const tgt=()=>c||(o.link&&COORD_BY[o.link])||null;
+  const tgt=()=>c||(o.link&&COORD_BY[linkKey(o.link)])||null;
   // じぶんで組み合わせた「マイコーデ」：どのコーデにもつなげず、QRを何こでも1まいの絵といっしょに保存
   const isMy=()=>o.series==='マイコーデ'&&!item&&(!c||c.series==='マイコーデ');
   // マイコーデの名前：マイコーデ1、2…（いま入っている数の次）
@@ -54,7 +54,7 @@ function openAdd(ctx){
   const draw=()=>{
     const chs=CHARA_BY[o.series]||[];
     const cands=!c&&cq.trim()?COORDS.filter(x=>!x.loose&&(x.name+x.chara+(x.key.indexOf(':')<0?x.key:'')).includes(cq.trim())).slice(0,30):[];
-    const linked=!c&&o.link&&COORD_BY[o.link];
+    const linked=!c&&o.link&&COORD_BY[linkKey(o.link)];
     const t=tgt(),opts=isMy()?[...ALL_QP,'アイテム']:ALL_QP;
     const left=o.qrs.filter(q=>!q.part).length;
     const keepY=$('scrim').classList.contains('open')&&$('afile')?$('sheet').scrollTop:0;

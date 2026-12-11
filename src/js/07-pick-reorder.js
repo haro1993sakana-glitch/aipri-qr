@@ -34,7 +34,7 @@ function bindLongPick(box){
 }
 function groupAll(b){const g=b.dataset.g,l=shown.filter(c=>c.group===g&&c.ownIds.length);const on=!l.every(owned);
   const m={},info={};l.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});setCounts(m,info);toast(on?`${l.length}こを「もってる」にしました`:`${l.length}こを外しました`)}
-const coordOf=id=>COORD_BY[id]||COORD_BY[COORD_OF_ITEM[id]];
+const coordOf=id=>COORD_BY[linkKey(id)]||COORD_BY[COORD_OF_ITEM[id]];
 const listCoords=l=>{const seen=new Set();return (l.items||[]).map(coordOf).filter(c=>c&&!seen.has(c.key)&&seen.add(c.key))};
 // フレンドカード（カードのうらのQR＝フレカ）があるコーデ。㉚ 絵だけで入れたカード（QR なし）も、あとから QR を足せるように入れる
 const isFriendCard=c=>!!backQrOf(c)||qrs(c).some(q=>hasQr(q)&&partBase(q.part||'')==='カード')||(!!c.addCard&&!qrs(c).length&&c.series!=='マイコーデ');

@@ -64,7 +64,7 @@ async function pull(){
   try{const s=await loadState();if(Object.keys(queue).length||Object.keys(pendingCounts).length||bulkQ.length||bulkRun)return;
     if(!IS_GAS)ls.set('aipri5-state',s);
     applyState(s);
-    build();showNote('');refresh();
+    build();moveLoose();showNote('');refresh();
   }catch(e){showNote('記録を読みこめませんでした。電波のよい場所で開きなおしてください。')}
 }
 // 公式サイトに新しいだん・新しいカードが出ていないか、1日1回たしかめる
@@ -137,7 +137,7 @@ function patchThumbs(){
 }
 let ITEMS=[];const ITEM_BY={};
 let CARD_ROWS=[];
-const META={h:{},o:{},chance:new Set(),extra:[],oPar:[],oExtra:[],oImg:{},hImg:{},look:null};
+const META={h:{},o:{},chance:new Set(),extra:[],oPar:[],oExtra:[],oImg:{},hImg:{},look:null,fix:{}};   // fix：meta_fix.json（17b。hNo＝番号なしの QR → カード番号）
 let COORDS=[];const COORD_BY={},COORD_OF_ITEM={};
 const U={mcSel:ls.get('aipri5-mcsel',''),tab:'coords',ser:ls.get('aipri4-ser','ひみつのアイプリ'),grp:'__all',q:'',
   f:{chara:[],attr:[],tag:[],rare:[],chance:false,qr:'',own:''},sort:ls.get('aipri4-sort',''),editing:false,openList:null,picking:false,pick:new Set()};

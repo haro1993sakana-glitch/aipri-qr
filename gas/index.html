@@ -1253,7 +1253,7 @@ async function pull(){
   try{const s=await loadState();if(Object.keys(queue).length||Object.keys(pendingCounts).length||bulkQ.length||bulkRun)return;
     if(!IS_GAS)ls.set('aipri5-state',s);
     applyState(s);
-    build();showNote('');refresh();
+    build();moveLoose();showNote('');refresh();
   }catch(e){showNote('記録を読みこめませんでした。電波のよい場所で開きなおしてください。')}
 }
 // 公式サイトに新しいだん・新しいカードが出ていないか、1日1回たしかめる
@@ -1326,7 +1326,7 @@ function patchThumbs(){
 }
 let ITEMS=[];const ITEM_BY={};
 let CARD_ROWS=[];
-const META={h:{},o:{},chance:new Set(),extra:[],oPar:[],oExtra:[],oImg:{},hImg:{},look:null};
+const META={h:{},o:{},chance:new Set(),extra:[],oPar:[],oExtra:[],oImg:{},hImg:{},look:null,fix:{}};   // fix：meta_fix.json（17b。hNo＝番号なしの QR → カード番号）
 let COORDS=[];const COORD_BY={},COORD_OF_ITEM={};
 const U={mcSel:ls.get('aipri5-mcsel',''),tab:'coords',ser:ls.get('aipri4-ser','ひみつのアイプリ'),grp:'__all',q:'',
   f:{chara:[],attr:[],tag:[],rare:[],chance:false,qr:'',own:''},sort:ls.get('aipri4-sort',''),editing:false,openList:null,picking:false,pick:new Set()};
@@ -1378,12 +1378,16 @@ async function loadData(given){
   const prog=()=>{n++;if(!ITEMS.length)$('list').innerHTML=`<div class="loading"><img src="icon-180.png" alt="" onerror="this.remove()"><span class="dots3"><i></i><i></i><i></i></span><div>よみこみ中… ${n} / ${files.length}<br><small style="font-weight:500">${useCore?'':'はじめての時は少し時間がかかります'}</small></div></div>`;syncFab()};
   if(!ITEMS.length){$('list').innerHTML=`<div class="loading"><img src="icon-180.png" alt="" onerror="this.remove()"><span class="dots3"><i></i><i></i><i></i></span><div>よみこみ中…<br><small style="font-weight:500">${useCore?'':'はじめての時は少し時間がかかります'}</small></div></div>`;syncFab()}
   const parts=await Promise.all(files.map(f=>loadPart(f,prog)));
+  META.fix={};
   parts.forEach(p=>{if(!p.meta)return;
+    if(p.meta.startsWith('meta_fix'))META.fix=p.d||{};
     if(p.meta.startsWith('meta_himitsu')){META.h=p.d.cards||{};META.hImg=p.d.img||{};META.extra=p.d.extra||[];(p.d.chanceCoords||[]).forEach(c=>META.chance.add(norm(c)))}
     if(p.meta.startsWith('meta_onegai')){META.o=p.d.cards||{};META.oPar=p.d.parallel||[];META.oExtra=p.d.extra||[];META.oImg=p.d.img||{}}
     if(p.meta.startsWith('meta_look'))META.look=p.d});
   ITEMS=parts.filter(p=>p.items).flatMap(p=>p.items);
-  ITEMS.forEach(it=>{ITEM_BY[it.id]=it;if(it.src==='himitsu')it.cardId=himitsuBase(it.no)});
+  // 17b 番号のない QR は、番号の表（meta_fix.json の hNo）にあれば その番号に（公式のカードに入る）。fixNo＝表で当てた印
+  const hNo=META.fix.hNo||{};
+  ITEMS.forEach(it=>{ITEM_BY[it.id]=it;if(it.src!=='himitsu')return;const f=!it.no&&hNo[it.id],no=f&&(typeof f==='string'?f:f.no);if(no){it.no=no;it.fixNo=true}it.cardId=himitsuBase(it.no)});
   // かるいデータがまだない（データが新しくなった）ときは、うしろで作っておく。次に開いたときから速くなる
   if(!useCore&&m.sig)setTimeout(()=>{gs('buildCore').catch(()=>{})},4000);
   // もう使わない古いキャッシュをけす
@@ -1415,6 +1419,8 @@ function build(){
   const add=c=>{const ad=addedFor[c.key]||[];delete addedFor[c.key];
     if(ad.length){c.cardQrs=c.cardQrs.slice();c.parts=c.parts.slice();mergeAdded(c,ad)}
     c.n=COORDS.length;COORDS.push(c);COORD_BY[c.key]=c;return c};
+  // 17b 番号の表で公式のカードに入った QR の、前の「番号なし」のキー → カード番号（じぶんの行の link をたどる linkKey）
+  LOOSE_TO={};ITEMS.forEach(it=>{if(it.fixNo&&it.cardId)LOOSE_TO['HX:'+it.id]=it.cardId});
   // 追加したQR
   const addedFor={},addedFree=[];
   const cardOnly=[];
@@ -1428,7 +1434,7 @@ function build(){
     const it={id:'mine:'+a.id,addId:a.id,src:'mine',sec:a.series||'そのほか',name:a.name,coord:a.coord,part:isC?'':a.part,who:isC?partWho(a.part):'',chara:a.chara,qa:ph?'':a.qr,qp:ph?a.qr.slice(4):'',isCard:isC,
       look:a.thumb||'',ch:!!a.ch,grp:a.group||''};
     ITEM_BY[it.id]=it;
-    if(a.link)(addedFor[a.link]=addedFor[a.link]||[]).push(it);else addedFree.push(it);
+    if(a.link){const lk=linkKey(a.link);(addedFor[lk]=addedFor[lk]||[]).push(it)}else addedFree.push(it);
   });
   const leftover=()=>{Object.values(addedFor).forEach(l=>addedFree.push(...l));Object.keys(addedFor).forEach(k=>delete addedFor[k])};
   // ひみつのアイプリのカードのうらQR（ファン資料）
@@ -1454,9 +1460,10 @@ function build(){
       ownIds:[id],cardQrs:cq,parts,cardArt:cq[0]&&!img&&hasArt(cq[0])?cq[0]:null});
   });
   // 公式の一覧にないひみつのカード（サイン入りなど）
-  Object.entries(himByCard).forEach(([cid,l])=>{if(officialIds.has(cid))return;const x=l[0];const m=META.h[cid]||{};
-    const parts=versePartsFor(x.coord||x.name,x.chara);parts.forEach(p=>usedVerse.add(p.id));
-    add({key:cid,series:'ひみつのアイプリ',group:x.sec,name:x.name,chara:x.chara,img:'',cardArt:hasArt(x)?x:null,rare:'',attr:m.a||'',chance:!!m.c,brand:m.b||x.brand||'',
+  // 17b 番号の表でつないだ ファン資料（META.extra）のカードは、キャラ・属性・メモを extra から
+  Object.entries(himByCard).forEach(([cid,l])=>{if(officialIds.has(cid))return;const x=l[0];const m=META.h[cid]||{},ex=META.extra.find(e=>e.id===cid)||{};
+    const parts=versePartsFor(x.coord||x.name,x.chara||ex.chara);parts.forEach(p=>usedVerse.add(p.id));
+    add({key:cid,series:'ひみつのアイプリ',group:x.sec,name:x.name||ex.name,chara:x.chara||ex.chara||'',note:ex.note||'',img:'',cardArt:hasArt(x)?x:null,rare:'',attr:m.a||ex.a||'',chance:!!(m.c||ex.c),brand:m.b||x.brand||'',
       ownIds:[cid],cardQrs:l.slice().sort((a,b)=>a.no<b.no?-1:1),parts})});
   // 公式の一覧にないプロモ・限定カード（ファンwikiより）
   const offByName={};COORDS.filter(c=>c.series==='ひみつのアイプリ').forEach(c=>{const k=norm(c.name)+'|'+baseChara(c.chara);(offByName[k]=offByName[k]||[]).push(c)});
@@ -1513,7 +1520,7 @@ function build(){
   leftover();
   // じぶんで追加したカード・QR（つなげる先がないもの）は、そのシリーズの「じぶんで追加」に
   const mc={};
-  cardOnly.forEach(a=>{if(a.link&&COORD_BY[a.link]){const c=COORD_BY[a.link];if(!c.img&&!c.cardImg)c.cardImg=a.thumb;return}
+  cardOnly.forEach(a=>{if(a.link&&COORD_BY[linkKey(a.link)]){const c=COORD_BY[linkKey(a.link)];if(!c.img&&!c.cardImg)c.cardImg=a.thumb;return}
     const k=serKey(a.series)+'|'+norm(a.coord||a.name||a.id);(mc[k]=mc[k]||{l:[],cards:[]}).cards.push(a)});
   addedFree.forEach(x=>{const k=serKey(x.sec)+'|'+norm(x.coord||x.name||x.id);(mc[k]=mc[k]||{l:[],cards:[]}).l.push(x)});
   Object.entries(mc).forEach(([k,g])=>{const a=g.cards[0],x=g.l[0]||{};const ser=k.split('|')[0];
@@ -1527,13 +1534,27 @@ function build(){
   (S.added||[]).forEach(a=>{if(!a.ch||!a.link)return;const c=COORD_BY[a.link]||COORD_BY[COORD_OF_ITEM[a.link]];if(c)c.chance=true});
   // 公式サイトに絵がないカード（シークレット・パラレル・グミなど）は、中古カード店の画像で
   COORDS.forEach(c=>{if(c.img||c.cardImg)return;const u=META.hImg[c.key]||META.oImg[c.key];if(u)c.img=u});
-  // コーデ画面で「絵をかえる」でえらんだ絵（いちばん優先）
-  (S.added||[]).forEach(a=>{if(a.part!=='絵'||!a.thumb||!a.link)return;const c=COORD_BY[a.link];if(c)c.myPic=a.thumb});
+  // コーデ画面で「画像変更」でえらんだ絵（いちばん優先）
+  (S.added||[]).forEach(a=>{if(a.part!=='絵'||!a.thumb||!a.link)return;const c=COORD_BY[linkKey(a.link)];if(c)c.myPic=a.thumb});
   applyLooks();
   officialGroups();
   inferCharas();
   learnCharas();
 }
+// 17b 番号の表で公式のカードにつないだ QR：前の「番号なし」のコーデ（HX:アイテムID）につけた記録を、公式のカードへうつす
+//   （もってる・お気に入り・タグ・名前など。公式のほうにもう書いてあるものは公式のほうをのこす。タグ・曲はあわせる）。画像変更は LOOSE_TO でたどる
+//   pull()（サーバーから記録を読んだあと）だけで呼ぶ（古いキャッシュでうわ書きしない）。公式のほうの保存がおわってから HX: のほうを消す
+let LOOSE_TO={};
+const linkKey=k=>LOOSE_TO[k]||k;
+function moveLoose(){let mv=false;
+  Object.entries(LOOSE_TO).forEach(([o,k])=>{if(!COORD_BY[k])return;
+    const a=S.items[o];if(a){const b=st(k),m={...a,...b};['tags','songs'].forEach(f=>{if(a[f]||b[f])m[f]=[...new Set([...(b[f]||[]),...(a[f]||[])])]});
+      S.items[k]=m;write('i'+k,...(DB.v===2?['saveCardV2',k,m]:['saveItem',k,legacyEncode(m)])).then(()=>setState(o,Object.fromEntries(Object.keys(a).map(f=>[f,undefined])))).catch(()=>{});mv=true}
+    if(S.counts[o]){const n=Math.max(cnt(k),S.counts[o]),i=ownInfo(COORD_BY[k])[k]||{};S.counts[k]=n;delete S.counts[o];
+      pendingCounts[k]={n,series:i.series||'',name:i.name||'',group:i.group||''};pendingCounts[o]={n:0,series:'',name:'',group:''};mv=true}});
+  if(Object.keys(pendingCounts).length){clearTimeout(countTimer);countTimer=setTimeout(flushCounts,700)}
+  if(mv)refresh()}
+
 // ㉛ キャラのないコーデに、キャラをつなぐ：①（サイン）（パラレル）は元のコーデと同じ ②名前にキャラの名前が1人だけ入っていればそのキャラ ③色ちがいのなかまが全部同じキャラならそのキャラ
 function inferCharas(){
   const empty=c=>!c.chara;
@@ -1979,7 +2000,7 @@ function bindLongPick(box){
 }
 function groupAll(b){const g=b.dataset.g,l=shown.filter(c=>c.group===g&&c.ownIds.length);const on=!l.every(owned);
   const m={},info={};l.forEach(c=>{c.ownIds.forEach(id=>m[id]=on?Math.max(1,cnt(id)):0);Object.assign(info,ownInfo(c))});setCounts(m,info);toast(on?`${l.length}こを「もってる」にしました`:`${l.length}こを外しました`)}
-const coordOf=id=>COORD_BY[id]||COORD_BY[COORD_OF_ITEM[id]];
+const coordOf=id=>COORD_BY[linkKey(id)]||COORD_BY[COORD_OF_ITEM[id]];
 const listCoords=l=>{const seen=new Set();return (l.items||[]).map(coordOf).filter(c=>c&&!seen.has(c.key)&&seen.add(c.key))};
 // フレンドカード（カードのうらのQR＝フレカ）があるコーデ。㉚ 絵だけで入れたカード（QR なし）も、あとから QR を足せるように入れる
 const isFriendCard=c=>!!backQrOf(c)||qrs(c).some(q=>hasQr(q)&&partBase(q.part||'')==='カード')||(!!c.addCard&&!qrs(c).length&&c.series!=='マイコーデ');
@@ -2504,7 +2525,7 @@ function famBase(c){const n=relName(c);if(!n)return '';
 // 真ん中の絵のうち、じぶんで入れたもの（画像変更・カードの写真）の行
 // 17a 公式のカード（カードうらの QR なし）と同じ名前の「番号なし」のカード（QR あり）。公式のコーデ画面から1タップで開く
 const looseTwins=c=>{if(c.loose||c.series!=='ひみつのアイプリ'||c.cardQrs.some(hasQr))return [];const k=norm(c.name);return k?COORDS.filter(x=>x.loose&&x.series===c.series&&norm(x.name)===k):[]};
-const picIdOf=c=>{const r=(S.added||[]).find(a=>a.part==='絵'&&a.link===c.key);return r?r.id:(c.addCard||'')};
+const picIdOf=c=>{const r=(S.added||[]).find(a=>a.part==='絵'&&linkKey(a.link)===c.key);return r?r.id:(c.addCard||'')};
 function fcCoords(){
   const l=myCharas();
   return (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc'&&String(a.coord||'').trim()).map(a=>{
@@ -2514,7 +2535,7 @@ function fcCoords(){
   });
 }
 const allRelPool=()=>COORDS.filter(x=>x&&x.key&&x.series!==CHARA_SER).concat(fcCoords());
-// 11g：同じアイテム（同じ QR）を使っているカード。マイコーデ（コーデを作る・画像からたす）は公式のアイテムと同じ QR になる
+// 11g：同じアイテム（同じ QR）を使っているカード。マイコーデ（コーデを作る・画像から追加）は公式のアイテムと同じ QR になる
 const itemKeyOf=it=>{const v=it&&(it.qa||(it.q?'Q:'+it.q:'')||(it.qp?'P:'+it.qp:''));return v?String(v).replace(/^IMG:/,''):''};
 let ITX=null,ITX_N='';
 function itemIndex(){const n=COORDS.length+'|'+((S.added||[]).length);if(ITX&&ITX_N===n)return ITX;const m=new Map();
@@ -3091,7 +3112,7 @@ function openAdd(ctx){
   const o={series:c?(c.series==='マイコーデ'?'マイコーデ':SER_OF[c.series]||'そのほか'):(ctx.series==='マイコーデ'?'マイコーデ':SER_OF[ctx.series]||'おねがいアイプリ'),name:item?(item.name||''):(c?nameOf(c):''),coord:c?(c.name||''):'',
     chara:c?baseChara(c.chara):String(ctx.chara||''),link:item?item.id:(c?c.key:''),photo:'',thumb:'',thumbFrom:'',group:'',ch:false,qrs:[]};
   // QRをつける先のコーデ（コーデの画面から開いたとき、または「カードとつなげる」でえらんだとき）
-  const tgt=()=>c||(o.link&&COORD_BY[o.link])||null;
+  const tgt=()=>c||(o.link&&COORD_BY[linkKey(o.link)])||null;
   // じぶんで組み合わせた「マイコーデ」：どのコーデにもつなげず、QRを何こでも1まいの絵といっしょに保存
   const isMy=()=>o.series==='マイコーデ'&&!item&&(!c||c.series==='マイコーデ');
   // マイコーデの名前：マイコーデ1、2…（いま入っている数の次）
@@ -3135,7 +3156,7 @@ function openAdd(ctx){
   const draw=()=>{
     const chs=CHARA_BY[o.series]||[];
     const cands=!c&&cq.trim()?COORDS.filter(x=>!x.loose&&(x.name+x.chara+(x.key.indexOf(':')<0?x.key:'')).includes(cq.trim())).slice(0,30):[];
-    const linked=!c&&o.link&&COORD_BY[o.link];
+    const linked=!c&&o.link&&COORD_BY[linkKey(o.link)];
     const t=tgt(),opts=isMy()?[...ALL_QP,'アイテム']:ALL_QP;
     const left=o.qrs.filter(q=>!q.part).length;
     const keepY=$('scrim').classList.contains('open')&&$('afile')?$('sheet').scrollTop:0;
@@ -3303,7 +3324,7 @@ function openAdd(ctx){
 // ==== src/js/18-added-trash.js：画像変更・「ついか」のなかみ（新規・編集した公式・変更をリセット）・ごみ箱（入れる・もどす・すてる）・QR クリーニング・ページぜんたいの2本指の拡大止め（gesturestart・touchmove）・えらぶバーのボタン ====
 // 画像変更：コーデの絵（一覧とコーデ画面）をあとからかえる。QRとは別の行（part＝絵）でドライブの表に保存する
 async function changePic(c,f){
-  const old=(S.added||[]).find(a=>a.part==='絵'&&a.link===c.key);
+  const old=(S.added||[]).find(a=>a.part==='絵'&&linkKey(a.link)===c.key);
   const go=async()=>{
     try{toast('画像を保存しています…');const im=await readImage(f),th=smallPic(im);if(!th){toast('この画像は使えませんでした');return}
       const pay={series:'',name:nameOf(c)||c.name||'',coord:c.name||'',part:'絵',chara:'',link:c.key,qr:'',photo:'',thumb:th,group:'',ch:false};
@@ -3324,7 +3345,7 @@ async function changePic(c,f){
 // ⑫ も前のとおり、ここから えらんで まとめてごみ箱へ入れられる
 const isNewCard=c=>!!c&&/^MC:/.test(c.key||'');
 // じぶんで入れた絵の行（「画像変更」の絵・公式カードにつないだカードの写真）を、つないだ先の key ごとに
-function picRowsBy(){const m={};(S.added||[]).forEach(a=>{if(!a.link||isCharaRow(a))return;if(a.part==='絵'||(!a.qr&&a.thumb))(m[a.link]=m[a.link]||[]).push(a)});return m}
+function picRowsBy(){const m={};(S.added||[]).forEach(a=>{if(!a.link||isCharaRow(a))return;if(a.part==='絵'||(!a.qr&&a.thumb)){const k=linkKey(a.link);(m[k]=m[k]||[]).push(a)}});return m}
 // 公式カードへの じぶんの変更：qr＝足したQRの数・pic＝画像変更・name＝名前変更・chara＝キャラ変更。ids＝ごみ箱へ入れる行（QR・絵）。なければ null
 function editsOf(c,pics){if(!c||isNewCard(c)||c._fc||c.series===CHARA_SER)return null;
   const q=qrs(c).filter(x=>x.addId),p=(pics||picRowsBy())[c.key]||[],s=st(c.key);
@@ -3482,7 +3503,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-11n';
+const APP_VER='2026-12-12a';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

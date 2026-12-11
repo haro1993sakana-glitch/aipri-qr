@@ -1,7 +1,7 @@
 // ==== src/js/18-added-trash.js：画像変更・「ついか」のなかみ（新規・編集した公式・変更をリセット）・ごみ箱（入れる・もどす・すてる）・QR クリーニング・ページぜんたいの2本指の拡大止め（gesturestart・touchmove）・えらぶバーのボタン ====
 // 画像変更：コーデの絵（一覧とコーデ画面）をあとからかえる。QRとは別の行（part＝絵）でドライブの表に保存する
 async function changePic(c,f){
-  const old=(S.added||[]).find(a=>a.part==='絵'&&a.link===c.key);
+  const old=(S.added||[]).find(a=>a.part==='絵'&&linkKey(a.link)===c.key);
   const go=async()=>{
     try{toast('画像を保存しています…');const im=await readImage(f),th=smallPic(im);if(!th){toast('この画像は使えませんでした');return}
       const pay={series:'',name:nameOf(c)||c.name||'',coord:c.name||'',part:'絵',chara:'',link:c.key,qr:'',photo:'',thumb:th,group:'',ch:false};
@@ -22,7 +22,7 @@ async function changePic(c,f){
 // ⑫ も前のとおり、ここから えらんで まとめてごみ箱へ入れられる
 const isNewCard=c=>!!c&&/^MC:/.test(c.key||'');
 // じぶんで入れた絵の行（「画像変更」の絵・公式カードにつないだカードの写真）を、つないだ先の key ごとに
-function picRowsBy(){const m={};(S.added||[]).forEach(a=>{if(!a.link||isCharaRow(a))return;if(a.part==='絵'||(!a.qr&&a.thumb))(m[a.link]=m[a.link]||[]).push(a)});return m}
+function picRowsBy(){const m={};(S.added||[]).forEach(a=>{if(!a.link||isCharaRow(a))return;if(a.part==='絵'||(!a.qr&&a.thumb)){const k=linkKey(a.link);(m[k]=m[k]||[]).push(a)}});return m}
 // 公式カードへの じぶんの変更：qr＝足したQRの数・pic＝画像変更・name＝名前変更・chara＝キャラ変更。ids＝ごみ箱へ入れる行（QR・絵）。なければ null
 function editsOf(c,pics){if(!c||isNewCard(c)||c._fc||c.series===CHARA_SER)return null;
   const q=qrs(c).filter(x=>x.addId),p=(pics||picRowsBy())[c.key]||[],s=st(c.key);

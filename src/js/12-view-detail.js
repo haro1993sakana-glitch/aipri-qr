@@ -67,7 +67,7 @@ function famBase(c){const n=relName(c);if(!n)return '';
 // 真ん中の絵のうち、じぶんで入れたもの（画像変更・カードの写真）の行
 // 17a 公式のカード（カードうらの QR なし）と同じ名前の「番号なし」のカード（QR あり）。公式のコーデ画面から1タップで開く
 const looseTwins=c=>{if(c.loose||c.series!=='ひみつのアイプリ'||c.cardQrs.some(hasQr))return [];const k=norm(c.name);return k?COORDS.filter(x=>x.loose&&x.series===c.series&&norm(x.name)===k):[]};
-const picIdOf=c=>{const r=(S.added||[]).find(a=>a.part==='絵'&&a.link===c.key);return r?r.id:(c.addCard||'')};
+const picIdOf=c=>{const r=(S.added||[]).find(a=>a.part==='絵'&&linkKey(a.link)===c.key);return r?r.id:(c.addCard||'')};
 function fcCoords(){
   const l=myCharas();
   return (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc'&&String(a.coord||'').trim()).map(a=>{
@@ -77,7 +77,7 @@ function fcCoords(){
   });
 }
 const allRelPool=()=>COORDS.filter(x=>x&&x.key&&x.series!==CHARA_SER).concat(fcCoords());
-// 11g：同じアイテム（同じ QR）を使っているカード。マイコーデ（コーデを作る・画像からたす）は公式のアイテムと同じ QR になる
+// 11g：同じアイテム（同じ QR）を使っているカード。マイコーデ（コーデを作る・画像から追加）は公式のアイテムと同じ QR になる
 const itemKeyOf=it=>{const v=it&&(it.qa||(it.q?'Q:'+it.q:'')||(it.qp?'P:'+it.qp:''));return v?String(v).replace(/^IMG:/,''):''};
 let ITX=null,ITX_N='';
 function itemIndex(){const n=COORDS.length+'|'+((S.added||[]).length);if(ITX&&ITX_N===n)return ITX;const m=new Map();
