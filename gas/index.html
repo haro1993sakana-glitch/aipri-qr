@@ -122,13 +122,40 @@
   /* 12b 絵のすぐ下の「絵をかえる」・ごみ箱 */
   .cimgw{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
   .trashbox{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;margin-bottom:10px}
-  .trow{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:6px 10px;background:var(--paper);text-align:left;font:inherit;color:var(--ink)}
-  .trow[aria-pressed="true"]{background:#FFEAF3;box-shadow:inset 0 0 0 2px var(--accent)}
-  .trow img,.trow i{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#fff;flex:none}
-  .trow .tl{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .trow small{color:var(--mute);font-size:11px}
-  .trow .tchk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--rule);flex:none;color:transparent}
-  .trow .tchk svg.i{width:14px;height:14px}.trow[aria-pressed="true"] .tchk{background:var(--accent);color:#fff;box-shadow:none}
+  /* 25a ごみ箱の行：［○ えらぶ（44px）］［サムネ 52px・名前・種類・日時・所属 ＝ タップで なかみ］ */
+  .trow{display:flex;align-items:center;gap:2px;border-radius:14px;padding:3px 6px 3px 0;background:var(--paper);color:var(--ink)}
+  .trow.on{background:#FFEAF3;box-shadow:inset 0 0 0 2px var(--accent)}
+  .trow .tchk{width:44px;height:52px;border:0;background:none;display:grid;place-items:center;flex:none;color:transparent;padding:0}
+  .trow .tchk svg.i{width:24px;height:24px;padding:4px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #CDBFDC;background:#fff;box-sizing:border-box}
+  .trow.on .tchk{color:#fff}.trow.on .tchk svg.i{background:var(--accent);box-shadow:none}
+  .tpv{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px 0;text-align:left;font:inherit;color:inherit}
+  .tpv>svg.i{width:16px;height:16px;color:var(--mute);flex:none}
+  .tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .tb b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb .tm{display:flex;align-items:center;gap:6px;min-width:0}
+  .tb small{color:var(--mute);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb .tmy{color:#6B4FA8;font-weight:700}
+  .tth{position:relative;width:52px;height:52px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px var(--rule);overflow:hidden;display:grid;place-items:center;flex:none}
+  .tth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+  .tth img.tq{object-fit:contain;padding:4px;box-sizing:border-box;image-rendering:pixelated}
+  .tth svg.i{width:22px;height:22px;color:var(--mute)}
+  .tth .ph{position:absolute;inset:0;display:grid;place-items:center}
+  .tkind{flex:none;font-size:10.5px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;background:#EEE8F6;color:#5E4F70}
+  .tkind.k-my{background:#EDE4FF;color:#6B3FC9}.tkind.k-fc{background:#E1F0FF;color:#1F67B5}.tkind.k-save{background:#ECECEC;color:#555}
+  .tkind.k-pic{background:#FFEBD9;color:#B4570B}.tkind.k-qr{background:#DDF5E8;color:#17804A}.tkind.k-new{background:#FFE3EF;color:#C2266F}
+  /* なかみ（openTrashItem）・完全に消す前（askPurge） */
+  .tvh{overflow-wrap:anywhere}
+  .tvpics{display:flex;justify-content:center;align-items:center;gap:12px;margin:4px 0 12px}
+  .tth.big{width:150px;height:150px;border-radius:14px}.tth.big img{object-position:50% 15%}.tth.big svg.i{width:40px;height:40px}
+  .tvq{width:150px;height:150px;object-fit:contain;padding:8px;box-sizing:border-box;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule);image-rendering:pixelated}
+  .tinfo{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 10px;font-size:13px;align-items:center}
+  .tinfo dt{color:var(--mute);font-weight:700}.tinfo dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+  .trnote{margin:6px 0 4px;padding:9px 12px;border-radius:12px;background:#F3EEFF;font-size:13px;line-height:1.6;color:var(--ink)}
+  .trnote b{color:#6B3FC9}
+  .tpl{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+  .tpi{display:flex;align-items:center;gap:10px}.tpi>span{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+  .tpi b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .tgone{display:flex;align-items:center;gap:6px;margin:8px 0 2px;color:#C9264C;font-weight:800;font-size:14px}.tgone svg.i{width:18px;height:18px}
   .minebar{margin:0 0 10px}
   .tools .fbtn{white-space:nowrap;min-width:0}
   #zoom .zng{flex-wrap:wrap;gap:6px;max-width:440px}
@@ -2483,7 +2510,7 @@ function editFc(ch,row,preChara,lockChara){
       if($('fcw'))$('fcw').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();o.chara=o.chara===b.dataset.v?'':b.dataset.v;draw()};
       if($('fcwx'))$('fcwx').oninput=e=>{const v=e.target.value.trim();o.chara=v;$('sheet').querySelectorAll('#fcw .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))};
       if($('fcc'))$('fcc').onclick=closeSheet;
-      if($('fcdel'))$('fcdel').onclick=()=>{closeSheet();deleteAdded([row.id])};
+      if($('fcdel'))$('fcdel').onclick=()=>{keep();askTrash('このWebフレンドコードを ごみ箱に入れる？',row.thumb||qrDataUrl(row.qr),[row.id],()=>editFc(ch,row,preChara,lockChara))};   // 25a 消す前に 確認（セーブデータは消えない）
       $('fcok').onclick=async()=>{if(!o.qr||busy)return;keep();busy=true;draw();
         const accMatch=accs.find(x=>x.name===o.chara);
         const saveName=accMatch?accMatch.name:(row&&row.name?row.name:(accs[0]&&accs[0].name)||o.chara||'マイキャラ');
@@ -2816,7 +2843,7 @@ function renderView(){
   $('vsong').onclick=()=>editSongs(c);
   if($('vreset'))$('vreset').onclick=()=>askReset(c);
   $('view').querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{shown=twins.slice();openView(+b.dataset.tw)});
-  if($('vtrash'))$('vtrash').onclick=()=>askTrash('このカードを ごみ箱に入れる？',coordImg(c),addedIdsOf([c]),null,closeView);
+  if($('vtrash'))$('vtrash').onclick=()=>askTrash(c.series==='マイコーデ'?'このマイコーデを ごみ箱に入れる？':'このカードを ごみ箱に入れる？',coordImg(c),addedIdsOf([c]),null,closeView);
   $('view').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAdd({coord:c,item:ITEM_BY[b.dataset.add]}));
   bindTodayBtn($('vtoday'),c.key,()=>ic('pin'));   // 19a きょう使う（この端末だけ）。23a 絵だけのボタン（ON は色で）
   $('vfav').onclick=()=>{const v=!cstate(c).fav;setC(c,{fav:v});toast(v?'お気に入りに入れました':'お気に入りから外しました')};
@@ -2824,9 +2851,10 @@ function renderView(){
   $('vnext').onclick=()=>{if(cur<shown.length-1){U.vkey=shown[cur+1].key;renderView();$('view').scrollTop=0}};
 }
 // ==== src/js/13-sheets-zoom.js：ごみ箱の確認（askTrash）・絵を大きく・QR 拡大（#zoom）・シート・まとめて（doBulk）・曲（editSongs） ====
-// 14a ごみ箱に入れる前の確認（1回だけ）。コーデ画面の QR・絵・カードで共通。やめる＝onNo、入れた＝onDone のあと deleteAdded
-function askTrash(ttl,pic,ids,onNo,onDone){if(!ids.length)return;
-  sheet(`<h3>${esc(ttl)}</h3>${pic?`<div class="trpic"><img src="${esc(pic)}" alt="" referrerpolicy="no-referrer"></div>`:''}<p class="hint" style="text-align:center">図鑑の「ついか」→ ごみ箱 から もどせます。</p>
+// 14a ごみ箱に入れる前の確認（1回だけ）。コーデ画面の QR・絵・カード・Webフレンドコードで共通。やめる＝onNo、入れた＝onDone のあと deleteAdded
+// 25a 説明は 入れる行の種類で かえる（trashNote：マイコーデは「もとのカードやパーツのQRは消えません」など）
+function askTrash(ttl,pic,ids,onNo,onDone){if(!ids.length)return;const note=trashNote(ids);
+  sheet(`<h3>${esc(ttl)}</h3>${pic?`<div class="trpic"><img src="${esc(pic)}" alt="" referrerpolicy="no-referrer"></div>`:''}${note?`<p class="trnote">${note}</p>`:''}${/もどせます/.test(note)?'':'<p class="hint" style="text-align:center">右上の ごみ箱から もどせます。</p>'}
     <div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">${ic('trash')}ごみ箱へ</button></div>`,()=>{
     $('dn').onclick=()=>{closeSheet();if(onNo)onNo()};
     $('dy').onclick=()=>{const back=$('view').classList.contains('open')?U.vkey:'';closeSheet();if(onDone)onDone();deleteAdded(ids,back)}})}
@@ -2837,7 +2865,7 @@ function picBtns(c,id,del=true){const pid=del?ownPicId(c):'';
   return `<label class="ok picbtn" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('camera')}画像変更<input type="file" accept="image/&#42;" id="${id}" hidden></label>
     ${pid?`<button class="picbtn" id="${id}x">${ic('undo')}画像だけ消す（${c.img||c.cardArt?'公式の画像にもどす':'画像なしにもどす'}）</button>`:''}`}
 function bindPicBtns(c,id,src,back){$(id).onchange=e=>{const f=e.target.files[0];closeSheet();if(f)changePic(c,f)};
-  if($(id+'x'))$(id+'x').onclick=()=>askTrash('この画像を ごみ箱に入れる？'+(c.img||c.cardArt?'（公式の画像にもどります）':''),src||coordImg(c),[ownPicId(c)],back)}
+  if($(id+'x'))$(id+'x').onclick=()=>askTrash('この画像を ごみ箱に入れる？',src||coordImg(c),[ownPicId(c)],back)}
 function openBigPic(c,src,own){
   sheet(`<div class="bigpic"><img src="${esc(src)}" alt=""></div>
     <div class="picbtns">${picBtns(c,'bpf',own)}<button id="bpc">とじる</button></div>`,()=>{
@@ -3602,23 +3630,100 @@ function renderTrTop(){const b=$('trtop');if(!b)return;const n=(S.trashRows||[])
   b.setAttribute('aria-label',n?'ごみ箱（'+n+'こ）':'ごみ箱');
   b.innerHTML=ic('trash')+(n?`<span class="n">${n>99?'99+':n}</span>`:'')}
 $('trtop').onclick=openTrash;
-const rowPic=a=>a.thumb||(isPhotoQr(a.qr)?a.qr.slice(4):(a.qr?qrDataUrl(a.qr):''));
-const rowLabel=a=>[a.coord||a.name,a.part&&a.part!=='絵'?partLabel(a.part):(a.part==='絵'?'画像':''),a.series].filter(Boolean).join('・')||'QR';
+// 25a ごみ箱の行の 種類（何のデータか）：行そのもの（S.added・S.trashRows）と COORD_BY だけで決める（新しい記録は ふやさない）
+//  my＝マイコーデ（組み合わせ。もとのカード・パーツの QR は のこる）、fc＝Webフレンドコード、save＝セーブデータ、pic＝変更した画像（part＝絵）、
+//  qr＝公式カードに 追加した QR、new＝じぶんで追加したカード（の QR・絵）
+const TR_KIND={my:'マイコーデ',fc:'Webフレンドコード',save:'セーブデータ',pic:'変更した画像',qr:'追加したQR',new:'新規カード'};
+const trRow=id=>(S.added||[]).find(a=>a.id===id)||(S.trashRows||[]).find(a=>a.id===id)||null;
+const trCoord=a=>!a||!a.link?null:COORD_BY[linkKey(a.link)]||COORD_BY[COORD_OF_ITEM[a.link]]||null;   // つないだ先のコーデ（公式・じぶんのカード）
+const trOfficial=a=>{const c=trCoord(a);return c&&!isNewCard(c)&&c.series!=='マイコーデ'&&c.series!==CHARA_SER?c:null};
+function trKind(a){if(isCharaRow(a))return kindOf(a)==='fc'?'fc':'save';
+  if(a.series==='マイコーデ')return 'my';
+  if(a.part==='絵'||(!a.qr&&a.thumb&&a.link))return 'pic';
+  return trOfficial(a)?'qr':'new'}
+// マイコーデの行の もとの パーツ（QR が同じ 公式のアイテム。mixQr の ぎゃく）
+function trItemOf(a){const q=String(a.qr||'');if(!q)return null;const png='IMG:data:image/png;base64,';
+  return ITEMS.find(x=>x.src!=='mine'&&(q.startsWith(png)?x.q===q.slice(png.length):isPhotoQr(q)?'IMG:'+x.qp===q:x.qa===q))||null}
+const trQrSrc=a=>isPhotoQr(a.qr)?a.qr.slice(4):(a.qr?qrDataUrl(a.qr):'');
+// サムネ：その行の絵 → マイコーデは もとのパーツの絵 → つないだコーデの絵 → QR。アイテムの絵が まだなら あとで入る（img[data-ai]・patchThumbs）
+function trPicOf(a){const k=trKind(a);let u=a.thumb||'',wait='';
+  if(!u&&k==='my'){const it=trItemOf(a);if(it){u=art(it);if(!u&&it.ht&&it.ht!==1)wait=it.id}}
+  if(!u&&k!=='my'){const c=trCoord(a);if(c){try{u=coordImg(c)}catch(e){}}}
+  return {u,wait}}
+// big＝なかみの大きい絵（QR は となりに 別に出すので、絵がないときは 出さない）
+function trThumb(a,big){const {u,wait}=trPicOf(a),qu=big?'':trQrSrc(a);if(big&&!u&&!wait)return '';
+  const ph=qu?`<img src="${esc(qu)}" alt="" class="tq">`:ic(big?'cards':'qr');
+  return `<span class="tth${big?' big':''}">${u?`${ph}<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:
+    wait?`<img data-ai="${esc(wait)}" alt="" style="display:none"><span class="ph">${ph}</span>`:ph}</span>`}
+// 名前と 所属（シリーズ・コーデ・キャラ・パーツ）
+function trInfo(a){const k=trKind(a),c=trCoord(a);
+  const name=k==='fc'?(String(a.coord||'').trim()||'なまえなし'):k==='save'?(a.name||'マイキャラ'):(c&&(nameOf(c)||c.name))||a.coord||a.name||'名前なし';
+  const ser=isCharaRow(a)?'マイキャラ':serLabel(a.series||(c&&c.series)||'');
+  const chara=k==='fc'?fcWho(a):(a.chara||(c&&c.chara)||'');
+  const part=k==='my'||k==='qr'||k==='new'?(a.part&&a.part!=='絵'?partLabel(a.part):''):'';
+  return {k,c,name,ser,chara,part}}
+function trNote(a,long){const {k,c}=trInfo(a);
+  if(k==='my')return long?'このコーデの組み合わせだけです。<b>もとのカードやパーツのQRは消えません。</b>':'組み合わせのみ（元パーツは残ります）';
+  if(k==='fc')return 'セーブデータは そのままです。';
+  if(k==='pic')return c&&!isNewCard(c)&&(c.img||c.cardArt)?'自分で変えた画像です。いまは 公式の画像に もどっています（カードやQRは そのまま）。':'自分で変えた画像です（カードやQRは そのまま）。';
+  if(k==='qr')return `公式のカード${c?'「'+esc(nameOf(c)||c.name)+'」':''}に 自分で追加したQRです。公式のカード情報は 消えません。`;
+  if(k==='new')return '自分で追加したカードの なかみです。もどすと 一覧に もどります。';
+  return ''}
+// 消した日時（12/12 10:30）
+const trWhen=t=>{if(!t)return '';const d=new Date(t),p=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())};
+const trChip=k=>`<span class="tkind k-${k}">${TR_KIND[k]}</span>`;
+// 25a ごみ箱に入れる前の説明（askTrash）：入れる行の種類で かえる。まぜて入れるときは まとめた言い方
+function trashNote(ids){const rows=ids.map(trRow).filter(Boolean);if(!rows.length)return '';
+  const ks=[...new Set(rows.map(trKind))];
+  if(ks.length>1)return 'えらんだものを ごみ箱に入れます。<b>もとの公式カードや パーツのQRは消えません。</b>';
+  const k=ks[0];let whole=true;   // マイコーデ・新規カードだけ「カードまるごとか」を見る（COORDS をぜんぶ見るので ほかの種類では しない）
+  if(k==='my'||k==='new'){const c=COORDS.find(x=>addedIdsOf([x]).includes(rows[0].id));whole=!c||addedIdsOf([c]).every(id=>ids.includes(id))}
+  if(k==='my')return (whole?'このコーデの組み合わせだけを ごみ箱に入れます。':'このパーツを マイコーデから はずして ごみ箱に入れます。')+'<b>もとのカードやパーツのQRは消えません。</b>';
+  if(k==='fc')return 'このWebフレンドコードを ごみ箱に入れます。（セーブデータは消えません）';
+  if(k==='pic'){const pc=trCoord(rows[0]);return '自分で変えた画像だけを ごみ箱に入れます。'+(pc&&!isNewCard(pc)&&(pc.img||pc.cardArt)?'（公式の画像にもどります／カードやQRは消えません）':'（カードやQRは消えません）')}
+  if(k==='qr')return (rows.length>1?'自分で追加したQRだけを':'自分で追加したこのQRだけを')+' ごみ箱に入れます。（公式のカード情報は消えません）';
+  if(k==='new')return (whole?'自分で追加したこのカードを':'自分で追加したこのQRを')+' ごみ箱に入れます。（ごみ箱から もどせます）';
+  return ''}
+// 25a ごみ箱：行は ［○ えらぶ］＋［サムネ・名前・種類・日時・所属 ＝ タップで なかみ（openTrashItem）］。えらんで まとめて もどす・完全に消す
 function openTrash(){const rows=S.trashRows||[],m=trashMap(),sel=new Set();
-  const day=t=>{if(!t)return'';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
   sheet(`<h3>ごみ箱 <small style="color:var(--mute);font-size:13px">${rows.length}こ</small></h3>
-    ${rows.length?`<p class="hint" style="margin:0 0 8px">消したQR・カードです。えらんで「もとにもどす」か「完全に消す」。</p>
-    <div class="trashbox" id="trashbox">${rows.map(a=>`<button class="trow" data-id="${esc(a.id)}" aria-pressed="false"><span class="tchk">${ic('check')}</span>${rowPic(a)?`<img src="${esc(rowPic(a))}" alt="">`:'<i></i>'}<span class="tl">${esc(rowLabel(a))}</span><small>${day(m[a.id])}</small></button>`).join('')}</div>
+    ${rows.length?`<p class="hint" style="margin:0 0 8px">○ で えらんで まとめて もどす・消す。タップで なかみを見る。</p>
+    <div class="trashbox" id="trashbox">${rows.map(a=>{const f=trInfo(a),sub=[f.ser,f.part,f.chara].filter(Boolean).join('・');
+      return `<div class="trow" data-id="${esc(a.id)}"><button class="tchk" aria-pressed="false" aria-label="${esc(f.name)}を えらぶ">${ic('check')}</button>
+      <button class="tpv" aria-label="${esc(f.name)}（${TR_KIND[f.k]}）の なかみを見る">${trThumb(a)}<span class="tb"><b>${esc(f.name)}</b><span class="tm">${trChip(f.k)}<small>${trWhen(m[a.id])}</small></span>${sub?`<small class="tsub">${esc(sub)}</small>`:''}${f.k==='my'?`<small class="tmy">${trNote(a)}</small>`:''}</span>${ic('next')}</button></div>`}).join('')}</div>
     <div class="row"><button id="tall">ぜんぶえらぶ</button><button id="tback" disabled>もとにもどす</button></div>
     <div class="row"><button id="tc">とじる</button><button class="ok danger" id="tpurge" disabled>完全に消す</button></div>`
     :`<div class="empty" style="padding:20px 0"><b>ごみ箱はからっぽです</b></div><div class="row"><button id="tc">とじる</button></div>`}`,()=>{
     $('tc').onclick=closeSheet;if(!rows.length)return;
     const sync=()=>{$('tback').disabled=$('tpurge').disabled=!sel.size;$('tback').textContent=sel.size?'もとにもどす（'+sel.size+'）':'もとにもどす';
-      $('trashbox').querySelectorAll('.trow').forEach(b=>b.setAttribute('aria-pressed',sel.has(b.dataset.id)))};
-    $('trashbox').onclick=e=>{const b=e.target.closest('.trow');if(!b)return;const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);sync()};
+      $('trashbox').querySelectorAll('.trow').forEach(r=>{const on=sel.has(r.dataset.id);r.classList.toggle('on',on);r.querySelector('.tchk').setAttribute('aria-pressed',on)})};
+    $('trashbox').onclick=e=>{const r=e.target.closest('.trow');if(!r)return;const id=r.dataset.id;
+      if(e.target.closest('.tchk')){sel.has(id)?sel.delete(id):sel.add(id);sync();return}
+      if(e.target.closest('.tpv'))openTrashItem(id)};
     $('tall').onclick=()=>{if(sel.size===rows.length)sel.clear();else rows.forEach(a=>sel.add(a.id));sync()};
     $('tback').onclick=()=>{const ids=[...sel];closeSheet();restoreTrash(ids)};
-    $('tpurge').onclick=()=>{const ids=[...sel];sheet(`<h3>${ids.length}こを完全に消しますか？</h3><p class="hint">完全に消すと、もとにもどせません。</p><div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">完全に消す</button></div>`,()=>{$('dn').onclick=openTrash;$('dy').onclick=()=>{$('dy').disabled=true;purgeAdded(ids)}})}})}
+    $('tpurge').onclick=()=>askPurge([...sel],openTrash)})}
+// 25a なかみ：大きい絵・QR・種類・所属・消した日時・説明。ここから もどす・完全に消す（完全に消すは 下に はなして置く）
+function openTrashItem(id){const a=(S.trashRows||[]).find(x=>x.id===id);if(!a){openTrash();return}
+  const f=trInfo(a),qu=trQrSrc(a),note=trNote(a,true);
+  const dl=[['種類',trChip(f.k)],['シリーズ',esc(f.ser)],['コーデ',f.k==='fc'||f.k==='save'?'':esc(f.name)],['キャラ',esc(f.chara)],['パーツ',esc(f.part)],['消した日',trWhen(trashMap()[id])]].filter(x=>x[1]);
+  sheet(`<h3 class="tvh">${esc(f.name)}</h3>
+    <div class="tvpics">${trThumb(a,true)}${qu?`<img class="tvq" src="${esc(qu)}" alt="QR">`:''}</div>
+    <dl class="tinfo">${dl.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    ${note?`<p class="trnote">${note}</p>`:''}
+    <div class="row"><button id="tvb">${ic('back')}ごみ箱</button><button class="ok" id="tvr">${ic('undo')}もとにもどす</button></div>
+    <button class="trashbtn" id="tvp">${ic('trash')}完全に消す</button>`,()=>{
+    $('tvb').onclick=openTrash;
+    $('tvr').onclick=()=>{restoreTrash([id]);openTrash()};
+    $('tvp').onclick=()=>askPurge([id],()=>openTrashItem(id))})}
+// 25a 完全に消す前の 確認（1回だけ）：サムネと名前・「もとに戻せません」。マイコーデは「もとのカード・パーツは残ります」も
+function askPurge(ids,back){const rows=(S.trashRows||[]).filter(a=>ids.includes(a.id));if(!rows.length)return;
+  const my=rows.some(a=>trKind(a)==='my');
+  sheet(`<h3>${rows.length>1?rows.length+'こを ':''}完全に消しますか？</h3>
+    <div class="tpl">${rows.slice(0,3).map(a=>{const f=trInfo(a);return `<div class="tpi">${trThumb(a)}<span><b>${esc(f.name)}</b>${trChip(f.k)}</span></div>`}).join('')}${rows.length>3?`<p class="hint" style="margin:2px 0 0">ほか ${rows.length-3}こ</p>`:''}</div>
+    <p class="tgone">${ic('trash')}完全に消すと、もとに戻せません。</p>${my?'<p class="trnote">マイコーデは 組み合わせだけ 消えます。<b>もとのカード・パーツは残ります。</b></p>':''}
+    <div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">完全に消す</button></div>`,()=>{
+    $('dn').onclick=back;$('dy').onclick=()=>{$('dy').disabled=true;purgeAdded(rows.map(a=>a.id))}})}
 // 12b QRクリーニング：写真のままのQRを白黒にして読みなおす。読めたら きれいなQR に、読めなければ白黒の絵におきかえる
 function imgFromSrc(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
 function smallBW(im,max){const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
@@ -3712,7 +3817,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-12h';
+const APP_VER='2026-12-12i';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

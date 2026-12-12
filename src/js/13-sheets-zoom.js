@@ -1,7 +1,8 @@
 // ==== src/js/13-sheets-zoom.js：ごみ箱の確認（askTrash）・絵を大きく・QR 拡大（#zoom）・シート・まとめて（doBulk）・曲（editSongs） ====
-// 14a ごみ箱に入れる前の確認（1回だけ）。コーデ画面の QR・絵・カードで共通。やめる＝onNo、入れた＝onDone のあと deleteAdded
-function askTrash(ttl,pic,ids,onNo,onDone){if(!ids.length)return;
-  sheet(`<h3>${esc(ttl)}</h3>${pic?`<div class="trpic"><img src="${esc(pic)}" alt="" referrerpolicy="no-referrer"></div>`:''}<p class="hint" style="text-align:center">図鑑の「ついか」→ ごみ箱 から もどせます。</p>
+// 14a ごみ箱に入れる前の確認（1回だけ）。コーデ画面の QR・絵・カード・Webフレンドコードで共通。やめる＝onNo、入れた＝onDone のあと deleteAdded
+// 25a 説明は 入れる行の種類で かえる（trashNote：マイコーデは「もとのカードやパーツのQRは消えません」など）
+function askTrash(ttl,pic,ids,onNo,onDone){if(!ids.length)return;const note=trashNote(ids);
+  sheet(`<h3>${esc(ttl)}</h3>${pic?`<div class="trpic"><img src="${esc(pic)}" alt="" referrerpolicy="no-referrer"></div>`:''}${note?`<p class="trnote">${note}</p>`:''}${/もどせます/.test(note)?'':'<p class="hint" style="text-align:center">右上の ごみ箱から もどせます。</p>'}
     <div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">${ic('trash')}ごみ箱へ</button></div>`,()=>{
     $('dn').onclick=()=>{closeSheet();if(onNo)onNo()};
     $('dy').onclick=()=>{const back=$('view').classList.contains('open')?U.vkey:'';closeSheet();if(onDone)onDone();deleteAdded(ids,back)}})}
@@ -12,7 +13,7 @@ function picBtns(c,id,del=true){const pid=del?ownPicId(c):'';
   return `<label class="ok picbtn" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('camera')}画像変更<input type="file" accept="image/&#42;" id="${id}" hidden></label>
     ${pid?`<button class="picbtn" id="${id}x">${ic('undo')}画像だけ消す（${c.img||c.cardArt?'公式の画像にもどす':'画像なしにもどす'}）</button>`:''}`}
 function bindPicBtns(c,id,src,back){$(id).onchange=e=>{const f=e.target.files[0];closeSheet();if(f)changePic(c,f)};
-  if($(id+'x'))$(id+'x').onclick=()=>askTrash('この画像を ごみ箱に入れる？'+(c.img||c.cardArt?'（公式の画像にもどります）':''),src||coordImg(c),[ownPicId(c)],back)}
+  if($(id+'x'))$(id+'x').onclick=()=>askTrash('この画像を ごみ箱に入れる？',src||coordImg(c),[ownPicId(c)],back)}
 function openBigPic(c,src,own){
   sheet(`<div class="bigpic"><img src="${esc(src)}" alt=""></div>
     <div class="picbtns">${picBtns(c,'bpf',own)}<button id="bpc">とじる</button></div>`,()=>{

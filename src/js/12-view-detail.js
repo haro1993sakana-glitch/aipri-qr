@@ -182,7 +182,7 @@ function renderView(){
   $('vsong').onclick=()=>editSongs(c);
   if($('vreset'))$('vreset').onclick=()=>askReset(c);
   $('view').querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{shown=twins.slice();openView(+b.dataset.tw)});
-  if($('vtrash'))$('vtrash').onclick=()=>askTrash('このカードを ごみ箱に入れる？',coordImg(c),addedIdsOf([c]),null,closeView);
+  if($('vtrash'))$('vtrash').onclick=()=>askTrash(c.series==='マイコーデ'?'このマイコーデを ごみ箱に入れる？':'このカードを ごみ箱に入れる？',coordImg(c),addedIdsOf([c]),null,closeView);
   $('view').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAdd({coord:c,item:ITEM_BY[b.dataset.add]}));
   bindTodayBtn($('vtoday'),c.key,()=>ic('pin'));   // 19a きょう使う（この端末だけ）。23a 絵だけのボタン（ON は色で）
   $('vfav').onclick=()=>{const v=!cstate(c).fav;setC(c,{fav:v});toast(v?'お気に入りに入れました':'お気に入りから外しました')};

@@ -81,23 +81,100 @@ function renderTrTop(){const b=$('trtop');if(!b)return;const n=(S.trashRows||[])
   b.setAttribute('aria-label',n?'ごみ箱（'+n+'こ）':'ごみ箱');
   b.innerHTML=ic('trash')+(n?`<span class="n">${n>99?'99+':n}</span>`:'')}
 $('trtop').onclick=openTrash;
-const rowPic=a=>a.thumb||(isPhotoQr(a.qr)?a.qr.slice(4):(a.qr?qrDataUrl(a.qr):''));
-const rowLabel=a=>[a.coord||a.name,a.part&&a.part!=='絵'?partLabel(a.part):(a.part==='絵'?'画像':''),a.series].filter(Boolean).join('・')||'QR';
+// 25a ごみ箱の行の 種類（何のデータか）：行そのもの（S.added・S.trashRows）と COORD_BY だけで決める（新しい記録は ふやさない）
+//  my＝マイコーデ（組み合わせ。もとのカード・パーツの QR は のこる）、fc＝Webフレンドコード、save＝セーブデータ、pic＝変更した画像（part＝絵）、
+//  qr＝公式カードに 追加した QR、new＝じぶんで追加したカード（の QR・絵）
+const TR_KIND={my:'マイコーデ',fc:'Webフレンドコード',save:'セーブデータ',pic:'変更した画像',qr:'追加したQR',new:'新規カード'};
+const trRow=id=>(S.added||[]).find(a=>a.id===id)||(S.trashRows||[]).find(a=>a.id===id)||null;
+const trCoord=a=>!a||!a.link?null:COORD_BY[linkKey(a.link)]||COORD_BY[COORD_OF_ITEM[a.link]]||null;   // つないだ先のコーデ（公式・じぶんのカード）
+const trOfficial=a=>{const c=trCoord(a);return c&&!isNewCard(c)&&c.series!=='マイコーデ'&&c.series!==CHARA_SER?c:null};
+function trKind(a){if(isCharaRow(a))return kindOf(a)==='fc'?'fc':'save';
+  if(a.series==='マイコーデ')return 'my';
+  if(a.part==='絵'||(!a.qr&&a.thumb&&a.link))return 'pic';
+  return trOfficial(a)?'qr':'new'}
+// マイコーデの行の もとの パーツ（QR が同じ 公式のアイテム。mixQr の ぎゃく）
+function trItemOf(a){const q=String(a.qr||'');if(!q)return null;const png='IMG:data:image/png;base64,';
+  return ITEMS.find(x=>x.src!=='mine'&&(q.startsWith(png)?x.q===q.slice(png.length):isPhotoQr(q)?'IMG:'+x.qp===q:x.qa===q))||null}
+const trQrSrc=a=>isPhotoQr(a.qr)?a.qr.slice(4):(a.qr?qrDataUrl(a.qr):'');
+// サムネ：その行の絵 → マイコーデは もとのパーツの絵 → つないだコーデの絵 → QR。アイテムの絵が まだなら あとで入る（img[data-ai]・patchThumbs）
+function trPicOf(a){const k=trKind(a);let u=a.thumb||'',wait='';
+  if(!u&&k==='my'){const it=trItemOf(a);if(it){u=art(it);if(!u&&it.ht&&it.ht!==1)wait=it.id}}
+  if(!u&&k!=='my'){const c=trCoord(a);if(c){try{u=coordImg(c)}catch(e){}}}
+  return {u,wait}}
+// big＝なかみの大きい絵（QR は となりに 別に出すので、絵がないときは 出さない）
+function trThumb(a,big){const {u,wait}=trPicOf(a),qu=big?'':trQrSrc(a);if(big&&!u&&!wait)return '';
+  const ph=qu?`<img src="${esc(qu)}" alt="" class="tq">`:ic(big?'cards':'qr');
+  return `<span class="tth${big?' big':''}">${u?`${ph}<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:
+    wait?`<img data-ai="${esc(wait)}" alt="" style="display:none"><span class="ph">${ph}</span>`:ph}</span>`}
+// 名前と 所属（シリーズ・コーデ・キャラ・パーツ）
+function trInfo(a){const k=trKind(a),c=trCoord(a);
+  const name=k==='fc'?(String(a.coord||'').trim()||'なまえなし'):k==='save'?(a.name||'マイキャラ'):(c&&(nameOf(c)||c.name))||a.coord||a.name||'名前なし';
+  const ser=isCharaRow(a)?'マイキャラ':serLabel(a.series||(c&&c.series)||'');
+  const chara=k==='fc'?fcWho(a):(a.chara||(c&&c.chara)||'');
+  const part=k==='my'||k==='qr'||k==='new'?(a.part&&a.part!=='絵'?partLabel(a.part):''):'';
+  return {k,c,name,ser,chara,part}}
+function trNote(a,long){const {k,c}=trInfo(a);
+  if(k==='my')return long?'このコーデの組み合わせだけです。<b>もとのカードやパーツのQRは消えません。</b>':'組み合わせのみ（元パーツは残ります）';
+  if(k==='fc')return 'セーブデータは そのままです。';
+  if(k==='pic')return c&&!isNewCard(c)&&(c.img||c.cardArt)?'自分で変えた画像です。いまは 公式の画像に もどっています（カードやQRは そのまま）。':'自分で変えた画像です（カードやQRは そのまま）。';
+  if(k==='qr')return `公式のカード${c?'「'+esc(nameOf(c)||c.name)+'」':''}に 自分で追加したQRです。公式のカード情報は 消えません。`;
+  if(k==='new')return '自分で追加したカードの なかみです。もどすと 一覧に もどります。';
+  return ''}
+// 消した日時（12/12 10:30）
+const trWhen=t=>{if(!t)return '';const d=new Date(t),p=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())};
+const trChip=k=>`<span class="tkind k-${k}">${TR_KIND[k]}</span>`;
+// 25a ごみ箱に入れる前の説明（askTrash）：入れる行の種類で かえる。まぜて入れるときは まとめた言い方
+function trashNote(ids){const rows=ids.map(trRow).filter(Boolean);if(!rows.length)return '';
+  const ks=[...new Set(rows.map(trKind))];
+  if(ks.length>1)return 'えらんだものを ごみ箱に入れます。<b>もとの公式カードや パーツのQRは消えません。</b>';
+  const k=ks[0];let whole=true;   // マイコーデ・新規カードだけ「カードまるごとか」を見る（COORDS をぜんぶ見るので ほかの種類では しない）
+  if(k==='my'||k==='new'){const c=COORDS.find(x=>addedIdsOf([x]).includes(rows[0].id));whole=!c||addedIdsOf([c]).every(id=>ids.includes(id))}
+  if(k==='my')return (whole?'このコーデの組み合わせだけを ごみ箱に入れます。':'このパーツを マイコーデから はずして ごみ箱に入れます。')+'<b>もとのカードやパーツのQRは消えません。</b>';
+  if(k==='fc')return 'このWebフレンドコードを ごみ箱に入れます。（セーブデータは消えません）';
+  if(k==='pic'){const pc=trCoord(rows[0]);return '自分で変えた画像だけを ごみ箱に入れます。'+(pc&&!isNewCard(pc)&&(pc.img||pc.cardArt)?'（公式の画像にもどります／カードやQRは消えません）':'（カードやQRは消えません）')}
+  if(k==='qr')return (rows.length>1?'自分で追加したQRだけを':'自分で追加したこのQRだけを')+' ごみ箱に入れます。（公式のカード情報は消えません）';
+  if(k==='new')return (whole?'自分で追加したこのカードを':'自分で追加したこのQRを')+' ごみ箱に入れます。（ごみ箱から もどせます）';
+  return ''}
+// 25a ごみ箱：行は ［○ えらぶ］＋［サムネ・名前・種類・日時・所属 ＝ タップで なかみ（openTrashItem）］。えらんで まとめて もどす・完全に消す
 function openTrash(){const rows=S.trashRows||[],m=trashMap(),sel=new Set();
-  const day=t=>{if(!t)return'';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
   sheet(`<h3>ごみ箱 <small style="color:var(--mute);font-size:13px">${rows.length}こ</small></h3>
-    ${rows.length?`<p class="hint" style="margin:0 0 8px">消したQR・カードです。えらんで「もとにもどす」か「完全に消す」。</p>
-    <div class="trashbox" id="trashbox">${rows.map(a=>`<button class="trow" data-id="${esc(a.id)}" aria-pressed="false"><span class="tchk">${ic('check')}</span>${rowPic(a)?`<img src="${esc(rowPic(a))}" alt="">`:'<i></i>'}<span class="tl">${esc(rowLabel(a))}</span><small>${day(m[a.id])}</small></button>`).join('')}</div>
+    ${rows.length?`<p class="hint" style="margin:0 0 8px">○ で えらんで まとめて もどす・消す。タップで なかみを見る。</p>
+    <div class="trashbox" id="trashbox">${rows.map(a=>{const f=trInfo(a),sub=[f.ser,f.part,f.chara].filter(Boolean).join('・');
+      return `<div class="trow" data-id="${esc(a.id)}"><button class="tchk" aria-pressed="false" aria-label="${esc(f.name)}を えらぶ">${ic('check')}</button>
+      <button class="tpv" aria-label="${esc(f.name)}（${TR_KIND[f.k]}）の なかみを見る">${trThumb(a)}<span class="tb"><b>${esc(f.name)}</b><span class="tm">${trChip(f.k)}<small>${trWhen(m[a.id])}</small></span>${sub?`<small class="tsub">${esc(sub)}</small>`:''}${f.k==='my'?`<small class="tmy">${trNote(a)}</small>`:''}</span>${ic('next')}</button></div>`}).join('')}</div>
     <div class="row"><button id="tall">ぜんぶえらぶ</button><button id="tback" disabled>もとにもどす</button></div>
     <div class="row"><button id="tc">とじる</button><button class="ok danger" id="tpurge" disabled>完全に消す</button></div>`
     :`<div class="empty" style="padding:20px 0"><b>ごみ箱はからっぽです</b></div><div class="row"><button id="tc">とじる</button></div>`}`,()=>{
     $('tc').onclick=closeSheet;if(!rows.length)return;
     const sync=()=>{$('tback').disabled=$('tpurge').disabled=!sel.size;$('tback').textContent=sel.size?'もとにもどす（'+sel.size+'）':'もとにもどす';
-      $('trashbox').querySelectorAll('.trow').forEach(b=>b.setAttribute('aria-pressed',sel.has(b.dataset.id)))};
-    $('trashbox').onclick=e=>{const b=e.target.closest('.trow');if(!b)return;const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);sync()};
+      $('trashbox').querySelectorAll('.trow').forEach(r=>{const on=sel.has(r.dataset.id);r.classList.toggle('on',on);r.querySelector('.tchk').setAttribute('aria-pressed',on)})};
+    $('trashbox').onclick=e=>{const r=e.target.closest('.trow');if(!r)return;const id=r.dataset.id;
+      if(e.target.closest('.tchk')){sel.has(id)?sel.delete(id):sel.add(id);sync();return}
+      if(e.target.closest('.tpv'))openTrashItem(id)};
     $('tall').onclick=()=>{if(sel.size===rows.length)sel.clear();else rows.forEach(a=>sel.add(a.id));sync()};
     $('tback').onclick=()=>{const ids=[...sel];closeSheet();restoreTrash(ids)};
-    $('tpurge').onclick=()=>{const ids=[...sel];sheet(`<h3>${ids.length}こを完全に消しますか？</h3><p class="hint">完全に消すと、もとにもどせません。</p><div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">完全に消す</button></div>`,()=>{$('dn').onclick=openTrash;$('dy').onclick=()=>{$('dy').disabled=true;purgeAdded(ids)}})}})}
+    $('tpurge').onclick=()=>askPurge([...sel],openTrash)})}
+// 25a なかみ：大きい絵・QR・種類・所属・消した日時・説明。ここから もどす・完全に消す（完全に消すは 下に はなして置く）
+function openTrashItem(id){const a=(S.trashRows||[]).find(x=>x.id===id);if(!a){openTrash();return}
+  const f=trInfo(a),qu=trQrSrc(a),note=trNote(a,true);
+  const dl=[['種類',trChip(f.k)],['シリーズ',esc(f.ser)],['コーデ',f.k==='fc'||f.k==='save'?'':esc(f.name)],['キャラ',esc(f.chara)],['パーツ',esc(f.part)],['消した日',trWhen(trashMap()[id])]].filter(x=>x[1]);
+  sheet(`<h3 class="tvh">${esc(f.name)}</h3>
+    <div class="tvpics">${trThumb(a,true)}${qu?`<img class="tvq" src="${esc(qu)}" alt="QR">`:''}</div>
+    <dl class="tinfo">${dl.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    ${note?`<p class="trnote">${note}</p>`:''}
+    <div class="row"><button id="tvb">${ic('back')}ごみ箱</button><button class="ok" id="tvr">${ic('undo')}もとにもどす</button></div>
+    <button class="trashbtn" id="tvp">${ic('trash')}完全に消す</button>`,()=>{
+    $('tvb').onclick=openTrash;
+    $('tvr').onclick=()=>{restoreTrash([id]);openTrash()};
+    $('tvp').onclick=()=>askPurge([id],()=>openTrashItem(id))})}
+// 25a 完全に消す前の 確認（1回だけ）：サムネと名前・「もとに戻せません」。マイコーデは「もとのカード・パーツは残ります」も
+function askPurge(ids,back){const rows=(S.trashRows||[]).filter(a=>ids.includes(a.id));if(!rows.length)return;
+  const my=rows.some(a=>trKind(a)==='my');
+  sheet(`<h3>${rows.length>1?rows.length+'こを ':''}完全に消しますか？</h3>
+    <div class="tpl">${rows.slice(0,3).map(a=>{const f=trInfo(a);return `<div class="tpi">${trThumb(a)}<span><b>${esc(f.name)}</b>${trChip(f.k)}</span></div>`}).join('')}${rows.length>3?`<p class="hint" style="margin:2px 0 0">ほか ${rows.length-3}こ</p>`:''}</div>
+    <p class="tgone">${ic('trash')}完全に消すと、もとに戻せません。</p>${my?'<p class="trnote">マイコーデは 組み合わせだけ 消えます。<b>もとのカード・パーツは残ります。</b></p>':''}
+    <div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">完全に消す</button></div>`,()=>{
+    $('dn').onclick=back;$('dy').onclick=()=>{$('dy').disabled=true;purgeAdded(rows.map(a=>a.id))}})}
 // 12b QRクリーニング：写真のままのQRを白黒にして読みなおす。読めたら きれいなQR に、読めなければ白黒の絵におきかえる
 function imgFromSrc(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
 function smallBW(im,max){const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);

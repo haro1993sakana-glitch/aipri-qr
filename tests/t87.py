@@ -79,10 +79,10 @@ async def main():
         await pg.click('#totrash');await pg.wait_for_timeout(300)
         ck('ごみ箱に2こ',await E("document.querySelectorAll('#trashbox .trow').length")==2)
         await pg.screenshot(path=_os.path.join(TMP,'t87_trash.png'))
-        await pg.click('#trashbox .trow[data-id="t87b"]');await pg.click('#tback');await pg.wait_for_timeout(400)
+        await pg.click('#trashbox .trow[data-id="t87b"] .tchk');await pg.click('#tback');await pg.wait_for_timeout(400)
         ck('もとにもどす',await E("S.added.some(a=>a.id==='t87b')&&!S.trashRows.some(a=>a.id==='t87b')&&!('t87b' in S.trash)&&COORDS.some(c=>addedIdsOf([c]).includes('t87b'))"))
         await pg.click('#totrash');await pg.wait_for_timeout(300)
-        await pg.click('#trashbox .trow[data-id="t87a"]');await pg.click('#tpurge');await pg.wait_for_timeout(200);await pg.click('#dy');await pg.wait_for_timeout(1500)
+        await pg.click('#trashbox .trow[data-id="t87a"] .tchk');await pg.click('#tpurge');await pg.wait_for_timeout(200);await pg.click('#dy');await pg.wait_for_timeout(1500)
         ck('完全に消す',await E("__toasts.includes('完全に消しました')&&!S.trashRows.some(a=>a.id==='t87a')&&!Object.keys(S.trash).length"),await E("[__toasts,S.trash]"))
         ck('ごみタグは一覧のタグに出ない',await E("!allTags().filter(t=>!sysTag(t)).some(t=>t.startsWith('ごみ:'))"))
         bad=[n for n,o in OK if not o]
