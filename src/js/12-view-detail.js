@@ -145,21 +145,21 @@ function renderView(){
         <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>${c.loose?`<p class="hint loosehint">${c.series==='アイプリバース'?'名前':'番号'}はまだ調べています</p>`:''}${twins.length?`<div class="twins"><p class="hint">QRは「番号なし」のほうにあります</p><div class="twl">${twins.map((x,k)=>`<button class="twin" data-tw="${k}" aria-label="${esc(nameOf(x)||'名前なし')}のQR">${picTag(x,'')}<span class="twq">${ic('qr')}</span></button>`).join('')}</div></div>`:''}
         <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const on=myCharaNames().some(n=>norm(n)===norm(c.chara||''));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
         ${c.note?`<div class="vnote" style="margin-top:6px">${esc(c.note)}</div>`:''}
-        ${c.ownIds.length?(n1!==null?`<div class="ownrow"><button class="tog" id="otog" aria-pressed="${!!n1}">${n1?ic('check')+'もってる':'もってない'}</button></div>`
-          :`<div class="ownrow"><button class="tog" id="otog" aria-pressed="${owned(c)}">${qrMode(c)?'カード：':''}${owned(c)?'もってる '+ownN(c)+'/'+c.ownIds.length:'もってない'}</button>${qrMode(c)?`<span class="hint" style="margin-left:8px">QR ${qrCount(c)}/${qrs(c).length}</span>`:''}</div>`):''}
+        <div class="vbar">${c.ownIds.length?(n1!==null?`<button class="tog" id="otog" aria-pressed="${!!n1}">${n1?ic('check')+'もってる':'もってない'}</button>`
+          :`<button class="tog" id="otog" aria-pressed="${owned(c)}">${qrMode(c)?'カード：':''}${owned(c)?'もってる '+ownN(c)+'/'+c.ownIds.length:'もってない'}</button>${qrMode(c)?`<span class="hint vqrn">QR ${qrCount(c)}/${qrs(c).length}</span>`:''}`):''}
+          <span class="vibs"><button class="vib fav" id="vfav" aria-label="お気に入り" aria-pressed="${s.fav}">${ic('heart')}</button><button class="vib pin" id="vtoday" aria-label="きょう使う" aria-pressed="${isToday(c.key)}">${ic('pin')}</button></span></div>
       </div></div>
+    <div class="vsh"><b>${ic('qr')}QR${list.length?`<small>${list.length}</small>`:''}</b><button class="vshb" id="vadd" aria-label="QR追加">${ic('plus')}</button></div>
     ${list.length?`${useBoard?board():plain()}
       ${c.series==='マイコーデ'?'<p class="hint" style="margin:6px 2px 0">QRの番号は、画像の左上から順です。</p>':''}`:''}
     ${!list.length&&!backOf(c)?`<div class="empty" style="padding:28px 10px"><b>このコーデのQRはまだありません</b></div>`:''}
     ${backOf(c)?(()=>{const bq=backQrOf(c);return `<div class="cbsec"><div class="cbh"><b>カードのうら</b></div>
       <button class="cbbtn" id="vback" aria-label="${bq?'うらのQRを大きくする':'うらのQRを追加'}">${backCard(c,bq)}</button></div>`})():''}
-    <div class="tags">${s.tags.filter(t=>!sysTag(t)).map(t=>`<button class="tag" data-gotag="${esc(t)}">#${esc(t)}</button>`).join('')}<button class="tag add" id="vtag">${ic('plus')}タグ</button></div>
-    <div class="songs"><b>${ic('list')}曲</b>${songsOf(c).map(x=>`<button class="tag" data-song="${esc(x)}">♪${esc(x)}</button>`).join('')}<button class="tag add" id="vsong">${ic('plus')}曲</button></div>
-    <div class="vacts" style="grid-template-columns:1fr 1fr"><button class="b-fav" id="vfav" aria-pressed="${s.fav}">${ic('heart')}お気に入り</button><button class="b-today" id="vtoday" aria-pressed="${isToday(c.key)}">${todayBtnIn(isToday(c.key))}</button></div>
-    <button class="wide ghostadd" id="vadd">${ic('camera')}QR追加</button>
-    ${isNewCard(c)&&isMineCard(c)?`<button class="trashbtn" id="vtrash">${ic('trash')}このカードをごみ箱へ</button>`:editsOf(c)?`<button class="trashbtn" id="vreset">${ic('undo')}変更をリセット</button>`:''}
+    <div class="tags vrow"><b class="vlab">${ic('tag')}タグ</b><div class="vrowc">${s.tags.filter(t=>!sysTag(t)).map(t=>`<button class="tag" data-gotag="${esc(t)}">#${esc(t)}</button>`).join('')}</div><button class="vshb" id="vtag" aria-label="タグをつける">${ic('plus')}</button></div>
+    <div class="songs vrow"><b class="vlab">${ic('list')}曲</b><div class="vrowc">${songsOf(c).map(x=>`<button class="tag" data-song="${esc(x)}">♪${esc(x)}</button>`).join('')}</div><button class="vshb" id="vsong" aria-label="曲をつける">${ic('plus')}</button></div>
     ${relSectionHtml(c)}
-    <div class="steps"><button id="vprev" ${cur<=0?'disabled':''}>${ic('back')}まえ</button><button id="vnext" ${cur>=shown.length-1?'disabled':''}>つぎ${ic('next')}</button></div>`;
+    <div class="steps"><button id="vprev" ${cur<=0?'disabled':''}>${ic('back')}まえ</button><button id="vnext" ${cur>=shown.length-1?'disabled':''}>つぎ${ic('next')}</button></div>
+    ${isNewCard(c)&&isMineCard(c)?`<div class="vdanger"><button class="trashbtn" id="vtrash">${ic('trash')}このカードをごみ箱へ</button></div>`:editsOf(c)?`<div class="vdanger"><button class="trashbtn" id="vreset">${ic('undo')}変更をリセット</button></div>`:''}`;   // 23a 取り消し・ごみ箱は 文字のまま いちばん下（まえ／つぎ の下）
   $('vclose').onclick=()=>closeView(true);
   $('vedit').onclick=()=>editName(c);
   if($('vmych'))$('vmych').onclick=()=>editName(c);
@@ -184,7 +184,7 @@ function renderView(){
   $('view').querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{shown=twins.slice();openView(+b.dataset.tw)});
   if($('vtrash'))$('vtrash').onclick=()=>askTrash('このカードを ごみ箱に入れる？',coordImg(c),addedIdsOf([c]),null,closeView);
   $('view').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAdd({coord:c,item:ITEM_BY[b.dataset.add]}));
-  bindTodayBtn($('vtoday'),c.key);   // 19a きょう使う（この端末だけ）
+  bindTodayBtn($('vtoday'),c.key,()=>ic('pin'));   // 19a きょう使う（この端末だけ）。23a 絵だけのボタン（ON は色で）
   $('vfav').onclick=()=>{const v=!cstate(c).fav;setC(c,{fav:v});toast(v?'お気に入りに入れました':'お気に入りから外しました')};
   $('vprev').onclick=()=>{if(cur>0){U.vkey=shown[cur-1].key;renderView();$('view').scrollTop=0}};
   $('vnext').onclick=()=>{if(cur<shown.length-1){U.vkey=shown[cur+1].key;renderView();$('view').scrollTop=0}};

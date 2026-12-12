@@ -62,10 +62,10 @@ async def main():
         ck('ほかのシリーズのタイルには内訳が出ない',await E("(()=>{U.ser='ひみつのアイプリ';refresh();const n=document.querySelectorAll('#list .chg').length;U.ser='ついか';refresh();return n})()")==0)
         # コーデ画面：内訳チップ・変更をリセット
         await E(f"(()=>{{const i=shown.findIndex(c=>c.key==='{kq}');openView(i)}})()");await pg.wait_for_timeout(300)
-        r=await E("""(()=>{const a=$('vadd'),t=$('vreset');return {chips:[...document.querySelectorAll('#view .vmine')].map(x=>x.textContent),add:a.textContent.trim(),reset:t?t.textContent.trim():'',h:t?Math.round(t.getBoundingClientRect().height):0,
-          after:!!t&&a.nextElementSibling===t,trash:!!$('vtrash'),pen:!!$('vpen')}})()""")
+        r=await E("""(()=>{const a=$('vadd'),t=$('vreset');return {chips:[...document.querySelectorAll('#view .vmine')].map(x=>x.textContent),add:a.getAttribute('aria-label'),reset:t?t.textContent.trim():'',h:t?Math.round(t.getBoundingClientRect().height):0,
+          after:!!t&&t.parentElement===$('view').lastElementChild&&$('view').lastElementChild.previousElementSibling.classList.contains('steps'),trash:!!$('vtrash'),pen:!!$('vpen')}})()""")
         ck('コーデ画面：内訳（ボタンに見えない1行）「じぶんで：QR追加(2)」',r['chips']==['じぶんで：QR追加(2)'],r['chips'])
-        ck('QR追加のすぐ下に［変更をリセット］（44px）・公式はごみ箱ボタンなし',r['add']=='QR追加' and r['reset']=='変更をリセット' and r['h']>=44 and r['after'] and not r['trash'],r)
+        ck('［変更をリセット］は いちばん下（まえ／つぎ の下・44px）・QR の見出しに ＋（QR追加）・公式はごみ箱ボタンなし',r['add']=='QR追加' and r['reset']=='変更をリセット' and r['h']>=44 and r['after'] and not r['trash'],r)
         ck('画像の ✎ がある',r['pen'],r)
         await pg.screenshot(path=_os.path.join(TMP,'t94_view.png'))
         vpos0=await E("$('view').querySelector('.vpos').textContent")
@@ -87,10 +87,10 @@ async def main():
         ck('名前変更のリセット → 公式の名前にもどる',r==['',True],r)
         await pg.click('#toast .tact');await pg.wait_for_timeout(300)
         ck('もとにもどす → 名前ももどる',await E(f"st('{kn}').name")=='テスト名94')
-        # 新規カード：このカードをごみ箱へ（QR追加のすぐ下）
+        # 新規カード：このカードをごみ箱へ（23a いちばん下）
         await E(f"openRelKey('{nk}')");await pg.wait_for_timeout(300)
-        r=await E("[[...document.querySelectorAll('#view .vmine')].map(x=>x.textContent),!!$('vtrash')&&$('vadd').nextElementSibling===$('vtrash'),!$('vreset')]")
-        ck('新規：内訳「じぶんで入れたカード」・QR追加のすぐ下に［このカードをごみ箱へ］',r==[['じぶんで入れたカード'],True,True],r)
+        r=await E("[[...document.querySelectorAll('#view .vmine')].map(x=>x.textContent),!!$('vtrash')&&$('vtrash').parentElement===$('view').lastElementChild,!$('vreset')]")
+        ck('新規：内訳「じぶんで入れたカード」・いちばん下に［このカードをごみ箱へ］',r==[['じぶんで入れたカード'],True,True],r)
         await E("closeView()")
         # 内訳のピルは ついか の中だけ（お気に入りに移ったら出ない）
         await E(f"setC(COORD_BY['{kq}'],{{fav:true}})");await pg.wait_for_timeout(200)

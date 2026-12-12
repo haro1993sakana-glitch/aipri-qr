@@ -36,7 +36,7 @@ async def main():
         await E("closeSheet()");await pg.wait_for_timeout(200)
         # カードの画面：もってる／もってないの2つだけ
         await E("openView(0)");await pg.wait_for_timeout(400)
-        ck('カードはもってる・もってない',await E("!!$('otog')&&/もってる|もってない/.test($('otog').textContent)&&!/[＋−]/.test(document.querySelector('#view .ownrow').textContent)"))
+        ck('カードはもってる・もってない',await E("!!$('otog')&&/もってる|もってない/.test($('otog').textContent)&&!/[＋−]/.test(document.querySelector('#view .vbar').textContent)"))
         await pg.click('#otog');await pg.wait_for_timeout(300)
         ck('タップで もってる',await E("owned(shown[cur])"))
         ck('カード画面にフレコ・フレカなし',await E(BAD)==[],await E(BAD))

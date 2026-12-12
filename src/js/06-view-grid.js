@@ -143,7 +143,7 @@ const isToday=k=>todayKeys().includes(k);
 function todayToggle(k){const l=todayKeys(),on=!l.includes(k);todaySet(on?[...l,k]:l.filter(x=>x!==k));toast(on?'「きょう使う」に入れました':'「きょう使う」から外しました');return on}
 // ピンのボタン（コーデ画面・Webフレンドコードの QR）。おしたら そのボタンだけ 書きかえる
 const todayBtnIn=on=>`${ic(on?'check':'pin')}きょう使う`;
-function bindTodayBtn(b,k){if(!b)return;b.onclick=()=>{const on=todayToggle(k);b.setAttribute('aria-pressed',on);b.innerHTML=todayBtnIn(on)}}
+function bindTodayBtn(b,k,inner){if(!b)return;b.onclick=()=>{const on=todayToggle(k);b.setAttribute('aria-pressed',on);b.innerHTML=(inner||todayBtnIn)(on)}}   // inner＝中身（23a コーデ画面は 絵だけ）
 function todayEntry(k){
   if(String(k).startsWith('FC:')){const a=(S.added||[]).find(x=>isCharaRow(x)&&kindOf(x)==='fc'&&'FC:'+x.id===k);if(!a)return null;
     const l=myCharas();return fcPseudo(a,l.find(x=>x.rows.includes(a))||l[0]||null)}
