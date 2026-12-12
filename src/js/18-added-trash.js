@@ -93,8 +93,7 @@ function trKind(a){if(isCharaRow(a))return kindOf(a)==='fc'?'fc':'save';
   if(a.part==='絵'||(!a.qr&&a.thumb&&a.link))return 'pic';
   return trOfficial(a)?'qr':'new'}
 // マイコーデの行の もとの パーツ（QR が同じ 公式のアイテム。mixQr の ぎゃく）
-function trItemOf(a){const q=String(a.qr||'');if(!q)return null;const png='IMG:data:image/png;base64,';
-  return ITEMS.find(x=>x.src!=='mine'&&(q.startsWith(png)?x.q===q.slice(png.length):isPhotoQr(q)?'IMG:'+x.qp===q:x.qa===q))||null}
+const trItemOf=a=>itemByQr(String(a.qr||''));
 const trQrSrc=a=>isPhotoQr(a.qr)?a.qr.slice(4):(a.qr?qrDataUrl(a.qr):'');
 // サムネ：その行の絵 → マイコーデは もとのパーツの絵 → つないだコーデの絵 → QR。アイテムの絵が まだなら あとで入る（img[data-ai]・patchThumbs）
 function trPicOf(a){const k=trKind(a);let u=a.thumb||'',wait='';

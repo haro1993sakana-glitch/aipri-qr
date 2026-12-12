@@ -143,7 +143,7 @@ function renderView(){
     <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>${picPen}</div>`}
       <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前とキャラをなおす">${ic('pen')}</button></div>
         <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>${c.loose?`<p class="hint loosehint">${c.series==='アイプリバース'?'名前':'番号'}はまだ調べています</p>`:''}${twins.length?`<div class="twins"><p class="hint">QRは「番号なし」のほうにあります</p><div class="twl">${twins.map((x,k)=>`<button class="twin" data-tw="${k}" aria-label="${esc(nameOf(x)||'名前なし')}のQR">${picTag(x,'')}<span class="twq">${ic('qr')}</span></button>`).join('')}</div></div>`:''}
-        <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const on=myCharaNames().some(n=>norm(n)===norm(c.chara||''));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
+        <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const k=norm(c.chara||''),on=!!k&&(myCharaNames().some(n=>norm(n)===k)||offCharas().some(o=>norm(o.name)===k));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`+(addedIdsOf([c]).length&&!c.parts.some(y=>y.look)?`<button class="vchip vremix" id="vremix">${ic('cards')}きせかえで組み直す</button>`:'')})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
         ${c.note?`<div class="vnote" style="margin-top:6px">${esc(c.note)}</div>`:''}
         <div class="vbar">${c.ownIds.length?(n1!==null?`<button class="tog" id="otog" aria-pressed="${!!n1}">${n1?ic('check')+'もってる':'もってない'}</button>`
           :`<button class="tog" id="otog" aria-pressed="${owned(c)}">${qrMode(c)?'カード：':''}${owned(c)?'もってる '+ownN(c)+'/'+c.ownIds.length:'もってない'}</button>${qrMode(c)?`<span class="hint vqrn">QR ${qrCount(c)}/${qrs(c).length}</span>`:''}`):''}
@@ -151,7 +151,7 @@ function renderView(){
       </div></div>
     <div class="vsh"><b>${ic('qr')}QR${list.length?`<small>${list.length}</small>`:''}</b><button class="vshb" id="vadd" aria-label="QR追加">${ic('plus')}</button></div>
     ${list.length?`${useBoard?board():plain()}
-      ${c.series==='マイコーデ'?'<p class="hint" style="margin:6px 2px 0">QRの番号は、画像の左上から順です。</p>':''}`:''}
+      ${c.series==='マイコーデ'&&c.parts.some(y=>y.look)?'<p class="hint" style="margin:6px 2px 0">QRの番号は、画像の左上から順です。</p>':''}`:''}
     ${!list.length&&!backOf(c)?`<div class="empty" style="padding:28px 10px"><b>このコーデのQRはまだありません</b></div>`:''}
     ${backOf(c)?(()=>{const bq=backQrOf(c);return `<div class="cbsec"><div class="cbh"><b>カードのうら</b></div>
       <button class="cbbtn" id="vback" aria-label="${bq?'うらのQRを大きくする':'うらのQRを追加'}">${backCard(c,bq)}</button></div>`})():''}
@@ -163,6 +163,7 @@ function renderView(){
   $('vclose').onclick=()=>closeView(true);
   $('vedit').onclick=()=>editName(c);
   if($('vmych'))$('vmych').onclick=()=>editName(c);
+  if($('vremix'))$('vremix').onclick=()=>openMix({edit:c});   // 26a マイコーデを 全身ボードで 組み直す（上書き／別名で保存）
   $('vtag').onclick=()=>editTags(c);
   $('view').querySelectorAll('[data-gotag]').forEach(b=>b.onclick=()=>{const t=b.dataset.gotag;closeView();goTag(t)});
   // ㉗ カードをおすと大きく。真ん中の絵は「画像変更」でかえられる。14a：自分で入れた絵は、ここから そのまま ごみ箱へ

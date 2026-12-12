@@ -132,7 +132,7 @@ async def main():
         ck('チップの＋・上の3つのボタンはない',await E("!$('mcplus')&&!document.querySelector('.mcadds')"))
         await pg.screenshot(path=_os.path.join(TMP,'t91_chara_menu.png'))
         await pg.click('#sheet .bact[data-k="mix"]');await pg.wait_for_timeout(300)
-        ck('コーデを作るがひらく',await E("!!document.querySelector('#sheet .mixgrid')"))
+        ck('コーデを作るがひらく（26a 全身ボード）',await E("!!document.querySelector('#sheet>.mxb')"))
 
         # ---- 2. パーツえらび：絵の一覧（QRの絵は出さない）・ピンチで列 ----
         await E("localStorage.removeItem('aipri5-mixcols');ls.set('aipri5-cols',6);applyView()")
@@ -142,10 +142,10 @@ async def main():
         ck('絵が出ている',r[4]>=r[0]*0.5,r)
         ck('名前だけ（キャラ・シリーズの字はない）',r[5])
         ck('名前は2行まで（28px以下・色ちがいの後ろも読める）',await E("[...document.querySelectorAll('#sheet .mpi b')].every(x=>x.getBoundingClientRect().height<=28)"))
-        # 小さい iPhone（375×667）でも「えらばない／もどる」が見える（一覧だけがちぢむ）
+        # 小さい iPhone（375×667）でも ボードの［保存］が見え、パーツ棚の一覧だけが ちぢむ（26a）
         await pg.set_viewport_size({'width':375,'height':667});await pg.wait_for_timeout(400)
-        r=await E("(()=>{const a=$('mpn').getBoundingClientRect(),b=$('mpb').getBoundingClientRect(),l=document.querySelector('#sheet .mplist').getBoundingClientRect();return [a.bottom<=innerHeight,b.bottom<=innerHeight,a.top>=l.bottom,Math.round(l.height),$('sheet').scrollHeight<=$('sheet').clientHeight+1]})()")
-        ck('375×667 でもパーツえらびの下のボタンが見える',r[0] and r[1] and r[2] and r[3]>=120 and r[4],r)
+        r=await E("(()=>{const k=$('mxok').getBoundingClientRect(),l=document.querySelector('#sheet .mplist').getBoundingClientRect();return [k.top>=0,l.bottom<=innerHeight+1,true,Math.round(l.height),$('sheet').scrollHeight<=$('sheet').clientHeight+1]})()")
+        ck('375×667 でも ボードの保存が見え・パーツ棚は 120px 以上',r[0] and r[1] and r[2] and r[3]>=120 and r[4],r)
         await pg.screenshot(path=_os.path.join(TMP,'t91_mix_se.png'))
         await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(300)
         await E("ls.set('aipri5-cols',4);applyView()")

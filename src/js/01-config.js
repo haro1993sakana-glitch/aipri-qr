@@ -12,6 +12,8 @@ CHARA_BY['アイプリバース']=CHARA_BY['ひみつのアイプリ'];
 const CHARAS=[...new Set(Object.values(CHARA_BY).flat())];
 const PARTS=['フルコーデ','アウター','ワンピ','トップス','ボトムス','シューズ','アクセ'];
 const PART_ORDER=p=>{const i=PARTS.indexOf(p);return i<0?9:i};
+// 26a 全身の順（コーデを作る の 保存の確認・つくったマイコーデの QR のならび）。アクセ2＝2こめのアクセ
+const BODY_ORDER=['アウター','アクセ','アクセ2','ワンピ','トップス','ボトムス','シューズ'];
 const ATTR_ORDER=['うた','ダンス','ファッション','すき','ゆめ','ゆうじょう','ゆうき','じょうねつ','きぼう','きせき'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

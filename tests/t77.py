@@ -73,7 +73,8 @@ async def main():
         n=await E("document.querySelectorAll('#sheet .mpi').length");ck('トップスの候補',n>0,n)
         await pg.click('#sheet .mpi >> nth=0');await pg.wait_for_timeout(200)
         await pg.click('#sheet .mixs[data-p="シューズ"]');await pg.wait_for_timeout(300);await pg.click('#sheet .mpi >> nth=0');await pg.wait_for_timeout(200)
-        await pg.fill('#mxn','ミックステスト');await pg.click('#mxok');await pg.wait_for_timeout(1500)
+        await pg.click('#mxok');await pg.wait_for_timeout(300)   # 26a 全身ボードの［保存］→ 名前のシート
+        await pg.fill('#mxn','ミックステスト');await pg.click('#mxsave');await pg.wait_for_timeout(1500)
         mc=await E("(()=>{const c=COORDS.find(c=>c.series==='マイコーデ'&&c.name==='ミックステスト');return c?[qrs(c).length,qrs(c).map(x=>x.part),qrs(c).every(hasQr)]:null})()")
         ck('ミックスコーデを作る',mc is not None and mc[0]==2 and mc[2],mc)
         await pg.screenshot(path='/tmp/t77_mix.png')

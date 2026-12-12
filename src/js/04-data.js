@@ -53,6 +53,11 @@ function looseGroup(sec){let m;sec=String(sec||'');
 const verseLooseGroup=sec=>(sec||'そのほか')+'・名前なし';
 // 名前のないコーデの絵のかわりの文字（番号なし・名前なしは だん名）
 const phName=c=>c.name||(c.loose?c.group:'');
+// 26a QR → 図鑑のアイテム（じぶんで入れたものは のぞく・絵のあるものを先に）。ITEMS を 読みなおしたら 作りなおす（build・ごみ箱で 共用）
+let QR_ITEM=null,QR_ITEM_OF=null;
+function itemByQr(q){if(!q)return null;if(QR_ITEM_OF!==ITEMS){QR_ITEM=new Map();QR_ITEM_OF=ITEMS;
+    ITEMS.forEach(x=>{if(x.src==='mine')return;const k=mixQr(x);if(!k)return;const o=QR_ITEM.get(k);if(!o||(!hasArt(o)&&hasArt(x)))QR_ITEM.set(k,x)})}
+  return QR_ITEM.get(q)||null}
 function build(){
   MC_AUTO=null;OFF_PIC=null;   // マイキャラのアイコンの自動の絵・24a 公式キャラのアイコンの絵は作りなおす
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);FAM=null;FAM_N=-1;
@@ -168,9 +173,13 @@ function build(){
     const k=serKey(a.series)+'|'+norm(a.coord||a.name||a.id);(mc[k]=mc[k]||{l:[],cards:[]}).cards.push(a)});
   addedFree.forEach(x=>{const k=serKey(x.sec)+'|'+norm(x.coord||x.name||x.id);(mc[k]=mc[k]||{l:[],cards:[]}).l.push(x)});
   Object.entries(mc).forEach(([k,g])=>{const a=g.cards[0],x=g.l[0]||{};const ser=k.split('|')[0];
+    // 26a 「コーデを作る」の マイコーデ（写真なし）は QR を 全身の順に（アウター・アクセ・ワンピ・トップス・ボトムス・シューズ）。写真から入れたものは 写真の順のまま
+    //  絵は 図鑑の アイテム（QR が同じ）の絵：ワンピ → トップス → … の 1つめ（コーデ画面・一覧で からっぽに ならないように）
+    let ia=null;if(ser==='マイコーデ'&&!g.l.some(y=>y.look)){const o=y=>{const i=BODY_ORDER.indexOf(pRoot(partBase(y.part||'')));return i<0?99:i};g.l.sort((p,q)=>o(p)-o(q));
+      for(const p of ['ワンピ','トップス','アウター','ボトムス','シューズ','アクセ','アクセ2']){const y=g.l.find(z=>pRoot(partBase(z.part||''))===p),q=y&&mixQr(y);if(!q)continue;const it=itemByQr(q);ia=it&&hasArt(it)?it:null;if(ia)break}}
     const key='MC:'+(a?a.id:k);
     const grpName=(a&&a.group)||(g.l.find(y=>y.grp)||{}).grp||'じぶんで追加';
-    add({key,series:ser,group:grpName,name:(a&&(a.coord||a.name))||x.coord||x.name||'名前なし',chara:(a&&a.chara)||x.chara,img:'',cardImg:a?a.thumb:'',itemImg:'',rare:'',attr:'',chance:false,brand:'',
+    add({key,series:ser,group:grpName,name:(a&&(a.coord||a.name))||x.coord||x.name||'名前なし',chara:(a&&a.chara)||x.chara,img:'',cardImg:a?a.thumb:'',itemImg:'',itemArt:ia,rare:'',attr:'',chance:false,brand:'',
       ownIds:a?[key]:[],cardQrs:g.l.filter(y=>y.isCard),parts:g.l.filter(y=>!y.isCard),addCard:a?a.id:''})});
   COORDS.forEach(c=>{[...c.cardQrs,...c.parts].forEach(it=>{if(!COORD_OF_ITEM[it.id])COORD_OF_ITEM[it.id]=c.key})});
   // じぶんで追加した絵・チャンスマーク

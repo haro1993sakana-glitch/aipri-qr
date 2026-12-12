@@ -253,12 +253,8 @@
   .fcprev{width:50%;margin:0 auto 8px}.fcprev img{width:100%}
   .songs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}.songs>b{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute)}.songs>b svg.i{width:16px;height:16px}
   .mybtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.mybtns .wide{margin:0}
-  .mixgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-  .mixs{border:0;background:var(--paper);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-  .mixs b{font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mixs small{font-size:10px;color:var(--mute)}
   .mixa{width:100%;aspect-ratio:1;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mute)}.mixa img{width:90%;height:90%;object-fit:contain}
   /* 14a パーツえらび：絵がメイン・名前は1行の小さな字・QR は右上の小さな印。列は --mc（ピンチで 3〜10） */
-  .mph{display:block;font-size:11px;font-weight:700;color:var(--mute);margin-top:2px}
   .mplist{display:grid;grid-template-columns:repeat(var(--mc,3),minmax(0,1fr));gap:6px;margin:8px 0;max-height:58vh;max-height:58dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
   .mpi{display:flex;flex-direction:column;gap:2px;border:0;background:var(--paper);border-radius:12px;padding:4px;text-align:center;min-width:0}
   .mpi .mixa{position:relative;border-radius:9px}.mpi .mixa img{width:94%;height:94%}.mpi .mixa img.mxco{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
@@ -266,9 +262,60 @@
   .mpi .qrb{position:absolute;right:3px;top:3px;display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.88);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
   .mpi .qrb svg.i{width:11px;height:11px}
   .mpi b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:10.5px;font-weight:700;line-height:1.3;color:var(--ink2);overflow:hidden;word-break:break-all}
-  /* パーツえらびのシートは、一覧だけがちぢむ（小さい画面でも「えらばない／もどる」が見切れない） */
-  .sheet:has(>.mplist){display:flex;flex-direction:column}.sheet:has(>.mplist)>*{flex-shrink:0}.sheet:has(>.mplist)>.mplist{flex:1 1 auto;min-height:120px;max-height:none}
   .mplist.dense{gap:4px}.mplist.dense .mpi{padding:2px;border-radius:8px}.mplist.dense .mpi b,.mplist.dense .qrb{display:none}
+  /* 26a コーデを作る：全身たて並びボード。上＝ボード（スクロールしない）・下＝パーツ棚（一覧だけ スクロール） */
+  .sheet:has(>.mxb){height:calc(100vh - 10px);height:calc(100dvh - 10px);max-height:none;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;padding:6px 14px calc(env(safe-area-inset-bottom) + 8px)}
+  .mxrn:empty{display:none}.mxrn{color:var(--accent);font-weight:700}
+  .sheet:has(>.mxb)>.grab{margin-bottom:6px;flex:none}
+  .mxb{flex:1;min-height:0;display:flex;flex-direction:column}
+  .mxtop{position:relative;flex:none}
+  .mxhd{display:flex;align-items:center;gap:6px;height:44px}
+  .mxx{width:44px;height:44px;border:0;border-radius:50%;background:var(--paper);display:grid;place-items:center;flex:none;color:var(--ink)}.mxx svg.i{width:20px;height:20px}
+  .mxch{flex:1;min-width:0;height:44px;border:0;border-radius:999px;background:var(--paper);display:flex;align-items:center;gap:6px;padding:0 10px 0 5px;font:inherit;font-weight:800;font-size:14px;color:var(--ink)}
+  .mxch .svic{width:34px;height:34px;font-size:14px}.mxch b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+  .mxch>svg.i{width:16px;height:16px;color:var(--mute);flex:none;transform:rotate(90deg);transition:transform .15s}.mxch[aria-expanded="true"]>svg.i{transform:rotate(-90deg)}
+  .mxrs{height:44px;border:0;border-radius:999px;background:none;padding:0 8px;font:inherit;font-size:13px;font-weight:700;color:var(--mute);flex:none}
+  .mxsv{height:44px;border:0;border-radius:999px;padding:0 18px;font:inherit;font-size:15px;font-weight:900;color:#fff;background:var(--accent);flex:none}
+  .mxrs:disabled,.mxsv:disabled{opacity:.4}
+  .mxcv{display:grid;grid-template-columns:22% minmax(0,1fr) 22%;grid-template-rows:.8fr 1fr 1fr .7fr;gap:6px;height:clamp(230px,36vh,330px);height:clamp(230px,36dvh,330px);margin-top:8px}
+  .mixs{position:relative;border:0;background:var(--paper);border-radius:14px;padding:3px;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;color:var(--mute)}
+  .mixs .mixa{width:100%;height:100%;aspect-ratio:auto;background:transparent;border-radius:11px}
+  .mixs .mixa img{width:100%;height:100%;object-fit:contain}.mixs .mixa>svg.i{width:20px;height:20px}
+  .mixs:not(.has) .mixa{box-shadow:inset 0 0 0 1.5px #DCCDEB}
+  .mixs small{position:absolute;left:5px;top:4px;font-size:10px;font-weight:800;color:var(--mute);background:rgba(255,255,255,.88);padding:1px 6px;border-radius:999px;line-height:1.5}
+  .mixs.has{background:#fff;box-shadow:0 0 0 1px var(--rule)}
+  .mixs.on{box-shadow:0 0 0 2.5px var(--accent);background:#FFF5FA}
+  .mixs em{position:absolute;left:5px;right:5px;bottom:4px;font-style:normal;font-size:10px;font-weight:700;color:var(--accent);line-height:1.3;text-align:center}
+  .sl-アクセ{grid-column:2;grid-row:1}.sl-アクセ2{grid-column:3;grid-row:1}.sl-アウター{grid-column:1;grid-row:2/span 2}
+  .sl-トップス{grid-column:2;grid-row:2}.sl-ボトムス{grid-column:2;grid-row:3}.sl-ワンピ{grid-column:2;grid-row:2/span 2}.sl-シューズ{grid-column:2;grid-row:4}
+  /* アウターが ないとき：上の だんは アクセ＋アクセ2、下は まんなかを はばいっぱいに */
+  .mxcv.noout{grid-template-columns:minmax(0,1fr) 30%}.mxcv.noout .sl-アクセ{grid-column:1}.mxcv.noout .sl-アクセ2{grid-column:2}
+  .mxcv.noout .sl-トップス,.mxcv.noout .sl-ボトムス,.mxcv.noout .sl-ワンピ,.mxcv.noout .sl-シューズ{grid-column:1/span 2}
+  .mxhd,.mxcv{touch-action:none}   /* ボードは うごかない：たてに なぞっても うしろが スクロールしない */
+  .mixs .mxq,.mxsi .mxq{object-fit:contain;image-rendering:pixelated;padding:8%;box-sizing:border-box}
+  .mxnone{background:var(--rule);color:var(--mute)}.mxnone svg.i{width:55%;height:55%}
+  .mxchars{position:absolute;left:0;right:0;top:50px;z-index:3;display:flex;gap:4px;overflow-x:auto;padding:8px;border-radius:16px;background:#fff;box-shadow:0 10px 26px -8px rgba(46,31,58,.4);align-items:center;overscroll-behavior:contain}
+  .mxchars small{flex:none;font-size:10px;font-weight:800;color:var(--mute);writing-mode:vertical-rl;letter-spacing:.1em}
+  .mxco2{flex:none;width:64px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:12px;font:inherit;font-size:11px;font-weight:700;color:var(--ink)}
+  .mxco2 .svic{width:44px;height:44px;font-size:18px}.mxco2>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mxco2.on{background:#FFEAF3;box-shadow:inset 0 0 0 2px var(--accent)}
+  .mxshelf{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:8px;border-top:1px solid var(--rule);padding-top:6px}
+  .mxtabs{display:flex;gap:4px;overflow-x:auto;flex:none;padding:2px 0;scrollbar-width:none}.mxtabs::-webkit-scrollbar{display:none}
+  .mxt{position:relative;flex:none;height:44px;border:0;border-radius:999px;padding:0 12px;background:var(--paper);font:inherit;font-size:13px;font-weight:700;color:var(--ink2)}
+  .mxt.on{background:var(--ink);color:#fff}
+  .mxt.has::before{content:'';position:absolute;right:5px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .mxsr{display:flex;gap:6px;align-items:center;flex:none;margin-top:6px}
+  .mxsr .field{flex:1;min-width:0;margin:0;height:44px;padding:8px 12px}
+  .mxqr{flex:none;height:44px;border:0;border-radius:999px;padding:0 10px;display:flex;align-items:center;gap:4px;font:inherit;font-size:12px;font-weight:800;background:var(--paper);color:var(--mute)}
+  .mxqr svg.i{width:14px;height:14px}.mxqr[aria-pressed="true"]{background:#EDE4FF;color:#6B3FC9}
+  .mxb .mplist{flex:1 1 auto;min-height:0;max-height:none;margin:6px 0 0;align-content:start}
+  .mpi.on{box-shadow:inset 0 0 0 2.5px var(--accent);background:#FFEAF3}
+  .mpi .nqb{position:absolute;right:3px;top:3px;font-style:normal;font-size:9px;font-weight:800;padding:1px 4px;border-radius:5px;background:rgba(255,255,255,.9);color:var(--mute);box-shadow:0 0 0 1px var(--rule)}
+  .mpi.noqr .mixa img{opacity:.6}.mplist.dense .nqb{display:none}
+  .mpnone{grid-column:1/-1}
+  .mxsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 2px}
+  .mxsi{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--mute)}.mxsi .mixa{border-radius:10px;box-shadow:0 0 0 1px var(--rule)}
+  .mxsi.noqr{opacity:.45}
   .mpmore{grid-column:1/-1;height:1px}
   .favbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px;font-size:13px;font-weight:700;color:var(--mute)}
   .favbar .fbtn{flex:0 0 auto}
@@ -1186,6 +1233,8 @@ CHARA_BY['アイプリバース']=CHARA_BY['ひみつのアイプリ'];
 const CHARAS=[...new Set(Object.values(CHARA_BY).flat())];
 const PARTS=['フルコーデ','アウター','ワンピ','トップス','ボトムス','シューズ','アクセ'];
 const PART_ORDER=p=>{const i=PARTS.indexOf(p);return i<0?9:i};
+// 26a 全身の順（コーデを作る の 保存の確認・つくったマイコーデの QR のならび）。アクセ2＝2こめのアクセ
+const BODY_ORDER=['アウター','アクセ','アクセ2','ワンピ','トップス','ボトムス','シューズ'];
 const ATTR_ORDER=['うた','ダンス','ファッション','すき','ゆめ','ゆうじょう','ゆうき','じょうねつ','きぼう','きせき'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1523,6 +1572,11 @@ function looseGroup(sec){let m;sec=String(sec||'');
 const verseLooseGroup=sec=>(sec||'そのほか')+'・名前なし';
 // 名前のないコーデの絵のかわりの文字（番号なし・名前なしは だん名）
 const phName=c=>c.name||(c.loose?c.group:'');
+// 26a QR → 図鑑のアイテム（じぶんで入れたものは のぞく・絵のあるものを先に）。ITEMS を 読みなおしたら 作りなおす（build・ごみ箱で 共用）
+let QR_ITEM=null,QR_ITEM_OF=null;
+function itemByQr(q){if(!q)return null;if(QR_ITEM_OF!==ITEMS){QR_ITEM=new Map();QR_ITEM_OF=ITEMS;
+    ITEMS.forEach(x=>{if(x.src==='mine')return;const k=mixQr(x);if(!k)return;const o=QR_ITEM.get(k);if(!o||(!hasArt(o)&&hasArt(x)))QR_ITEM.set(k,x)})}
+  return QR_ITEM.get(q)||null}
 function build(){
   MC_AUTO=null;OFF_PIC=null;   // マイキャラのアイコンの自動の絵・24a 公式キャラのアイコンの絵は作りなおす
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);FAM=null;FAM_N=-1;
@@ -1638,9 +1692,13 @@ function build(){
     const k=serKey(a.series)+'|'+norm(a.coord||a.name||a.id);(mc[k]=mc[k]||{l:[],cards:[]}).cards.push(a)});
   addedFree.forEach(x=>{const k=serKey(x.sec)+'|'+norm(x.coord||x.name||x.id);(mc[k]=mc[k]||{l:[],cards:[]}).l.push(x)});
   Object.entries(mc).forEach(([k,g])=>{const a=g.cards[0],x=g.l[0]||{};const ser=k.split('|')[0];
+    // 26a 「コーデを作る」の マイコーデ（写真なし）は QR を 全身の順に（アウター・アクセ・ワンピ・トップス・ボトムス・シューズ）。写真から入れたものは 写真の順のまま
+    //  絵は 図鑑の アイテム（QR が同じ）の絵：ワンピ → トップス → … の 1つめ（コーデ画面・一覧で からっぽに ならないように）
+    let ia=null;if(ser==='マイコーデ'&&!g.l.some(y=>y.look)){const o=y=>{const i=BODY_ORDER.indexOf(pRoot(partBase(y.part||'')));return i<0?99:i};g.l.sort((p,q)=>o(p)-o(q));
+      for(const p of ['ワンピ','トップス','アウター','ボトムス','シューズ','アクセ','アクセ2']){const y=g.l.find(z=>pRoot(partBase(z.part||''))===p),q=y&&mixQr(y);if(!q)continue;const it=itemByQr(q);ia=it&&hasArt(it)?it:null;if(ia)break}}
     const key='MC:'+(a?a.id:k);
     const grpName=(a&&a.group)||(g.l.find(y=>y.grp)||{}).grp||'じぶんで追加';
-    add({key,series:ser,group:grpName,name:(a&&(a.coord||a.name))||x.coord||x.name||'名前なし',chara:(a&&a.chara)||x.chara,img:'',cardImg:a?a.thumb:'',itemImg:'',rare:'',attr:'',chance:false,brand:'',
+    add({key,series:ser,group:grpName,name:(a&&(a.coord||a.name))||x.coord||x.name||'名前なし',chara:(a&&a.chara)||x.chara,img:'',cardImg:a?a.thumb:'',itemImg:'',itemArt:ia,rare:'',attr:'',chance:false,brand:'',
       ownIds:a?[key]:[],cardQrs:g.l.filter(y=>y.isCard),parts:g.l.filter(y=>!y.isCard),addCard:a?a.id:''})});
   COORDS.forEach(c=>{[...c.cardQrs,...c.parts].forEach(it=>{if(!COORD_OF_ITEM[it.id])COORD_OF_ITEM[it.id]=c.key})});
   // じぶんで追加した絵・チャンスマーク
@@ -2804,7 +2862,7 @@ function renderView(){
     <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>${picPen}</div>`}
       <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前とキャラをなおす">${ic('pen')}</button></div>
         <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>${c.loose?`<p class="hint loosehint">${c.series==='アイプリバース'?'名前':'番号'}はまだ調べています</p>`:''}${twins.length?`<div class="twins"><p class="hint">QRは「番号なし」のほうにあります</p><div class="twl">${twins.map((x,k)=>`<button class="twin" data-tw="${k}" aria-label="${esc(nameOf(x)||'名前なし')}のQR">${picTag(x,'')}<span class="twq">${ic('qr')}</span></button>`).join('')}</div></div>`:''}
-        <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const on=myCharaNames().some(n=>norm(n)===norm(c.chara||''));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
+        <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const k=norm(c.chara||''),on=!!k&&(myCharaNames().some(n=>norm(n)===k)||offCharas().some(o=>norm(o.name)===k));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`+(addedIdsOf([c]).length&&!c.parts.some(y=>y.look)?`<button class="vchip vremix" id="vremix">${ic('cards')}きせかえで組み直す</button>`:'')})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
         ${c.note?`<div class="vnote" style="margin-top:6px">${esc(c.note)}</div>`:''}
         <div class="vbar">${c.ownIds.length?(n1!==null?`<button class="tog" id="otog" aria-pressed="${!!n1}">${n1?ic('check')+'もってる':'もってない'}</button>`
           :`<button class="tog" id="otog" aria-pressed="${owned(c)}">${qrMode(c)?'カード：':''}${owned(c)?'もってる '+ownN(c)+'/'+c.ownIds.length:'もってない'}</button>${qrMode(c)?`<span class="hint vqrn">QR ${qrCount(c)}/${qrs(c).length}</span>`:''}`):''}
@@ -2812,7 +2870,7 @@ function renderView(){
       </div></div>
     <div class="vsh"><b>${ic('qr')}QR${list.length?`<small>${list.length}</small>`:''}</b><button class="vshb" id="vadd" aria-label="QR追加">${ic('plus')}</button></div>
     ${list.length?`${useBoard?board():plain()}
-      ${c.series==='マイコーデ'?'<p class="hint" style="margin:6px 2px 0">QRの番号は、画像の左上から順です。</p>':''}`:''}
+      ${c.series==='マイコーデ'&&c.parts.some(y=>y.look)?'<p class="hint" style="margin:6px 2px 0">QRの番号は、画像の左上から順です。</p>':''}`:''}
     ${!list.length&&!backOf(c)?`<div class="empty" style="padding:28px 10px"><b>このコーデのQRはまだありません</b></div>`:''}
     ${backOf(c)?(()=>{const bq=backQrOf(c);return `<div class="cbsec"><div class="cbh"><b>カードのうら</b></div>
       <button class="cbbtn" id="vback" aria-label="${bq?'うらのQRを大きくする':'うらのQRを追加'}">${backCard(c,bq)}</button></div>`})():''}
@@ -2824,6 +2882,7 @@ function renderView(){
   $('vclose').onclick=()=>closeView(true);
   $('vedit').onclick=()=>editName(c);
   if($('vmych'))$('vmych').onclick=()=>editName(c);
+  if($('vremix'))$('vremix').onclick=()=>openMix({edit:c});   // 26a マイコーデを 全身ボードで 組み直す（上書き／別名で保存）
   $('vtag').onclick=()=>editTags(c);
   $('view').querySelectorAll('[data-gotag]').forEach(b=>b.onclick=()=>{const t=b.dataset.gotag;closeView();goTag(t)});
   // ㉗ カードをおすと大きく。真ん中の絵は「画像変更」でかえられる。14a：自分で入れた絵は、ここから そのまま ごみ箱へ
@@ -3012,62 +3071,164 @@ function editSongs(c){
         setC(c,{songs:sel});closeSheet();toast('曲を保存しました')}})};
   draw();
 }
-// ==== src/js/14-mix.js：ミックスコーデ（パーツえらび） ====
-// ㉙ ミックスコーデ：パーツごとに、QRのあるアイテムをえらんで「マイコーデ」として保存する
-const MIX_SLOTS=['アウター','ワンピ','トップス','ボトムス','シューズ','アクセ','アクセ2'];
+// ==== src/js/14-mix.js：コーデを作る（全身たて並びボード・パーツ棚・保存・組み直し） ====
+// ㉙ ミックスコーデ：パーツごとに、QRのあるアイテムをえらんで「マイコーデ」として保存する（行は パーツごとに1行。series＝マイコーデ・coord＝コーデ名・part＝スロット）
+// 26a 全身たて並びボード：上＝ボード（スクロールしない。ヘッダー［×］キャラ［リセット］［保存］・全身のスロット）、下＝パーツ棚（部位チップ・さがす・［QRありだけ］・絵の一覧）
+//  パーツを1タップで すぐボードへ（同じものを もう一度で 外す）。ワンピ ⇔ トップス・ボトムス は どちらか。保存したら そのマイコーデの コーデ画面（renderView）を開く
+//  コーデ画面の［きせかえで組み直す］（openMix({edit:c})）で ボードに のせなおして 上書き／別名で保存。おまかせ・つづけて読む画面は 作らない
+const MIX_SLOTS=['アウター','ワンピ','トップス','ボトムス','シューズ','アクセ','アクセ2'];   // 保存の part（アクセ2＝2こめのアクセ）
+const MIX_TABS=['アクセ','アウター','ワンピ','トップス','ボトムス','シューズ','アクセ2'];    // パーツ棚の 部位チップ（全身の 上から）
+const mixPart=s=>s.replace(/2$/,'');
 function mixQr(x){return x.qa?x.qa:x.qp?'IMG:'+x.qp:x.q?'IMG:data:image/png;base64,'+x.q:''}
-function openMix(opts){
-  const m={name:'',pick:{}},mc=String(opts&&opts.chara||'').trim();let busy=false;
-  const nextName=()=>{const have=new Set(COORDS.filter(x=>x.series==='マイコーデ').map(x=>x.name));let n=have.size+1;while(have.has('マイコーデ'+n))n++;return 'マイコーデ'+n};
-  m.name=nextName();
-  const draw=()=>{const n=Object.keys(m.pick).length;
-    sheet(`<h3>じぶんでコーデを作る</h3><input class="field" id="mxn" type="text" value="${esc(m.name)}" placeholder="コーデの名前">
-      ${mc?charaLock(mc):''}
-      <div class="mixgrid">${MIX_SLOTS.map(p=>{const v=m.pick[p];return `<button class="mixs" data-p="${p}">${v?`<span class="mixa">${mixImg(v.x,v.c)}</span><b>${esc(v.x.name||v.c.name)}</b>`:`<span class="mixa">${ic('plus')}</span><b>${p.replace(/2$/,'')}</b>`}<small>${p.replace(/2$/,'（2こめ）')}</small></button>`}).join('')}</div>
-      <div class="row"><button id="mxc">やめる</button><button class="ok" id="mxok" ${n&&!busy?'':'disabled style="opacity:.4"'}>${busy?'保存中…':n+'こで保存'}</button></div>`,()=>{
-      const keep=()=>{m.name=$('mxn').value.trim()||m.name};
-      $('sheet').querySelectorAll('.mixs').forEach(b=>b.onclick=()=>{keep();mixPick(b.dataset.p,v=>{if(v)m.pick[b.dataset.p]=v;else if(v===null)delete m.pick[b.dataset.p];draw()})});
-      $('mxc').onclick=closeSheet;
-      $('mxok').onclick=async()=>{keep();if(busy)return;busy=true;draw();let saved=0;
-        try{for(const [p,v] of Object.entries(m.pick)){const part=p;
-            const pay={series:'マイコーデ',name:m.name+' '+part,coord:m.name,part,chara:mc||baseChara(v.c.chara)||'',link:'',qr:mixQr(v.x),photo:'',thumb:'',group:'マイコーデ',ch:false};
-            const id=await gs('addQr',pay);saved++;S.added=[...(S.added||[]),{id,...pay,created:Date.now()}]}
-          cacheAdded();build();closeSheet();U.tab='coords';rememberSer();U.ser='マイキャラ';serChanged();refresh();toast(`「${m.name}」を作りました`)}
-        catch(e){busy=false;if(saved){cacheAdded();build();refresh()}draw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}};
-    })};
-  draw();
-}
+// パーツ棚の中身：部位ごとに 図鑑のアイテムを 1つにまとめる（同じ ID・同じ QR）。さがすときは まとめたコーデぜんぶの名前・キャラで見る
+// qrOnly＝QRのあるものだけ。build() で COORDS が作りなおされたら 作りなおす
+let MIX_POOL={},MIX_POOL_OF=null;
+function mixPool(part,qrOnly){if(MIX_POOL_OF!==COORDS){MIX_POOL={};MIX_POOL_OF=COORDS}const key=part+(qrOnly?'|q':'|a');if(MIX_POOL[key])return MIX_POOL[key];
+  const all=[],byK=new Map();
+  COORDS.forEach(c=>{if(c.series==='マイコーデ')return;c.parts.forEach(x=>{const q=hasQr(x);if((qrOnly&&!q)||pRoot(partBase(x.part||''))!==part)return;
+    const k=x.id||x.q||x.qa||x.qp;if(!k)return;const o=byK.get(k);if(o){o.s+=' '+c.name+c.chara+c.series;return}
+    const v={x,c,k,q,s:(x.name||'')+c.name+c.chara+c.series};byK.set(k,v);all.push(v)})});
+  return MIX_POOL[key]=all}
 // 14a アイテムの絵。QR は出さない。まだ読みこんでいなければ うすい印（.ph）を出しておき、絵が来たら patchThumbs が入れかえる。
 // 絵のないアイテムは、そのコーデの絵（c があるとき）
 function mixImg(x,c){const u=hasArt(x)&&art(x);if(u)return `<img src="${u}" alt="" loading="lazy" decoding="async">`;
   if(hasArt(x))return `<img data-ai="${esc(x.id)}" alt="" style="display:none"><span class="ph mxph">${ic('cards')}</span>`;
   const cu=c?coordImg(c):'';return cu?`<img class="mxco" src="${esc(cu)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="ph mxph">${ic('cards')}</span>`}
+// ボードの絵：図鑑の アイテムなら その絵。組み直しで 図鑑に見つからない QR（画像から追加 など）は QR の絵
+const mixVImg=v=>v.x?mixImg(v.x,v.c):`<img class="mxq" src="${esc(trQrSrc(v.row))}" alt="QR">`;
+const mixVName=v=>v.x?(v.x.name||v.c.name):'QR';
 // パーツえらびの列の数（この端末だけ。図鑑の列とは別）。2本指ピンチで 3〜10
 const mixCols=()=>{const n=+ls.get('aipri5-mixcols',3);return n>=3&&n<=10?n:3};
 function setMixCols(n){ls.set('aipri5-mixcols',n);const g=$('sheet').querySelector('.mplist');if(g){g.style.setProperty('--mc',n);g.classList.toggle('dense',n>=6)}}
 bindPinch($('sheet'),{get:mixCols,set:setMixCols,ok:()=>!!$('sheet').querySelector('.mplist')});
 const MP_MORE=120;
-function mixPick(slot,done){
-  const part=slot.replace(/2$/,'');let q='',io=null;
-  // 同じアイテム（同じ ID・同じ QR）は1つにまとめる。さがすときは、まとめたコーデぜんぶの名前・キャラで見る
-  const all=[],byK=new Map();
-  COORDS.filter(c=>c.series!=='マイコーデ').forEach(c=>c.parts.forEach(x=>{if(!hasQr(x)||pRoot(partBase(x.part||''))!==part)return;
-    const k=x.id||x.q||x.qa||x.qp,o=byK.get(k);if(o){o.s+=' '+c.name+c.chara+c.series;return}
-    const v={x,c,s:x.name+c.name+c.chara+c.series};byK.set(k,v);all.push(v)}));
-  const cell=v=>`<button class="mpi" data-i="${all.indexOf(v)}" aria-label="${esc((v.x.name||v.c.name)+(v.c.chara?'（'+v.c.chara+'）':''))}"><span class="mixa">${mixImg(v.x,v.c)}<i class="qrb" title="QRあり">${ic('qr')}</i></span><b>${esc(v.x.name||v.c.name)}</b></button>`;
-  const draw=()=>{const w=q.trim(),l=w?all.filter(v=>v.s.includes(w)):all,k=mixCols();let n=Math.min(Math.max(60,k*12),l.length);
-    if(io){io.stop();io=null}
-    sheet(`<h3>${esc(part)}をえらぶ<small class="mph">${l.length}こ・2本指で大きさをかえられます</small></h3><input class="field" type="search" id="mpq" placeholder="名前・キャラでさがす" value="${esc(q)}" autocomplete="off">
-      <div class="mplist${k>=6?' dense':''}" style="--mc:${k}">${l.slice(0,n).map(cell).join('')||'<p class="hint">QRのある'+esc(part)+'が見つかりませんでした</p>'}${n<l.length?'<i class="mpmore"></i>':''}</div>
-      <div class="row"><button id="mpn">えらばない</button><button class="ok" id="mpb">もどる</button></div>`,()=>{
-      $('mpq').oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;draw();const el=$('mpq');el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}};
-      const box=$('sheet').querySelector('.mplist');
-      box.onclick=e=>{const b=e.target.closest('.mpi');if(!b||Date.now()-(U._noClick||0)<400)return;if(io){io.stop();io=null}done(all[+b.dataset.i])};
-      // 下までスクロールしたら つづきを足す（何百こあっても はじめは すぐ出る）
-      const m=box.querySelector('.mpmore');
-      if(m)io=lazyMore(m,box,'600px 0px',()=>{const to=Math.min(n+MP_MORE,l.length);m.insertAdjacentHTML('beforebegin',l.slice(n,to).map(cell).join(''));n=to;return n<l.length});
-      $('mpn').onclick=()=>{if(io){io.stop();io=null}done(null)};$('mpb').onclick=()=>{if(io){io.stop();io=null}done(undefined)}})};
-  draw();
+// キャラの丸いアイコン（マイキャラの画面と同じ：アイコン → 自動の絵 → 公式キャラは 図鑑のカードの絵 → 1文字）
+//  cx＝マイキャラの 一覧・自動の絵（ボードを開くとき 1回だけ 作る）
+const mixCharaCx=()=>{const accs=myCharas(),names=myCharaNames();return {acc:new Map(accs.map((ch,i)=>[ch.name,{ch,i}])),names,mine:new Set(names.map(norm)),auto:mcAutoIcons()}};
+function mixCharaIcon(nm,cx){if(!nm)return `<span class="svic mxnone">${ic('me')}</span>`;
+  return charaChipIcon(nm,cx.acc,cx.auto.get(nm),cx.mine.has(norm(nm))?null:offPicCoord(nm))}
+// 図鑑の アイテムの QR の コピーの行（写真・絵が なく、同じ QR の アイテムが 図鑑にある）。消しても もとは のこる
+const mixCopy=r=>!r.photo&&!r.thumb&&!isPhotoQr(r.qr)&&!!itemByQr(r.qr);
+// 組み直し：マイコーデ c の行を スロットに もどす（同じアクセが2つなら 2こめは アクセ2）。図鑑に QR が同じアイテムがあれば その絵、なければ QR のまま
+function mixLoad(m,c){const ids=new Set(addedIdsOf([c])),rows=(S.added||[]).filter(a=>ids.has(a.id));
+  //  raw＝行の coord（上書きでも かえない＝♥・タグ・📌 が のこる）。name＝表示の名前（editName で かえた名前）
+  m.edit={key:c.key,raw:c.name,name:nameOf(c),rows:{},extra:[],left:[],drop:[]};m.name=nameOf(c);m.chara=String(c.chara||'').trim();
+  rows.forEach(a=>{let s=pRoot(partBase(a.part||''));if(s==='アクセ'&&m.edit.rows['アクセ'])s='アクセ2';
+    if(!MIX_SLOTS.includes(s)||m.edit.rows[s]){m.edit.extra.push(a);return}
+    m.edit.rows[s]=a;const v=mixPool(mixPart(s),true).find(v=>mixQr(v.x)===a.qr);m.pick[s]=v||{x:null,c:null,k:'row:'+a.id,q:true,row:a}})}
+function openMix(opts){opts=opts||{};
+  const m={name:'',chara:String(opts.chara||'').trim(),pick:{},act:'トップス',q:'',qrOnly:true,edit:null,showCh:false};
+  if(opts.edit)mixLoad(m,opts.edit);
+  const cx=mixCharaCx();
+  //  アウターの アイテムが 図鑑に1つもないときは、アウターの枠・チップを 出さない（押しても 何も出ないため）
+  const noOut=!m.pick['アウター']&&!mixPool('アウター',false).length;
+  const sig=()=>m.chara+'|'+MIX_SLOTS.map(s=>m.pick[s]?m.pick[s].k:'').join(',');const sig0=sig();
+  //  使っている名前：マイコーデの 行の名前・表示の名前・ごみ箱の マイコーデ（もどしたとき まざらないように）
+  const usedNames=()=>{const my=COORDS.filter(x=>x.series==='マイコーデ');
+    return {n:my.length,set:new Set([...my.flatMap(x=>[norm(x.name),norm(nameOf(x))]),...(S.trashRows||[]).filter(a=>a.series==='マイコーデ').map(a=>norm(a.coord||''))])}};
+  const nextName=()=>{const u=usedNames();let n=u.n+1;while(u.set.has(norm('マイコーデ'+n)))n++;return 'マイコーデ'+n};
+  if(!m.name)m.name=nextName();
+  let io=null,busy=false,all=[],l=[],shown0=0;
+  const stopIo=()=>{if(io){io.stop();io=null}};
+  const npick=()=>MIX_SLOTS.filter(s=>m.pick[s]).length;
+  // ボード：全身の上から アクセ → トップス／ボトムス（または 大きい ワンピ）→ シューズ。アウターは左、アクセ2は右に 小さく
+  const onepiece=()=>m.act==='ワンピ'||(!!m.pick['ワンピ']&&m.act!=='トップス'&&m.act!=='ボトムス');
+  const slot=s=>{const v=m.pick[s],on=m.act===s;
+    const hint=!v&&on&&s==='ワンピ'&&(m.pick['トップス']||m.pick['ボトムス'])?'<em>えらぶと トップス・ボトムスと 入れかわります</em>':!v&&on&&(s==='トップス'||s==='ボトムス')&&m.pick['ワンピ']?'<em>えらぶと ワンピと 入れかわります</em>':'';
+    return `<button class="mixs sl-${s}${on?' on':''}${v?' has':''}" data-p="${s}" aria-pressed="${on}" aria-label="${s}${v?'：'+esc(mixVName(v)):'（まだ）'}"><span class="mixa">${v?mixVImg(v):ic('plus')}</span><small>${s}</small>${hint}</button>`};
+  const canvas=()=>['アクセ','アクセ2',...(noOut?[]:['アウター']),...(onepiece()?['ワンピ']:['トップス','ボトムス']),'シューズ'].map(slot).join('');
+  const head=()=>{const n=npick();return `<button class="mxx" id="mxc" aria-label="とじる">${ic('x')}</button>
+    <button class="mxch" id="mxch" aria-expanded="${m.showCh}" aria-label="キャラをえらぶ（いまは ${esc(m.chara||'キャラなし')}）">${mixCharaIcon(m.chara,cx)}<b>${esc(m.chara||'キャラなし')}</b>${ic('next')}</button>
+    <button class="mxrs" id="mxrs" ${n?'':'disabled'}>リセット</button><button class="mxsv" id="mxok" ${n?'':'disabled'}>保存</button>`};
+  const charaRow=()=>{const mine=cx.names,off=offCharas().map(o=>o.name).filter(nm=>!cx.mine.has(norm(nm)));
+    const opt=nm=>`<button class="mxco2${norm(nm)===norm(m.chara)?' on':''}" data-ch="${esc(nm)}" aria-pressed="${norm(nm)===norm(m.chara)}">${mixCharaIcon(nm,cx)}<span>${esc(nm||'キャラなし')}</span></button>`;
+    return `<div class="mxchars" id="mxchars">${opt('')}${mine.length?'<small>マイキャラ</small>':''}${mine.map(opt).join('')}<small>公式キャラ</small>${off.map(opt).join('')}</div>`};
+  const closeCh=()=>{if(!m.showCh)return;m.showCh=false;const ch=$('mxchars');if(ch)ch.remove();if($('mxch'))$('mxch').setAttribute('aria-expanded','false')};
+  const tabs=()=>MIX_TABS.filter(s=>!(noOut&&s==='アウター')).map(s=>`<button class="mxt${m.act===s?' on':''}${m.pick[s]?' has':''}" data-p="${s}" aria-pressed="${m.act===s}">${s}</button>`).join('');
+  const cell=v=>{const on=!!(m.pick[m.act]&&m.pick[m.act].k===v.k);
+    return `<button class="mpi${on?' on':''}${v.q?'':' noqr'}" data-i="${all.indexOf(v)}" aria-pressed="${on}" aria-label="${esc((v.x.name||v.c.name)+(v.c.chara?'（'+v.c.chara+'）':''))}${v.q?'':'（QRなし）'}"><span class="mixa">${mixImg(v.x,v.c)}${v.q?`<i class="qrb" title="QRあり">${ic('qr')}</i>`:'<i class="nqb">QRなし</i>'}</span><b>${esc(v.x.name||v.c.name)}</b></button>`};
+  // 下のパーツ棚の 一覧だけ 作りなおす（さがす・部位・QRありだけ を かえたとき。入力中の 字は そのまま）
+  const fillList=()=>{stopIo();const part=mixPart(m.act),w=m.q.trim(),k=mixCols();all=mixPool(part,m.qrOnly);l=w?all.filter(v=>v.s.includes(w)):all;
+    //  えらんでいる パーツは 先頭に（もう一度 タップで 外しやすく）
+    const pk=m.pick[m.act],pi=pk?l.findIndex(v=>v.k===pk.k):-1;if(pi>0)l=[l[pi],...l.slice(0,pi),...l.slice(pi+1)];
+    let n=Math.min(Math.max(60,k*12),l.length);shown0=n;const box=$('mplist');if(!box)return;
+    box.style.setProperty('--mc',k);box.classList.toggle('dense',k>=6);box.scrollTop=0;
+    box.innerHTML=l.slice(0,n).map(cell).join('')||`<p class="hint mpnone">${m.qrOnly?'QRのある':''}${esc(part)}が見つかりませんでした</p>`;
+    if(n<l.length){box.insertAdjacentHTML('beforeend','<i class="mpmore"></i>');const mk=box.querySelector('.mpmore');
+      io=lazyMore(mk,box,'600px 0px',()=>{const to=Math.min(n+MP_MORE,l.length);mk.insertAdjacentHTML('beforebegin',l.slice(n,to).map(cell).join(''));n=to;return n<l.length})}
+    $('mpq').placeholder=`${part}を さがす（${l.length}こ）`};
+  // ボード・ヘッダー・部位チップ・一覧の えらんだ印 だけ かきなおす（一覧の スクロールは そのまま）
+  const paint=()=>{if(!$('mxcv'))return;$('mxhd').innerHTML=head();$('mxcv').innerHTML=canvas();$('mxtabs').innerHTML=tabs();bindHead();
+    const pk=m.pick[m.act];$('mplist').querySelectorAll('.mpi').forEach(b=>{const on=!!(pk&&all[+b.dataset.i]&&all[+b.dataset.i].k===pk.k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    const ch=$('mxchars');if(ch)ch.remove();if(m.showCh)$('mxtop').insertAdjacentHTML('beforeend',charaRow())};
+  const setAct=s=>{if(m.act===s)return;m.act=s;paint();fillList();const t=$('mxtabs').querySelector('.mxt.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'})};
+  const pickV=v=>{const s=m.act,cur=m.pick[s];if(cur&&cur.k===v.k){delete m.pick[s];paint();return}
+    const twin=s==='アクセ'?'アクセ2':s==='アクセ2'?'アクセ':'';if(twin&&m.pick[twin]&&m.pick[twin].k===v.k){toast('もう '+twin+' に 入っています');return}
+    m.pick[s]=v;const off=s==='ワンピ'?['トップス','ボトムス'].filter(x=>m.pick[x]):(s==='トップス'||s==='ボトムス')&&m.pick['ワンピ']?['ワンピ']:[],prev={};
+    off.forEach(x=>{prev[x]=m.pick[x];delete m.pick[x]});paint();
+    if(off.length)toast(off.join('・')+'を はずしました',5000,{label:'もとにもどす',fn:()=>{if(m.pick[s]!==v)return;if(cur)m.pick[s]=cur;else delete m.pick[s];Object.assign(m.pick,prev);paint()}})};
+  const bindHead=()=>{
+    $('mxc').onclick=()=>{if(sig()===sig0){stopIo();closeSheet();return}askLeave()};
+    $('mxch').onclick=()=>{m.showCh=!m.showCh;paint()};
+    $('mxrs').onclick=()=>{if(!npick())return;const old={...m.pick};m.pick={};paint();toast('リセットしました',5000,{label:'もとにもどす',fn:()=>{m.pick=old;paint()}})};
+    $('mxok').onclick=()=>{if(!npick())return;stopIo();drawSave()}};
+  const drawBoard=()=>{busy=false;
+    sheet(`<div class="mxb"><div class="mxtop" id="mxtop"><div class="mxhd" id="mxhd">${head()}</div><div class="mxcv${noOut?' noout':''}" id="mxcv">${canvas()}</div>${m.showCh?charaRow():''}</div>
+      <div class="mxshelf"><div class="mxtabs" id="mxtabs">${tabs()}</div>
+        <div class="mxsr"><input class="field" type="search" id="mpq" value="${esc(m.q)}" autocomplete="off" aria-label="パーツを さがす（名前・キャラ・コーデ名）"><button class="mxqr" id="mxqr" aria-pressed="${m.qrOnly}">${ic('qr')}QRありだけ</button></div>
+        <div class="mplist" id="mplist"></div></div></div>`,()=>{
+      bindHead();fillList();
+      const pinched=()=>Date.now()-(U._noClick||0)<400;   // 2本指のあとの click は 受けない（ボードの上の ピンチでも）
+      $('mxcv').onclick=e=>{const b=e.target.closest('.mixs');if(b&&!pinched())setAct(b.dataset.p)};
+      $('mxtabs').onclick=e=>{const b=e.target.closest('.mxt');if(b&&!pinched())setAct(b.dataset.p)};
+      $('mxtop').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;m.chara=b.dataset.ch;m.showCh=false;paint()});
+      $('sheet').querySelector('.mxb').addEventListener('click',e=>{if(!e.target.closest('#mxchars,#mxch'))closeCh()});   // キャラの欄は 外を押すと とじる
+      $('mpq').oninput=e=>{m.q=e.target.value;fillList()};
+      $('mxqr').onclick=()=>{m.qrOnly=!m.qrOnly;$('mxqr').setAttribute('aria-pressed',m.qrOnly);fillList()};
+      $('mplist').onclick=e=>{const b=e.target.closest('.mpi');if(!b||Date.now()-(U._noClick||0)<400)return;const v=all[+b.dataset.i];if(v)pickV(v)}})};
+  const askLeave=()=>sheet(`<h3>作りかけのコーデを すてますか？</h3><p class="hint">えらんだパーツは 保存されません。</p>
+    <div class="row"><button id="dn">もどる</button><button class="ok danger" id="dy">すてる</button></div>`,()=>{$('dn').onclick=drawBoard;$('dy').onclick=()=>{stopIo();closeSheet()}});
+  // 保存：名前（なければ「マイコーデN」）・キャラ・パーツ（全身の順）。組み直しは［別名で保存］［上書き保存］
+  const drawSave=()=>{const ps=BODY_ORDER.filter(s=>m.pick[s]),nq=ps.filter(s=>!m.pick[s].q),edit=!!m.edit&&!m.edit.auto;
+    const gone=edit?MIX_SLOTS.filter(s=>m.edit.rows[s]&&!(m.pick[s]&&m.pick[s].q)&&!mixCopy(m.edit.rows[s])):[];
+    const rn=v=>edit&&norm(v.trim())!==norm(m.edit.name)?`［上書き保存］で「${esc(m.edit.name)}」の 名前が かわります。のこしたいときは［別名で保存］。`:'';
+    sheet(`<h3>${edit?'組み直したコーデを保存':'コーデを保存'}</h3><input class="field" id="mxn" type="text" value="${esc(m.name)}" placeholder="コーデの名前" aria-label="コーデの名前">
+      ${edit?`<p class="hint mxrn" id="mxrn">${rn(m.name)}</p>`:''}
+      <div class="fclock"><span>キャラ：<b>${esc(m.chara||'なし')}</b></span></div>
+      <div class="mxsum">${ps.map(s=>`<span class="mxsi${m.pick[s].q?'':' noqr'}"><span class="mixa">${mixVImg(m.pick[s])}</span><small>${s}</small></span>`).join('')}</div>
+      ${nq.length?`<p class="hint">QRのないパーツ（${nq.join('・')}）は 保存されません。</p>`:''}${gone.length?`<p class="hint">外したパーツ（${gone.join('・')}）の QR は ごみ箱に入ります（もどせます）。</p>`:''}
+      <div class="row"><button id="mxbk">${ic('back')}もどる</button>${edit?`<button id="mxas" ${busy?'disabled':''}>別名で保存</button>`:''}<button class="ok" id="mxsave" ${busy||ps.length===nq.length?'disabled style="opacity:.4"':''}>${busy?'保存中…':edit?'上書き保存':'保存'}</button></div>`,()=>{
+      const keep=()=>{m.name=$('mxn').value.trim()||m.name};
+      if($('mxrn'))$('mxn').oninput=e=>{$('mxrn').textContent=rn(e.target.value)};
+      $('mxbk').onclick=()=>{keep();drawBoard()};
+      $('mxsave').onclick=()=>{keep();mixSave(m,false,drawSave)};
+      if($('mxas'))$('mxas').onclick=()=>{keep();mixSave(m,true,drawSave)}})};
+  // 保存：あたらしく（と 別名）は 新しい行。上書きは かわった行だけ。とちゅうで 失敗しても、保存できた行は m.edit に のこして 次は つづきから（同じ行が 2つに ならない）
+  async function mixSave(m,asNew,redraw){if(busy)return;const name=m.name.trim(),n=norm(name),over=!!m.edit&&!asNew,src=m.edit;
+    const own=new Set(over?[...Object.values(m.edit.rows),...m.edit.extra].map(a=>a.id):[]);
+    const clash=c=>c.series==='マイコーデ'&&(norm(c.name)===n||norm(nameOf(c))===n);
+    const taken=COORDS.some(c=>clash(c)&&!(over&&addedIdsOf([c]).some(id=>own.has(id))))||(!over&&(S.trashRows||[]).some(a=>a.series==='マイコーデ'&&norm(a.coord||'')===n));
+    if(!name||taken){toast(asNew&&src&&(n===norm(src.name)||n===norm(src.raw))?'べつの名前に してください':'その名前のマイコーデは もうあります');$('mxn')&&$('mxn').focus();return}
+    if(!over)m.edit={key:'',raw:name,name,rows:{},extra:[],left:src?[...src.extra]:[],drop:[],auto:true};   // あたらしい マイコーデ（別名も）
+    const E=m.edit,raw=E.raw;busy=true;redraw();
+    const pay=(s,v)=>{const mine=!v.x;return {series:'マイコーデ',name:raw+' '+s,coord:raw,part:s,chara:m.chara,link:'',qr:mine?v.row.qr:mixQr(v.x),photo:'',thumb:mine?(v.row.thumb||''):'',group:'マイコーデ',ch:mine?!!v.row.ch:false}};
+    const add=async p=>{const id=await gs('addQr',p),r={id,...p,created:Date.now()};S.added=[...(S.added||[]),r];return r};
+    const put=async(a,p)=>{await gs('addQr',{...p,id:a.id});Object.assign(a,p)};
+    try{
+      for(const s of MIX_SLOTS){const v=m.pick[s],r=E.rows[s];
+        if(v&&v.q){const p=pay(s,v);if(!r){E.rows[s]=await add(p);continue}
+          if(r.qr===p.qr||mixCopy(r)){if(r.qr!==p.qr||r.coord!==p.coord||String(r.chara||'')!==p.chara){if(r.qr===p.qr){p.ch=!!r.ch;p.thumb=r.thumb||''}await put(r,p)}}
+          else{E.rows[s]=await add(p);E.drop.push(r)}}   // 写真・自分で入れた QR を かえたときは 新しい行を足して、もとの行は ごみ箱へ（書きかえると サーバーが 古い絵を のこすため）
+        else if(r){if(mixCopy(r)){await gs('deleteQr',r.id);S.added=S.added.filter(x=>x.id!==r.id)}else E.drop.push(r);delete E.rows[s]}}   // 外したパーツ：図鑑の コピーは 消す・ほかは ごみ箱へ
+      while(E.left.length){const a=E.left[0];E.extra.push(await add({series:'マイコーデ',name:raw+' '+a.part,coord:raw,part:a.part,chara:m.chara,link:a.link||'',qr:a.qr,photo:'',thumb:a.thumb||'',group:a.group||'マイコーデ',ch:!!a.ch}));E.left.shift()}
+      for(const a of E.extra)if(String(a.chara||'')!==m.chara)await put(a,{series:a.series,name:a.name,coord:a.coord,part:a.part,chara:m.chara,link:a.link||'',qr:a.qr,photo:a.photo||'',thumb:a.thumb||'',group:a.group||'マイコーデ',ch:!!a.ch});
+      const drop=E.drop.map(a=>a.id);E.drop=[];if(drop.length)setTrash(drop,[]);else{cacheAdded();build()}
+      const ids=new Set([...Object.values(E.rows),...E.extra].map(a=>a.id)),c=COORDS.find(x=>x.series==='マイコーデ'&&addedIdsOf([x]).some(id=>ids.has(id)));
+      //  名前は 表示の名前（editName と同じ S.items）で かえる。行の キャラに そろえたので、前に えらんだキャラの 上書きは 消す
+      if(c){const o=st(c.key),pt={};if(norm(nameOf(c))!==n||(o.name&&name===c.name))pt.name=name===c.name?undefined:name;if('chara' in o)pt.chara=undefined;if(Object.keys(pt).length)setState(c.key,pt)}
+      refresh();stopIo();closeSheet();toast(`「${name}」を${E.auto?'作りました':'上書きしました'}`);if(c)openRelKey(c.key)}
+    catch(e){busy=false;if(E.auto&&!Object.keys(E.rows).length&&!E.extra.length)m.edit=src;cacheAdded();build();refresh();redraw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}}
+  drawBoard();
 }
 // ==== src/js/15-edit-lists.js：イベント・タグ・名前の編集・タグの一覧（renderTags）・ならびかえ・しぼりこみの画面 ====
 function pickEvent(l){
@@ -3642,8 +3803,7 @@ function trKind(a){if(isCharaRow(a))return kindOf(a)==='fc'?'fc':'save';
   if(a.part==='絵'||(!a.qr&&a.thumb&&a.link))return 'pic';
   return trOfficial(a)?'qr':'new'}
 // マイコーデの行の もとの パーツ（QR が同じ 公式のアイテム。mixQr の ぎゃく）
-function trItemOf(a){const q=String(a.qr||'');if(!q)return null;const png='IMG:data:image/png;base64,';
-  return ITEMS.find(x=>x.src!=='mine'&&(q.startsWith(png)?x.q===q.slice(png.length):isPhotoQr(q)?'IMG:'+x.qp===q:x.qa===q))||null}
+const trItemOf=a=>itemByQr(String(a.qr||''));
 const trQrSrc=a=>isPhotoQr(a.qr)?a.qr.slice(4):(a.qr?qrDataUrl(a.qr):'');
 // サムネ：その行の絵 → マイコーデは もとのパーツの絵 → つないだコーデの絵 → QR。アイテムの絵が まだなら あとで入る（img[data-ai]・patchThumbs）
 function trPicOf(a){const k=trKind(a);let u=a.thumb||'',wait='';
@@ -3817,7 +3977,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-12i';
+const APP_VER='2026-12-12j';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
