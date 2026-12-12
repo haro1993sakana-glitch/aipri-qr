@@ -190,12 +190,14 @@ async def main():
         await pg.tap('#mxok');await pg.wait_for_timeout(300)
         r=await E("[document.querySelector('#sheet h3').textContent,$('mxn').value,$('mxsave').textContent,!!$('mxas')]")
         ck('組み直しの保存：名前は そのまま・［上書き保存］［別名で保存］',r==['組み直したコーデを保存','ボードテスト','上書き保存',True],r)
+        tr0=await E("(S.trashRows||[]).length")
         await pg.fill('#mxn','ボードテスト2');await pg.wait_for_timeout(100)
         ck('名前を かえると「上書きで 名前が かわる」と出る',await E("$('mxrn').textContent.includes('「ボードテスト」の 名前が かわります')"))
         await pg.tap('#mxsave')
         await pg.wait_for_function("!$('scrim').classList.contains('open')",timeout=30000);await pg.wait_for_timeout(500)
         r=await E("[U.vkey,cstate(COORD_BY[U.vkey]).fav,nameOf(COORD_BY[U.vkey])]")
         ck('名前を かえて 上書き：同じコーデ（キー）のまま・♥は のこる・名前は ボードテスト2',r==[k0,True,'ボードテスト2'],[r,k0])
+        ck('外した シューズ（図鑑の QR の コピー）は ごみ箱に 入れない',await E("(S.trashRows||[]).length")==tr0,[tr0,await E("(S.trashRows||[]).length")])
         rows=await E("S.added.filter(a=>a.series==='マイコーデ'&&a.coord==='ボードテスト').map(a=>a.part)")
         ck('上書き：シューズの行は 消え、アクセ2が ふえる（同じ名前のまま）',sorted(rows)==sorted(['アクセ','トップス','ボトムス','アクセ2']),rows)
         v=await E("[document.querySelector('#view .ctitle span').textContent,[...document.querySelectorAll('#view .qbox .lb span')].map(x=>x.textContent)]")
@@ -212,6 +214,10 @@ async def main():
         ck('別名：もとは そのまま・新しいほうは いのり',r[0]==4 and len(r[1])==4 and all(x=='いのり' for x in r[1]) and r[2]=='ボードテスト いのり',r)
         ck('公式キャラの マイコーデも キャラ名が出る（マイキャラをえらぶ にならない）',r[3]=='いのり' and r[4]=='true',r[3:])
         await E("closeView()");await pg.wait_for_timeout(300)
+        # 27a マイキャラの コーデの タイルは ⚙️ で 名前を かくしていても 名前を出す
+        r=await E("[document.body.classList.contains('notitle'),U.mcSel,[...document.querySelectorAll('#mcbox .card>.nm')].filter(x=>getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().height>8).map(x=>x.textContent)]")
+        ck('マイキャラの コーデの タイルに 名前（⚙️ は かくす のまま）',r[0] and r[1]=='c:テストA' and 'ボードテスト2' in r[2],r)
+        await pg.screenshot(path=_os.path.join(TMP,'t105_mcnames.png'))
         # ---- 9b. 保存が とちゅうで 失敗 → もう一度 で つづきから（同じ行が 2つに ならない）
         await E("openMix({chara:'テストA'})");await pg.wait_for_timeout(400)
         for p in ['トップス','ボトムス','シューズ']:

@@ -224,6 +224,7 @@
   body.cols-5 .grid .badges{left:4px;bottom:4px}
   body.cols-5 .grid .qrn{right:3px;top:3px}
   body.notitle .grid .card>.nm{display:none}
+  body.notitle #mcbox .grid .card>.nm{display:-webkit-box}   /* 27a マイキャラの コーデは 絵が にていても 名前で 見分ける（⚙️ の「カードの名前」に かかわらず 出す） */
   body.cols-6 .grid{grid-template-columns:repeat(6,minmax(0,1fr))}body.cols-7 .grid{grid-template-columns:repeat(7,minmax(0,1fr))}
   body.cols-8 .grid{grid-template-columns:repeat(8,minmax(0,1fr))}body.cols-9 .grid{grid-template-columns:repeat(9,minmax(0,1fr))}
   body.cols-10 .grid{grid-template-columns:repeat(10,minmax(0,1fr))}
@@ -2454,7 +2455,7 @@ function openSettings(){
   const draw=()=>{const c=curCols(),t=!!ls.get('aipri5-title',false);
     sheet(`<h3>ひょうじの設定</h3>
       <div class="setrow wrap"><div><b>よこにならべる数</b><small>一覧・お気に入り・マイコーデ</small></div><div class="segs" id="setcols">${COLS_ALL.map(n=>`<button data-n="${n}" aria-pressed="${n===c}">${n}</button>`).join('')}</div></div>
-      <div class="setrow"><div><b>カードの名前</b><small>絵の下にコーデ名を出す</small></div><div class="segs" id="settitle"><button data-v="0" aria-pressed="${!t}">かくす</button><button data-v="1" aria-pressed="${t}">出す</button></div></div>
+      <div class="setrow"><div><b>カードの名前</b><small>絵の下にコーデ名を出す（マイキャラの コーデは いつも出す）</small></div><div class="segs" id="settitle"><button data-v="0" aria-pressed="${!t}">かくす</button><button data-v="1" aria-pressed="${t}">出す</button></div></div>
       <p class="hint" style="margin:10px 2px">この端末だけの設定です。</p>
       <div class="setrow"><div><b>記録のバックアップ</b><small>お気に入り・タグ・自分で入れたQR・ごみ箱などを JSON でほぞん${DB.v===2?'（4シート）':''}</small></div><button class="fbtn" id="setexp">${ic('down')}ほぞん</button></div>
       <div class="row"><button id="setc">とじる</button></div>`,()=>{
@@ -3107,8 +3108,9 @@ const MP_MORE=120;
 const mixCharaCx=()=>{const accs=myCharas(),names=myCharaNames();return {acc:new Map(accs.map((ch,i)=>[ch.name,{ch,i}])),names,mine:new Set(names.map(norm)),auto:mcAutoIcons()}};
 function mixCharaIcon(nm,cx){if(!nm)return `<span class="svic mxnone">${ic('me')}</span>`;
   return charaChipIcon(nm,cx.acc,cx.auto.get(nm),cx.mine.has(norm(nm))?null:offPicCoord(nm))}
-// 図鑑の アイテムの QR の コピーの行（写真・絵が なく、同じ QR の アイテムが 図鑑にある）。消しても もとは のこる
-const mixCopy=r=>!r.photo&&!r.thumb&&!isPhotoQr(r.qr)&&!!itemByQr(r.qr);
+// 図鑑の アイテムの QR の コピーの行（写真・絵が なく、同じ QR の アイテムが 図鑑にある。QR が 絵の アイテム＝IMG: も）。消しても もとは のこる
+//  サーバーの deleteQr が ドライブの写真を ごみ箱に入れるのは photo が あるときだけ
+const mixCopy=r=>!r.photo&&!r.thumb&&!!itemByQr(r.qr);
 // 組み直し：マイコーデ c の行を スロットに もどす（同じアクセが2つなら 2こめは アクセ2）。図鑑に QR が同じアイテムがあれば その絵、なければ QR のまま
 function mixLoad(m,c){const ids=new Set(addedIdsOf([c])),rows=(S.added||[]).filter(a=>ids.has(a.id));
   //  raw＝行の coord（上書きでも かえない＝♥・タグ・📌 が のこる）。name＝表示の名前（editName で かえた名前）
@@ -3977,7 +3979,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-12j';
+const APP_VER='2026-12-12k';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

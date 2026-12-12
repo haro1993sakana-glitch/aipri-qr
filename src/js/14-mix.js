@@ -34,8 +34,9 @@ const MP_MORE=120;
 const mixCharaCx=()=>{const accs=myCharas(),names=myCharaNames();return {acc:new Map(accs.map((ch,i)=>[ch.name,{ch,i}])),names,mine:new Set(names.map(norm)),auto:mcAutoIcons()}};
 function mixCharaIcon(nm,cx){if(!nm)return `<span class="svic mxnone">${ic('me')}</span>`;
   return charaChipIcon(nm,cx.acc,cx.auto.get(nm),cx.mine.has(norm(nm))?null:offPicCoord(nm))}
-// 図鑑の アイテムの QR の コピーの行（写真・絵が なく、同じ QR の アイテムが 図鑑にある）。消しても もとは のこる
-const mixCopy=r=>!r.photo&&!r.thumb&&!isPhotoQr(r.qr)&&!!itemByQr(r.qr);
+// 図鑑の アイテムの QR の コピーの行（写真・絵が なく、同じ QR の アイテムが 図鑑にある。QR が 絵の アイテム＝IMG: も）。消しても もとは のこる
+//  サーバーの deleteQr が ドライブの写真を ごみ箱に入れるのは photo が あるときだけ
+const mixCopy=r=>!r.photo&&!r.thumb&&!!itemByQr(r.qr);
 // 組み直し：マイコーデ c の行を スロットに もどす（同じアクセが2つなら 2こめは アクセ2）。図鑑に QR が同じアイテムがあれば その絵、なければ QR のまま
 function mixLoad(m,c){const ids=new Set(addedIdsOf([c])),rows=(S.added||[]).filter(a=>ids.has(a.id));
   //  raw＝行の coord（上書きでも かえない＝♥・タグ・📌 が のこる）。name＝表示の名前（editName で かえた名前）

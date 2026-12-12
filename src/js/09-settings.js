@@ -8,7 +8,7 @@ function openSettings(){
   const draw=()=>{const c=curCols(),t=!!ls.get('aipri5-title',false);
     sheet(`<h3>ひょうじの設定</h3>
       <div class="setrow wrap"><div><b>よこにならべる数</b><small>一覧・お気に入り・マイコーデ</small></div><div class="segs" id="setcols">${COLS_ALL.map(n=>`<button data-n="${n}" aria-pressed="${n===c}">${n}</button>`).join('')}</div></div>
-      <div class="setrow"><div><b>カードの名前</b><small>絵の下にコーデ名を出す</small></div><div class="segs" id="settitle"><button data-v="0" aria-pressed="${!t}">かくす</button><button data-v="1" aria-pressed="${t}">出す</button></div></div>
+      <div class="setrow"><div><b>カードの名前</b><small>絵の下にコーデ名を出す（マイキャラの コーデは いつも出す）</small></div><div class="segs" id="settitle"><button data-v="0" aria-pressed="${!t}">かくす</button><button data-v="1" aria-pressed="${t}">出す</button></div></div>
       <p class="hint" style="margin:10px 2px">この端末だけの設定です。</p>
       <div class="setrow"><div><b>記録のバックアップ</b><small>お気に入り・タグ・自分で入れたQR・ごみ箱などを JSON でほぞん${DB.v===2?'（4シート）':''}</small></div><button class="fbtn" id="setexp">${ic('down')}ほぞん</button></div>
       <div class="row"><button id="setc">とじる</button></div>`,()=>{

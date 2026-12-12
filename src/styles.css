@@ -206,6 +206,7 @@
   body.cols-5 .grid .badges{left:4px;bottom:4px}
   body.cols-5 .grid .qrn{right:3px;top:3px}
   body.notitle .grid .card>.nm{display:none}
+  body.notitle #mcbox .grid .card>.nm{display:-webkit-box}   /* 27a マイキャラの コーデは 絵が にていても 名前で 見分ける（⚙️ の「カードの名前」に かかわらず 出す） */
   body.cols-6 .grid{grid-template-columns:repeat(6,minmax(0,1fr))}body.cols-7 .grid{grid-template-columns:repeat(7,minmax(0,1fr))}
   body.cols-8 .grid{grid-template-columns:repeat(8,minmax(0,1fr))}body.cols-9 .grid{grid-template-columns:repeat(9,minmax(0,1fr))}
   body.cols-10 .grid{grid-template-columns:repeat(10,minmax(0,1fr))}
