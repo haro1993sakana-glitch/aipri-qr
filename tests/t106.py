@@ -8,6 +8,7 @@ CHROME={'executable_path':'/usr/bin/google-chrome'} if _os.path.exists('/usr/bin
 #     （うしろの色は 親を たどって 重ねる。グラデーションは どの色でも とおること。押せないボタン・うすくした 所は のぞく）
 #  ② かざり：地の 水玉・チェック（html）・ヘッダーの レース・きょう使う の リボン・カードの リボン・＋の きらめき・下のメニューの ハート
 #  ③ 形：カードは 角まる 14px・ミルキーピンクの 枠。タブ・下のメニュー・＋ は 44px 以上のまま。QR が そろった は こい ミドリ。＋の きらめきは 3回で 止まる
+#  28b：⚙️ の［ほぞん］は 44px・えらんだ カードは 外がわに ピンクの 輪（絵の 上でも 見える）
 #  390×844・タッチあり
 import asyncio,json
 from playwright.async_api import async_playwright
@@ -93,6 +94,15 @@ async def main():
         ck('カードの リボンは QR の数と かさならない',r['bow'] and not r['hit'],r)
         ck('えらんだ シリーズの タブは 白い字',r['seg'] and r['seg'][0]=='rgb(255, 255, 255)',r['seg'])
         await pg.screenshot(path=_os.path.join(TMP,'t106_zukan.png'))
+        # 28b：えらぶ → えらんだ カードは 外がわに 白＋ピンクの 輪（絵の 下に かくれない）
+        await E("startPick()");await pg.wait_for_timeout(400)
+        await pg.tap('#list .grid .card >> nth=1');await pg.wait_for_timeout(250)
+        r=await E("""(()=>{const c=document.querySelector('#list .grid .card.picked'),s=c&&c.querySelector('.sleeve'),cs=s&&getComputedStyle(s);
+          const o=document.querySelector('#list .grid .card:not(.picked) .sleeve');
+          return c&&{sh:cs.boxShadow,ol:cs.outlineStyle,other:getComputedStyle(o).boxShadow,pressed:c.getAttribute('aria-pressed')}})()""")
+        ck('えらんだ カードは 外がわに ピンクの 輪（ほかの カードとは ちがう）',r and r['pressed']=='true' and 'rgb(194, 45, 97) 0px 0px 0px 5.5px' in r['sh'] and r['ol']=='none' and r['sh']!=r['other'],r)
+        await pg.screenshot(path=_os.path.join(TMP,'t106_picked.png'))
+        await E("U.picking=false;U.pick.clear();refresh()");await pg.wait_for_timeout(300)
         # ---- マイキャラ（タイル → ゆめ）
         await pg.tap('#tabs [data-t="chara"]');await pg.wait_for_timeout(500)
         await E("U.mcSel='';ls.set('aipri5-mcsel','');refresh()");await pg.wait_for_timeout(400)
@@ -121,6 +131,8 @@ async def main():
         await E("closeSheet()");await pg.wait_for_timeout(300)
         await pg.tap('#gear');await pg.wait_for_timeout(400)
         await chk('設定','#sheet')
+        sz=await E("(()=>{const r=$('setexp').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()")
+        ck('⚙️ の［ほぞん］は 高さ 44px（前は 20px）',sz[1]>=44 and sz[0]>=44,sz)
         await E("closeSheet()");await pg.wait_for_timeout(300)
         await pg.tap('#trtop');await pg.wait_for_timeout(500)
         await chk('ごみ箱','#sheet')

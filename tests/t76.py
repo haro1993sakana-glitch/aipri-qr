@@ -114,6 +114,7 @@ async def main():
         rows=await E(f"S.added.slice({n0}).map(a=>a.part)")
         ck('アクセ（黒）で保存',rows[:1]==['アクセ（黒）'] and len(rows)==2,rows)
         # ⑫㉔ まとめて消す
+        await pg.wait_for_function("(()=>{const a=S.added[S.added.length-1];return !!a&&COORDS.some(c=>qrs(c).some(x=>x.addId===a.id))})()",timeout=60000)
         c=await E("(()=>{const a=S.added[S.added.length-1];const c=COORDS.find(c=>qrs(c).some(x=>x.addId===a.id));shown=[c];cur=0;openView(0);return c&&c.key})()");await pg.wait_for_timeout(300)
         await pg.wait_for_timeout(2500)
         # 14a：えらんで消す はやめた。QR をタップ → ごみ箱へ → 確認 で1つずつ

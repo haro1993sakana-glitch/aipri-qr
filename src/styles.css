@@ -192,6 +192,7 @@
   .brand .svtop,.brand .trtop,.brand .gear{position:relative}
   .brand .svtop::after,.brand .trtop::after,.brand .gear::after{content:"";position:absolute;inset:-4px}
   .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--rule)}
+  .setrow .fbtn{height:44px;padding:0 16px;flex:none}   /* 28b：⚙️ の［ほぞん］（前は 20px で 押しにくかった） */
   .setrow b{font-size:14px}.setrow small{display:block;font-size:11px;color:var(--mute);font-weight:500;margin-top:2px}
   .segs{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--paper);flex:none}
   .segs button{border:0;border-radius:999px;min-width:44px;height:34px;padding:0 12px;background:none;font-weight:800;font-size:14px;color:var(--ink2)}
@@ -441,7 +442,8 @@
   .card .pk svg.i{width:15px;height:15px;stroke-width:3;opacity:0}
   .card.picked .pk{background:var(--accent);box-shadow:0 2px 6px rgba(232,51,139,.45)}
   .card.picked .pk svg.i{opacity:1}
-  .card.picked .sleeve{outline:3px solid var(--accent);outline-offset:-3px}
+  /* 28b：えらんだ カードは 外がわに 白＋ピンクの 輪（前の 内がわの outline は 絵の 下に かくれて 見えなかった） */
+  .card.picked .sleeve{outline:0;box-shadow:0 0 0 2.5px #fff,0 0 0 5.5px var(--accent),0 6px 14px -6px rgba(194,45,97,.55)}
   body.picking .card .heart{display:none}
   body.picking .card.nopick{opacity:.35}
   .gh .all.pall{background:var(--accent);color:#fff}

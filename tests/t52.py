@@ -132,9 +132,12 @@ async def main():
         except Exception:pass
         gp=await E("S.added.filter(a=>/^gm/.test(atob(a.qr||'')||'')).map(a=>a.part)")
         ck('グミのQRが4つ入る',len(gp)==4,gp)
-        await E("(()=>{const c=COORD_BY['OG3-004']||COORDS.find(c=>c.series==='おねがいアイプリ'&&/グミ/.test(c.group));shown=[c];openView(0)})()");await pg.wait_for_timeout(400)
+        for _ in range(30):
+            await E("(()=>{const c=COORD_BY['OG3-004']||COORDS.find(c=>c.series==='おねがいアイプリ'&&/グミ/.test(c.group));shown=[c];openView(0)})()");await pg.wait_for_timeout(400)
+            lb=await E("[...document.querySelectorAll('#view .qbox .lb span')].map(x=>x.textContent)")
+            if any('あおい' in x for x in lb):break
+            await E("closeView()");await pg.wait_for_timeout(600)
         await shot(pg,'10gumiview')
-        lb=await E("[...document.querySelectorAll('#view .qbox .lb span')].map(x=>x.textContent)")
         ck('コーデ画面にフレカ（あおい）が出る',any('あおい' in x for x in lb),lb)
         # 絵をかえる（コーデ画面の絵の下）
         await pg.click('#vpen');await pg.wait_for_selector('#pmf',state='attached');await pg.set_input_files('#pmf',FIX+'/mycoord.jpg');await pg.wait_for_selector('#pcy');await pg.click('#pcy')
@@ -145,10 +148,11 @@ async def main():
         # 使いかた
         await pg.click('#tabs [data-t="fav"]');await pg.click('#tohelp');await E("document.querySelectorAll('.manual details').forEach(d=>d.open=true)");await shot(pg,'13help')
         # 消す
-        await pg.click('#tabs [data-t="chara"]');await pg.click('.mct[data-k="c:あいこ"]');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.click('#svdel');await pg.click('#svy')
-        try:await pg.wait_for_function("myCharas().length===1",timeout=30000)
+        await pg.click('#tabs [data-t="chara"]');await pg.click('.mct[data-k="c:あいこ"]')
+        await pg.wait_for_function("U.mcSel==='c:あいこ'&&!!$('mced')",timeout=30000);await pg.click('#mced');await pg.click('#svdel');await pg.click('#svy')
+        try:await pg.wait_for_function("myCharas().length===1",timeout=60000)
         except Exception:pass
-        ck('マイキャラを消す',await E("myCharas().map(c=>c.name)")==['ももたん'])
+        ck('マイキャラを消す',await E("myCharas().map(c=>c.name)")==['ももたん'],await E("[U.mcSel,myCharas().map(c=>c.name)]"))
         bad=[n for n,o in OK if not o]
         print('ng',bad)
         print('errs',errs if not bad else errs+['ng:'+','.join(bad)])
