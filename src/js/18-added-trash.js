@@ -67,14 +67,20 @@ function deleteAdded(ids,back){ids=[...new Set(ids)].filter(Boolean);if(!ids.len
     if(reopen&&COORD_BY[back]&&!$('view').classList.contains('open'))openRelKey(back)}})}
 function restoreTrash(ids){setTrash([],ids);toast(ids.length>1?ids.length+'こ もとにもどしました':'もとにもどしました')}
 async function purgeAdded(ids){
-  const back=(S.trashRows||[]).filter(x=>ids.includes(x.id));S.trashRows=(S.trashRows||[]).filter(x=>!ids.includes(x.id));cacheAdded();
+  const back=(S.trashRows||[]).filter(x=>ids.includes(x.id));S.trashRows=(S.trashRows||[]).filter(x=>!ids.includes(x.id));cacheAdded();renderTrTop();
   toast(ids.length>1?ids.length+'こ完全に消しています…':'完全に消しています…');let ng=[];
   for(let i=0;i<ids.length;i+=4){const part=ids.slice(i,i+4);const r=await Promise.allSettled(part.map(id=>gs('deleteQr',id)));r.forEach((x,j)=>{if(x.status!=='fulfilled')ng.push(part[j])})}
   const ok=ids.filter(id=>!ng.includes(id));
   if(ok.length){const m=trashMap();ok.forEach(id=>delete m[id]);if(DB.v!==2)saveTrashV1();cacheAdded()}
-  if(ng.length){S.trashRows=[...S.trashRows,...back.filter(x=>ng.includes(x.id))];cacheAdded();toast(ng.length+'こ消せませんでした。電波を確認して、もう一度ためしてください',3600)}
+  if(ng.length){S.trashRows=[...S.trashRows,...back.filter(x=>ng.includes(x.id))];cacheAdded();renderTrTop();toast(ng.length+'こ消せませんでした。電波を確認して、もう一度ためしてください',3600)}
   else toast('完全に消しました');
-  if($('trashbox'))openTrash();else refresh()}
+  refresh();if($('trashbox')||$('dy'))openTrash()}   // 22a「完全に消しますか？」のシートが のこらないように、ごみ箱を開きなおす（とじていたら そのまま）
+// 22a 右上のごみ箱：どの画面からでも openTrash。入れる・もどす・完全に消す のたびに数をかきなおす（refresh と purgeAdded から）
+function renderTrTop(){const b=$('trtop');if(!b)return;const n=(S.trashRows||[]).length;
+  if(b.dataset.n===String(n))return;b.dataset.n=n;   // 数がかわったときだけ（おしている さいちゅうに 中身を作りなおさない）
+  b.setAttribute('aria-label',n?'ごみ箱（'+n+'こ）':'ごみ箱');
+  b.innerHTML=ic('trash')+(n?`<span class="n">${n>99?'99+':n}</span>`:'')}
+$('trtop').onclick=openTrash;
 const rowPic=a=>a.thumb||(isPhotoQr(a.qr)?a.qr.slice(4):(a.qr?qrDataUrl(a.qr):''));
 const rowLabel=a=>[a.coord||a.name,a.part&&a.part!=='絵'?partLabel(a.part):(a.part==='絵'?'画像':''),a.series].filter(Boolean).join('・')||'QR';
 function openTrash(){const rows=S.trashRows||[],m=trashMap(),sel=new Set();
@@ -91,7 +97,7 @@ function openTrash(){const rows=S.trashRows||[],m=trashMap(),sel=new Set();
     $('trashbox').onclick=e=>{const b=e.target.closest('.trow');if(!b)return;const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);sync()};
     $('tall').onclick=()=>{if(sel.size===rows.length)sel.clear();else rows.forEach(a=>sel.add(a.id));sync()};
     $('tback').onclick=()=>{const ids=[...sel];closeSheet();restoreTrash(ids)};
-    $('tpurge').onclick=()=>{const ids=[...sel];sheet(`<h3>${ids.length}こを完全に消しますか？</h3><p class="hint">完全に消すと、もとにもどせません。</p><div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">完全に消す</button></div>`,()=>{$('dn').onclick=openTrash;$('dy').onclick=()=>purgeAdded(ids)})}})}
+    $('tpurge').onclick=()=>{const ids=[...sel];sheet(`<h3>${ids.length}こを完全に消しますか？</h3><p class="hint">完全に消すと、もとにもどせません。</p><div class="row"><button id="dn">やめる</button><button class="ok danger" id="dy">完全に消す</button></div>`,()=>{$('dn').onclick=openTrash;$('dy').onclick=()=>{$('dy').disabled=true;purgeAdded(ids)}})}})}
 // 12b QRクリーニング：写真のままのQRを白黒にして読みなおす。読めたら きれいなQR に、読めなければ白黒の絵におきかえる
 function imgFromSrc(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
 function smallBW(im,max){const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);

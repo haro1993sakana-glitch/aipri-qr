@@ -161,7 +161,14 @@
     header .tools .fbtn{height:34px}
   }
   .gear{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:12px;background:var(--sleeve);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink2);margin-left:2px}
-  .gear svg.i{width:20px;height:20px}.prog:empty+.svtop[hidden]+.gear{margin-left:auto}
+  .gear svg.i{width:20px;height:20px}.prog:empty+.svtop[hidden]+.trtop{margin-left:auto}
+  /* 22a ヘッダーのごみ箱：⚙️ と同じ ひかえめな四角。1こ以上で右上に数。0こは うすい絵（場所は かわらない） */
+  .trtop{flex:none;position:relative;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:12px;background:var(--sleeve);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink2)}
+  .trtop svg.i{width:20px;height:20px}.trtop[data-n="0"]{color:var(--mute)}.trtop[data-n="0"] svg.i{opacity:.7}
+  .trtop .n{position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+  /* 見た目は 36px のまま、さわれる所は 44px（となりとの あいだは 10px なので かさならない） */
+  .brand .svtop,.brand .trtop,.brand .gear{position:relative}
+  .brand .svtop::after,.brand .trtop::after,.brand .gear::after{content:"";position:absolute;inset:-4px}
   .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--rule)}
   .setrow b{font-size:14px}.setrow small{display:block;font-size:11px;color:var(--mute);font-weight:500;margin-top:2px}
   .segs{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--paper);flex:none}

@@ -27,7 +27,7 @@ cp "$ROOT"/index.html "$ROOT"/sw.js "$ROOT"/version.txt "$ROOT"/manifest.webmani
 stop_srv; sleep .3
 # python -m http.server は待ち行列が5つだけで、同時に流すと接続をことわる。待ち行列の大きい tests/lib/serve.py を使う
 (cd "$FIX" && $PY "$HERE/lib/serve.py" 8767 . >/dev/null 2>&1 &) ; (cd "$FIX" && $PY "$HERE/lib/serve.py" 8769 . >/dev/null 2>&1 &); sleep 1
-LIST="${*:-t51 t52 t60 t61 t63 t66 t67 t69 t71 t72 t73 t74 t75 t76 t77 t78 t79 t80 t81 t82 t83 t84 t85 t86 t87 t88 t89 t90 t91 t92 t93 t94 t95 t96 t97 t98 t99 t100}"
+LIST="${*:-t51 t52 t60 t61 t63 t66 t67 t69 t71 t72 t73 t74 t75 t76 t77 t78 t79 t80 t81 t82 t83 t84 t85 t86 t87 t88 t89 t90 t91 t92 t93 t94 t95 t96 t97 t98 t99 t100 t101}"
 OUT="$(mktemp -d 2>/dev/null || echo "${TMPDIR:-/tmp}/aipri_run_$$")"; mkdir -p "$OUT"   # テストごとの出力
 T0=$SECONDS
 export HERE FIX PY OUT

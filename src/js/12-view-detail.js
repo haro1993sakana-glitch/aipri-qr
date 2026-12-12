@@ -1,7 +1,7 @@
 // ==== src/js/12-view-detail.js：画面ぜんたいを作りなおす（refresh）・コーデ画面（QR・カードのうら・同じアイテム・openRelKey） ====
 function refresh(){
   applyCharaFix();
-  syncNav();renderSvTop();
+  syncNav();renderSvTop();renderTrTop();
   if(!COORDS.length&&!ITEMS.length&&!(U.tab==='coords'&&U.ser==='マイキャラ'))return;
   renderHeader();renderMain();syncPick();
   if($('view').classList.contains('open'))renderView();
