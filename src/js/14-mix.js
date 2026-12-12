@@ -8,6 +8,7 @@ function openMix(opts){
   m.name=nextName();
   const draw=()=>{const n=Object.keys(m.pick).length;
     sheet(`<h3>じぶんでコーデを作る</h3><input class="field" id="mxn" type="text" value="${esc(m.name)}" placeholder="コーデの名前">
+      ${mc?charaLock(mc):''}
       <div class="mixgrid">${MIX_SLOTS.map(p=>{const v=m.pick[p];return `<button class="mixs" data-p="${p}">${v?`<span class="mixa">${mixImg(v.x,v.c)}</span><b>${esc(v.x.name||v.c.name)}</b>`:`<span class="mixa">${ic('plus')}</span><b>${p.replace(/2$/,'')}</b>`}<small>${p.replace(/2$/,'（2こめ）')}</small></button>`}).join('')}</div>
       <div class="row"><button id="mxc">やめる</button><button class="ok" id="mxok" ${n&&!busy?'':'disabled style="opacity:.4"'}>${busy?'保存中…':n+'こで保存'}</button></div>`,()=>{
       const keep=()=>{m.name=$('mxn').value.trim()||m.name};

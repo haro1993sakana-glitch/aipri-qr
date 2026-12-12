@@ -104,12 +104,16 @@ async def main():
         ck('マイキャラの見出しと1まいめが重ならない',r and r[0]<=r[1],r)
         await pg.screenshot(path=_os.path.join(TMP,'t97_mychara.png'))
         r=await E("[...document.querySelectorAll('.mcoff .mcoc')].map(b=>[b.textContent,Math.round(b.getBoundingClientRect().height)])")
-        nofc=await E("OFF_SERS.reduce((n,s)=>n+(CHARA_BY[s]||[]).length,0)")
+        nofc=await E("offCharas().length")   # 21a 同じ名前は1つ
         ck('公式キャラのチップ（おねがい・ひみつの ぜんぶ）・44px',len(r)==nofc and len(r)>=15 and all(h>=44 for t,h in r) and r[0][0].endswith('いのり'),[len(r)]+[t for t,h in r])
         ck('マイキャラのチップのあとに区切り',await E("(()=>{const a=document.querySelector('.mctabs'),o=document.querySelector('.mcoff');return !!a&&!!o&&a.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING&&!!o.querySelector('.mcsep')})()"))
-        await pg.click('.mcoc[data-oc="ひみつのアイプリ|ひまり"]');await pg.wait_for_timeout(400)
+        # 21a 公式キャラのチップは マイキャラの画面のまま そのキャラを えらぶ。図鑑へは 見出しの［図鑑で見る ›］
+        await pg.click('.mcoc[data-oc="ひまり"]');await pg.wait_for_timeout(400)
+        r=await E("[U.tab,U.ser,U.mcSel,!!$('mcdex')]")
+        ck('公式キャラ → マイキャラのまま そのキャラを えらぶ（21a）',r==['coords','マイキャラ','o:ひまり',True],r)
+        await pg.click('#mcdex');await pg.wait_for_timeout(400)
         r=await E("[U.tab,U.ser,U.f.chara,shown.length,shown.every(c=>charaKey(c.chara)==='ひまり')]")
-        ck('公式キャラ → そのシリーズを そのキャラでしぼる',r[0]=='coords' and r[1]=='ひみつのアイプリ' and r[2]==['ひまり'] and r[3]>0 and r[4],r)
+        ck('［図鑑で見る］→ そのシリーズを そのキャラでしぼる',r[0]=='coords' and r[1]=='ひみつのアイプリ' and r[2]==['ひまり'] and r[3]>0 and r[4],r)
         await E("clearF(U.f);refresh()")
         # セーブデータのシート：アイコンはマイキャラの画面と同じ（自動の絵）
         await E("S.added=[...S.added,{id:'t97s2',series:'マイキャラ',name:'テスト97B',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-97B'),created:3}];cacheAdded();build();U.ser='すべて';refresh();renderSvTop()");await pg.wait_for_timeout(300)

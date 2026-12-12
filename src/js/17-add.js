@@ -82,7 +82,7 @@ function openAdd(ctx){
       ${needCh()?`<label class="chk"><input type="checkbox" id="ach2" ${o.ch?'checked':''}>フレンドカードに「チャンス」マークがある</label>`:''}
       ${!c&&!item&&!linked?`<div class="mytog"><button class="opt" id="amy" aria-pressed="${isMy()}">${isMy()?ic('check')+'マイコーデとして保存する':'じぶんで組み合わせた「マイコーデ」として保存'}</button></div>`:''}
       ${isMy()&&!c?`<h4>マイコーデの名前</h4><input class="field" type="text" id="aco" value="${esc(o.coord)}" placeholder="例：ゆずりの黒ドレス">
-`:''}
+${ctx.chara?charaLock(ctx.chara):''}`:''}
       ${isMy()?'':c||item?'':linked?`<h4>つなげるコーデ</h4><div class="addbox linked">${picTag(linked,'')||'<span></span>'}<div><b>${esc(linked.name)}</b><p class="hint" style="margin:2px 0 0">${esc(linked.series)} ${esc(linked.group)}・${esc(linked.chara)}</p></div><button class="x" id="aunlink">かえる</button></div>`
         :`<h4>どのコーデのQR？</h4><input class="field" type="search" id="acq" placeholder="コーデ名・キャラ・カード番号で探す" value="${esc(cq)}" autocomplete="off">
         ${cands.length?`<div class="clist">${cands.map(x=>`<button class="citem" data-id="${esc(x.key)}" aria-pressed="${o.link===x.key}">${picTag(x,'')||'<span></span>'}<span>${esc(x.name)}<br><small style="color:var(--mute)">${esc(x.series)} ${esc(x.group)}・${esc(x.chara)}</small></span></button>`).join('')}</div>`

@@ -30,7 +30,7 @@ function editFc(ch,row,preChara,lockChara){
         <div class="fcqr">${o.qr?`<img src="${charaQrUrl(o.qr)}" alt="QR">`:'<span class="ph">QRまだ</span>'}</div></div>
       <button class="wide pick ${o.qr?'ghostpick':'pink'}">${ic('qr')}${reading?'読みとり中…':o.qr?'Webフレンドコードをえらびなおす':'Webフレンドコードのスクショを読む'}<input type="file" accept="image/&#42;" id="fcf" ${reading?'disabled':''}></button>
       <h4>コーデのなまえ</h4><input class="field" id="fcn" type="text" value="${esc(o.coord)}" placeholder="例：フレッシュレモンピンク">
-      ${locked?`<div class="fclock"><span>キャラ：<b>${esc(o.chara)}</b></span><small>自動で紐づきます</small></div>`
+      ${locked?charaLock(o.chara)
         :`<h4>キャラ</h4><div class="opts" id="fcw">${whoL.map(x=>`<button class="opt sm" data-v="${esc(x)}" aria-pressed="${o.chara===x}">${esc(x)}</button>`).join('')}</div>
           <input class="field sm" type="text" id="fcwx" value="${esc(o.chara&&!whoL.includes(o.chara)?o.chara:'')}" placeholder="ほかのキャラ名を入れる" style="margin-top:6px">`}
       <div class="row">${row?`<button class="danger" id="fcdel">消す</button>`:`<button id="fcc">やめる</button>`}<button class="ok" id="fcok" ${o.qr&&!busy?'':'disabled style="opacity:.4"'}>${busy?'保存中…':'保存'}</button></div>`,()=>{
@@ -104,7 +104,12 @@ function artCrop(im,q){
 }
 function openCharaEdit(ch,first){
   const all=myCharas(),idx=ch?all.findIndex(x=>x.key===ch.key):all.length;
-  const slot=k=>({qr:ch&&ch[k]?ch[k].qr:'',row:ch?ch[k]:null,im:null,q:null});
+  // 21a 着せ替えの Webフレンドコード（コーデ名がある・ほかのキャラ＝公式キャラなどに着せた行）は、このキャラの「Webフレンドコード」のわくに入れない。
+  // 保存で名前・アイコンを そろえるときも、コーデ名・キャラ・コーデの写真は のこす（前は空にしていて、公式キャラに着せた記録が「なまえなし」で マイキャラへ うつった）
+  const dressed=a=>kindOf(a)==='fc'&&(!!String(a.coord||'').trim()||(!!a.chara&&norm(a.chara)!==norm(ch&&ch.name)));
+  const keepDressed=(a,nm)=>dressed(a)?{coord:a.coord||'',chara:norm(a.chara)===norm(ch&&ch.name)?nm:(a.chara||''),thumb:a.thumb||''}:{};
+  const mineRow=k=>!ch?null:k==='fc'?ch.rows.find(a=>kindOf(a)==='fc'&&!dressed(a))||null:ch[k];
+  const slot=k=>{const r=mineRow(k);return {qr:r?r.qr:'',row:r,im:null,q:null}};
   const st={name:ch?ch.name:'',thumb:ch?ch.thumb:'',slots:{save:slot('save'),fc:slot('fc')},reading:'',msg:'',crop:null,busy:false,ask:false};
   const tok='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const mine=()=>$('scrim').classList.contains('open')&&!!document.querySelector('#sheet [data-sv="'+tok+'"]');
@@ -180,7 +185,7 @@ function openCharaEdit(ch,first){
           else if(s.row){await gs('deleteQr',s.row.id);S.added=S.added.filter(x=>x!==s.row);s.row=null}}
         // 前に入れた重なりの行も、名前とアイコンをそろえる
         if(ch)for(const a of ch.rows){if(a===st.slots.save.row||a===st.slots.fc.row||!S.added.includes(a))continue;
-          const pay={series:CHARA_SER,name:nm,coord:'',part:a.part,chara:'',link:'',qr:a.qr,photo:'',thumb:st.thumb,group:'',ch:false,id:a.id};await gs('addQr',pay);Object.assign(a,pay)}
+          const pay={series:CHARA_SER,name:nm,coord:'',part:a.part,chara:'',link:'',qr:a.qr,photo:'',thumb:st.thumb,group:'',ch:false,id:a.id,...keepDressed(a,nm)};await gs('addQr',pay);Object.assign(a,pay)}
         cacheAdded();if(mine())closeSheet();refresh();toast(ch?'保存しました':`「${nm}」を入れました`);
       }catch(err){console.error(err);logErr('save',err&&err.message||err,'マイキャラの保存');st.busy=false;cacheAdded();st.msg='保存できませんでした。電波を確認して、もう一度ためしてください。';if(mine())draw();else toast('保存できませんでした')}};
   };

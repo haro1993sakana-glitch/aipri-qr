@@ -16,7 +16,7 @@ function syncNav(){const cur=U.tab==='coords'&&U.ser==='マイキャラ'?'chara'
 // ならべかえ中・マイリスト・こまったときの記録では出さない（シート・コーデ画面・QR・えらぶ中は CSS でかくす）
 function fabAct(){if(U.reorder||$('list').querySelector('.loading,.setup'))return '';if(U.tab==='coords')return U.ser==='マイキャラ'?'chara':U.f.fc?'friend':'card';return U.tab==='fav'?'card':''}
 const FAB_LABEL={card:'カード追加',chara:'マイキャラに追加',friend:'フレンドカード追加'};
-function syncFab(){const b=$('fab'),a=fabAct();b.hidden=!a;b.dataset.a=a;b.setAttribute('aria-label',FAB_LABEL[a]||'ついか');document.body.classList.toggle('hasfab',!!a)}
+function syncFab(){const b=$('fab'),a=fabAct();b.hidden=!a;b.dataset.a=a;b.setAttribute('aria-label',a==='chara'&&MC_ADD&&MC_ADD.who?MC_ADD.who+'に追加':FAB_LABEL[a]||'ついか');document.body.classList.toggle('hasfab',!!a)}   // 21a マイキャラは えらんだキャラ（公式キャラも）の名前
 $('fab').onclick=()=>{const a=fabAct();
   if(a==='card')openAdd({series:U.tab==='coords'&&SER_OF[U.ser]?U.ser:'おねがいアイプリ'});
   else if(a==='friend')openAdd({part:'カード',title:'フレンドカード追加'});
@@ -71,7 +71,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-12d';
+const APP_VER='2026-12-12e';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

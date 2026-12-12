@@ -140,9 +140,10 @@ async def main():
         await pg.fill('#fcn','グミの服');await pg.click('#fcw .opt >> text=いのり');await pg.click('#fcok');await pg.wait_for_timeout(1200)
         fc=await E("S.added.filter(a=>a.qr===btoa('T76-FC')).map(a=>[a.part,a.coord,a.chara])")
         ck('Webフレンドコードをたす（公式キャラ）',fc==[['フレコ','グミの服','いのり']],fc)
-        tabs=await E("[...document.querySelectorAll('.mctabs [data-k] span')].map(x=>x.textContent)")
-        ck('公式キャラのタブ（いのり）','いのり' in tabs,tabs)
-        await pg.click('.mctabs [data-k="c:いのり"]');await pg.wait_for_timeout(200)
+        # 21a 公式キャラ（いのり）に着せたものは、上のマイキャラのチップではなく 公式キャラのチップ（数つき）
+        oc=await E("(b=>b&&(b.querySelector('small')||{}).textContent)(document.querySelector('.mcoff .mcoc[data-oc=\"いのり\"]'))")
+        ck('公式キャラのチップ（いのり・1）',oc=='1' and await E("![...document.querySelectorAll('.mctabs [data-k]')].some(b=>b.dataset.k==='c:いのり')"),oc)
+        await pg.click('.mcoff .mcoc[data-oc="いのり"]');await pg.wait_for_timeout(200)
         ck('いのりのタブにコーデ',await E("[...document.querySelectorAll('#mcbox .card:has(.fcb) .nm')].map(x=>x.textContent)")==['グミの服'])
         await pg.screenshot(path='/tmp/t76_mc.png')
         await pg.click('#mcbox .card:has(.fcb) >> nth=-1');await pg.wait_for_timeout(300)
