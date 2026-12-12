@@ -661,23 +661,31 @@
   #zoom .zs button{border:0;border-radius:999px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule);padding:10px 18px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:4px}
   #zoom .zs button:disabled{opacity:.3}
 
-  /* ---------- v4: ゆめかわテーマ（アイコンの水玉・レース・パステル虹色にそろえる） ---------- */
+  /* ---------- v4: ゆめかわテーマ（アイコンの水玉・レース・パステル虹色にそろえる）。28a で 色は 案A「ゆめかわミルキーリボン」に ---------- */
   :root{
-    --paper:#FFF4F8;      /* いちごミルク */
-    --dots:#FFD9E8;       /* 水玉 */
+    --paper:#FFF8FA;      /* ミルキーピンク */
+    --cream:#FFFDFB;      /* クリーム */
+    --dots:#FFE3EC;       /* 水玉 */
     --sleeve:#FFFFFF;
-    --ink:#4B2C46;        /* プラム */
-    --ink2:#6E4A68;
-    --mute:#A3839C;
-    --rule:#F7DDE9;
-    --accent:#EC4A93;     /* キャンディピンク */
-    --accent2:#FF8CC0;
-    --sky:#5BC0EB; --lemon:#FFE07A; --lav:#C7B2FF; --mint:#8EE3C8;
-    --done:#2BB58E;
-    --holo:conic-gradient(from 200deg,#ff9ccc,#ffe07a,#8ee3c8,#7cc9f2,#c7b2ff,#ff9ccc);
-    --rainbow:linear-gradient(90deg,#ff9ccc,#ffd27a,#8ee3c8,#7cc9f2,#c7b2ff);
-    --shadow:0 8px 18px -12px rgba(236,74,147,.55),0 0 0 1px var(--rule);
-    --r-sm:12px; --r-md:18px; --r-lg:28px;
+    --ink:#4A2E35;        /* こげ茶バーガンディ（まっ黒は つかわない） */
+    --ink2:#6B4650;
+    --mute:#7A5662;       /* 白 6.3：1・水玉の上でも 5.2：1 */
+    --rule:#FFE0E8;       /* ミルキーピンクの 細い枠 */
+    --accent:#C22D61;     /* 文字・白い字の下に しくピンク（白の上 5.4：1・白い字 5.4：1） */
+    --accent2:#FF9EBA;    /* スウィートローズ（かざり・枠） */
+    --rose:#FF7DA1; --rose-h:#FF638E; --pink-soft:#FFD1DC;
+    --lav:#E8D7F1; --lav2:#D8BFD8; --gold:#FFD700; --gold2:#FFEAA5; --mint:#E2F7ED;
+    --sky:#5BC0EB; --lemon:#FFEAA5;
+    --done:#1B7F5C;       /* 白い字 5.0：1 */
+    --holo:conic-gradient(from 200deg,#ff9eba,#ffeaa5,#e2f7ed,#c8e4f7,#d8bfd8,#ff9eba);
+    --rainbow:linear-gradient(90deg,#FF9EBA,#FFC6A8,#FFEAA5,#D8BFD8);
+    --shadow:0 0 0 1px var(--rule),0 4px 12px rgba(255,158,186,.15);
+    --jelly:linear-gradient(180deg,#D2386C,#B8285A);   /* ぷっくりボタン（白い字 4.6：1 以上） */
+    --bow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M12 8C9 2.5 3 .5 1.6 3.6S3 12.4 12 8z' fill='%23FF9EBA' stroke='%23FF7DA1' stroke-width='.8'/%3E%3Cpath d='M12 8c3-5.5 9-7.5 10.4-4.4S21 12.4 12 8z' fill='%23FF9EBA' stroke='%23FF7DA1' stroke-width='.8'/%3E%3Cpath d='M11.2 8.6 8.6 15l2-.8 1 1.6.6-7.2zm1.6 0 2.6 6.4-2-.8-1 1.6-.6-7.2z' fill='%23FF7DA1'/%3E%3Ccircle cx='12' cy='8' r='2.3' fill='%23FF638E'/%3E%3C/svg%3E");
+    --spark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z' fill='%23FFD700'/%3E%3C/svg%3E");
+    --bow-lav:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M12 8C9 2.5 3 .5 1.6 3.6S3 12.4 12 8z' fill='%23E8D7F1' stroke='%23B58FD0' stroke-width='.8'/%3E%3Cpath d='M12 8c3-5.5 9-7.5 10.4-4.4S21 12.4 12 8z' fill='%23E8D7F1' stroke='%23B58FD0' stroke-width='.8'/%3E%3Cpath d='M11.2 8.6 8.6 15l2-.8 1 1.6.6-7.2zm1.6 0 2.6 6.4-2-.8-1 1.6-.6-7.2z' fill='%23C9A6E0'/%3E%3Ccircle cx='12' cy='8' r='2.3' fill='%23B58FD0'/%3E%3C/svg%3E");
+    --heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M8 13.5S.5 9 .5 4.2A3.7 3.7 0 0 1 8 2.6a3.7 3.7 0 0 1 7.5 1.6C15.5 9 8 13.5 8 13.5z' fill='%23FF7DA1'/%3E%3C/svg%3E");
+    --r-sm:12px; --r-md:14px; --r-lg:28px;
   }
   html,body{background-color:var(--paper)}
   body{background-image:radial-gradient(var(--dots) 1.7px,transparent 2px);background-size:18px 18px;background-attachment:fixed}
@@ -951,7 +959,7 @@
   .loading img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #fff,0 0 0 7px #FFD1E5,0 12px 24px -10px rgba(236,74,147,.6);animation:bob 1.6s ease-in-out infinite}
   .loading .dots3{display:flex;gap:6px}
   .loading .dots3 i{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:blink 1.2s infinite}
-  .loading .dots3 i:nth-child(2){animation-delay:.2s;background:var(--lav)}
+  .loading .dots3 i:nth-child(2){animation-delay:.2s;background:var(--lav2)}
   .loading .dots3 i:nth-child(3){animation-delay:.4s;background:var(--sky)}
   @keyframes bob{50%{transform:translateY(-6px)}}
   @keyframes blink{50%{opacity:.25}}
@@ -1149,6 +1157,157 @@
   #view .vrow>.vlab svg.i{width:16px;height:16px}
   .vrowc{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:36px}
   .vdanger{margin-top:18px}
+
+  /* ---------- 28a 案A「ゆめかわミルキーリボン」：ミルキーピンク×クリーム・レースの フリル・リボン・きらめき ----------
+     色は 上の :root（v4）。ここは かざりと 形だけ。ID・クラス・うごきは かえない。白い字の下は --accent／--jelly（4.5：1 以上） */
+  /* 地：ミルキーピンク→クリームに、水玉と うすい チェック（html に しく＝みじかい 画面でも 下まで） */
+  html{background-color:var(--paper);background-image:
+      radial-gradient(var(--dots) 1.4px,transparent 1.9px),
+      repeating-linear-gradient(0deg,rgba(255,158,186,.045) 0 9px,transparent 9px 18px),
+      repeating-linear-gradient(90deg,rgba(255,158,186,.045) 0 9px,transparent 9px 18px),
+      linear-gradient(180deg,var(--paper),var(--cream));
+    background-size:18px 18px,18px 18px,18px 18px,100% 100%;background-attachment:fixed}
+  body{background:transparent}
+  ::selection{background:#FFD1DC;color:var(--ink)}
+  :focus-visible{outline-color:#FF7DA1}
+
+  /* ヘッダー：ミルキーの グラデーションと、ピンクの ふちどりの レース */
+  header{background:linear-gradient(180deg,#FFFFFF,#FFF7FA)}
+  header::after{height:12px;background:
+      radial-gradient(circle at 50% 4px,#FFC2D4 1.5px,transparent 2.1px) 0 0/20px 12px repeat-x,
+      radial-gradient(circle at 50% 0,#FFF7FA 8.6px,transparent 9.2px) 0 0/20px 12px repeat-x,
+      radial-gradient(circle at 50% 0,#FFD1DC 10.2px,transparent 10.8px) 0 0/20px 12px repeat-x;
+    filter:drop-shadow(0 3px 3px rgba(255,125,161,.14))}
+  .logo .appicon{box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--pink-soft),0 6px 12px -6px rgba(255,99,142,.6)}
+  .logo .word b{background:linear-gradient(90deg,#C22D61,#B0479A 55%,#7B5BC8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo .word b::after{content:"";display:inline-block;width:14px;height:14px;margin-left:3px;vertical-align:2px;background:var(--spark) center/contain no-repeat}
+  .brand .svtop,.trtop,.gear{border-radius:16px;background:linear-gradient(180deg,#FFFFFF,#FFF5F8);box-shadow:inset 0 0 0 1.5px var(--pink-soft),0 3px 8px -4px rgba(255,125,161,.45)}
+  .gear,.trtop{color:var(--ink2)}
+  .bar{background:#FFEFF4;box-shadow:inset 0 0 0 1px var(--pink-soft)}
+  .prog b{color:var(--mute)}.prog b em{color:var(--accent)}
+
+  /* さがす：ふんわり丸く・うすピンクの 枠・内がわに 小さな スカラップ */
+  .search{border-radius:24px;background-color:#FFFDFE;box-shadow:inset 0 0 0 1.5px var(--pink-soft);
+    background-image:radial-gradient(circle at 50% 100%,rgba(255,209,220,.6) 2.6px,transparent 3.2px);background-size:12px 5px;background-repeat:repeat-x;background-position:0 100%}
+  .search:focus-within{box-shadow:inset 0 0 0 2px var(--rose),0 0 0 4px rgba(255,158,186,.18);background-color:#fff}
+  .search input::placeholder,.field::placeholder{color:var(--mute);opacity:1}
+  .search svg.i{color:var(--rose)}
+  .fbtn{border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--pink-soft);background:linear-gradient(180deg,#fff,#FFF6F9)}
+  .fbtn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--rose);color:var(--accent);background:#FFF7FA}
+
+  /* タブ（シリーズ・部位チップ）：ぷっくり キャンディ。えらぶと こいピンク＋白い字＋小さな きらめき */
+  .seg button,.mxt{position:relative;background:linear-gradient(180deg,#FFFFFF,#FFF2F6);color:var(--ink2);
+    box-shadow:inset 0 0 0 1.5px var(--pink-soft),inset 0 -2px 0 rgba(255,158,186,.28)}
+  .seg button[aria-pressed="true"],.mxt.on{background:var(--jelly) var(--accent);color:#fff;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(120,15,55,.25),0 6px 12px -6px rgba(194,45,97,.75)}
+  .seg button[aria-pressed="true"]::after,.mxt.on::after{content:"";position:absolute;top:0;right:3px;width:9px;height:9px;background:var(--spark) center/contain no-repeat;pointer-events:none}
+  .mxt.on::after{top:3px;right:auto;left:6px}   /* 右上は「入っている」の 点（.mxt.has::before）。よこに ながれる 列の 中なので はみださない */
+  .mxt.has::before{background:var(--rose)}
+  .btab,.grpbtn{border-radius:18px;background:linear-gradient(180deg,#fff,#FFF6F9);box-shadow:inset 0 0 0 1.5px var(--pink-soft)}
+  .btab[aria-pressed="true"]{background:#FFF7FA;box-shadow:inset 0 0 0 2px var(--rose),0 4px 10px -6px rgba(255,125,161,.6)}
+  .btab[aria-pressed="true"] span{color:var(--accent)}
+  .opt[aria-pressed="true"],.quick button[aria-pressed="true"],.zseg button[aria-pressed="true"]{background:var(--jelly) var(--accent);color:#fff}
+
+  /* カード（タイル）：角まる 14px・ミルキーピンクの 細い枠・パステルの かげ・上に 小さな リボン */
+  .sleeve{border-radius:var(--r-md);box-shadow:var(--shadow)}
+  /*  リボンは 左上（右上の QR の数・左上の ハートと かさならない。ハートの ある カードは ハートが かざり） */
+  .grid .sleeve::after{content:"";position:absolute;top:5px;left:5px;width:20px;height:13px;transform:rotate(-14deg);background:var(--bow-lav) center/contain no-repeat;
+    filter:drop-shadow(0 1px 1px rgba(150,100,190,.3));pointer-events:none;z-index:2}
+  body.cols-5 .grid .sleeve::after,body.dense .grid .sleeve::after{display:none}
+  .grid .sleeve:has(.heart)::after,.grid .sleeve:has(.pk)::after{display:none}
+  .sleeve .ph{color:var(--mute)!important}
+  .heart{color:var(--rose-h);box-shadow:0 0 0 1.5px #fff,0 2px 6px rgba(255,99,142,.35)}
+  /* QR の数：リボンの タグ（左が 切れこみ） */
+  .own,.qrn{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,5px 50%);border-radius:0 999px 999px 0;padding-left:9px}
+  .own{background:var(--done);color:#fff;box-shadow:none}   /* そろった＝こい ミドリ（白い字 5.0：1）。いちばん大事なので はっきり */
+  .own.part{background:#FFF0F4;color:var(--accent);box-shadow:inset 0 0 0 1px #FFC2D4}
+  .own.none{background:#fff;color:var(--mute);border:0;box-shadow:inset 0 0 0 1px var(--pink-soft)}
+  .qrn{background:#FFFFFF;color:var(--ink);box-shadow:inset 0 0 0 1px var(--pink-soft)}
+  .qrn.none{color:var(--mute)}
+  .qrn.fcb{clip-path:none;border-radius:999px;padding:2px 3px}
+  /* 見出しの よこに リボン */
+  .gh::before{width:18px;height:12px;border-radius:0;background:var(--bow) center/contain no-repeat}
+  .mcsh::before{content:"";width:16px;height:11px;flex:none;align-self:center;background:var(--bow) center/contain no-repeat}
+
+  /* マイキャラ：アイコンは ふんわり まるい レース（白→ピンク→ビーズの 点々） */
+  /*  1文字の アイコンは 地に 白い ベールを かけて こげ茶の 字（どの キャラの 色でも 4.5：1 以上）。写真は ベールの 上 */
+  .svic{position:relative;z-index:0;color:var(--ink)}.svic.mxnone{color:var(--mute)}
+  .svic::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.55);z-index:-1;pointer-events:none}
+  .svic{outline:2px dotted var(--accent2);outline-offset:5px;box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--pink-soft),0 10px 18px -10px rgba(255,99,142,.55)}
+  .mct .svic,.mctop .svic{outline-offset:4px;box-shadow:0 0 0 2.5px #fff,0 0 0 4px var(--pink-soft)}
+  .mctiles[data-c="5"] .svic,.mctiles[data-c="6"] .svic,.svpick .svic,.mxch .svic,.mxco2 .svic,.svzh .svic{outline-width:1.5px;outline-offset:3px}
+  .svpick button[aria-pressed="true"] .svic{box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--accent)}
+  .mct{border-radius:16px;background:linear-gradient(180deg,#FFFFFF,#FFFAFC);box-shadow:var(--shadow)}
+  .mct .tbadge{background:var(--accent)}
+  .mc,.cbsec,.manual details{box-shadow:var(--shadow)}
+
+  /* きょう使う：リボンで むすんだ トレイ（ピンクの フリル・ななめの チェック・まんなかに リボン） */
+  .today{position:relative;margin-top:12px;border-radius:18px;background-color:#FFFDFE;
+    background-image:repeating-linear-gradient(45deg,rgba(255,158,186,.08) 0 6px,transparent 6px 12px);
+    box-shadow:inset 0 0 0 2px var(--pink-soft),0 4px 12px rgba(255,158,186,.18)}
+  .today::before{content:"";position:absolute;left:14px;right:14px;top:-6px;height:7px;pointer-events:none;
+    background:radial-gradient(circle at 50% 100%,var(--pink-soft) 3.4px,transparent 4px) 0 0/11px 7px repeat-x}
+  .today::after{content:"";position:absolute;top:-12px;left:50%;width:34px;height:22px;transform:translateX(-50%);background:var(--bow) center/contain no-repeat;
+    filter:drop-shadow(0 2px 2px rgba(255,99,142,.3));pointer-events:none}
+  .tdh b{color:var(--accent)}
+  .tdh b svg.i{color:var(--rose-h);fill:#FFD1DC}
+  .tdc .tdn{background:var(--jelly) var(--accent);box-shadow:0 0 0 2px #fff}
+
+  /* 下のメニュー：ふんわり クッション。えらんでいる所は ぷっくり ピンク＋ハートが ぽん */
+  nav.bottom{border-radius:30px;background:rgba(255,255,255,.94);
+    box-shadow:0 12px 26px -12px rgba(255,125,161,.5),inset 0 0 0 1.5px var(--rule),inset 0 -3px 0 #FFF0F5}
+  nav.bottom button{position:relative;border-radius:22px;color:var(--mute)}
+  nav.bottom button[aria-current="page"]{color:#9E2150;background:linear-gradient(180deg,#FFE9F0,#FFD5E1);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(255,125,161,.35)}
+  nav.bottom button[aria-current="page"] svg.i{fill:rgba(255,125,161,.35)}
+  nav.bottom button[aria-current="page"]::after{content:"";position:absolute;top:3px;right:calc(50% - 22px);width:10px;height:9px;background:var(--heart) center/contain no-repeat;
+    animation:navpop .5s ease-out both;pointer-events:none}
+  @keyframes navpop{0%{transform:scale(0) translateY(4px);opacity:0}60%{transform:scale(1.3) translateY(-2px);opacity:1}100%{transform:scale(1);opacity:1}}
+
+  /* 右下の＋：ぷっくり まるい キャンディピンク・きらめきが よりそう */
+  .fab{background:linear-gradient(135deg,#FF638E,#FF7DA1 48%,#FF9EBA);
+    box-shadow:0 0 0 3px #fff,0 10px 20px -8px rgba(255,99,142,.75),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 7px rgba(190,30,85,.28)}
+  .fab svg.i{filter:drop-shadow(0 1px 1px rgba(140,20,65,.6))}
+  .fab::before,.fab::after{content:"";position:absolute;pointer-events:none;background:var(--spark) center/contain no-repeat;animation:twinkle 2.4s ease-in-out 3}   /* 3回で 止める（ずっと うごくと スクロールが 重くなる） */
+  .fab::before{width:14px;height:14px;top:-5px;left:-3px}
+  .fab::after{width:9px;height:9px;top:4px;right:-6px;animation-delay:1.2s}
+  @keyframes twinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.65);opacity:.55}}
+
+  /* ボタン：ぷっくり ジェリー（角まる 24px） */
+  .row button,.ghost,.wide,.vchip,.back,.slbtn,.bact{border-radius:24px}
+  .row .ok,.wide.pink,.mxsv,.inline button,.zseg button[aria-pressed="true"]{background:var(--jelly) var(--accent);color:#fff;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(120,15,55,.22),0 8px 16px -10px rgba(194,45,97,.85)}
+  .row .ok.danger,#dy.ok{background:linear-gradient(180deg,#C9264C,#A81E3F)}
+  .row button:not(.ok),.ghost{background:linear-gradient(180deg,#fff,#FFF5F8);box-shadow:inset 0 0 0 1.5px var(--pink-soft),inset 0 -2px 0 rgba(255,158,186,.22)}
+  .vchip,.tag{background:linear-gradient(180deg,#fff,#FFF6F9);box-shadow:inset 0 0 0 1.5px var(--pink-soft)}
+  .vchip.ch{background:var(--gold2);box-shadow:inset 0 0 0 1.5px #F5D36A}
+  .back{background:#fff;box-shadow:0 0 0 1.5px var(--pink-soft),0 6px 12px -8px rgba(255,125,161,.55)}
+  .field{border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--pink-soft);background:#FFFDFE}
+  .field:focus{box-shadow:inset 0 0 0 2px var(--rose),0 0 0 4px rgba(255,158,186,.18);background:#fff}
+
+  /* シート：上の ふちに 小さな レース */
+  .sheet{box-shadow:0 -10px 30px -12px rgba(255,125,161,.4);
+    background-image:radial-gradient(circle at 50% 0,#FFD1DC 4px,transparent 4.6px);background-size:14px 7px;background-repeat:repeat-x;background-position:0 0}
+  .grab{background:var(--pink-soft)}
+  .scrim{background:rgba(74,46,53,.3)}
+
+  /* コーデの画面：ミルキーの 地に、上の まとまりを フリルの カードで かこむ */
+  #view{background-color:var(--paper);background-image:radial-gradient(var(--dots) 1.4px,transparent 1.9px),linear-gradient(180deg,var(--paper),var(--cream));background-size:18px 18px,100% 100%}
+  #view .vtop{background:rgba(255,248,250,.93)}
+  #view .chead{position:relative;margin-top:12px;padding:12px;border-radius:22px;background:#fff;box-shadow:0 0 0 1.5px var(--rule),0 6px 16px -8px rgba(255,125,161,.35)}
+  #view .chead::before{content:"";position:absolute;left:18px;right:18px;top:-6px;height:7px;pointer-events:none;
+    background:radial-gradient(circle at 50% 100%,var(--rule) 3.4px,transparent 4px) 0 0/11px 7px repeat-x}
+  .chead .cimg,.board .bimg{border-radius:18px;box-shadow:var(--shadow)}
+  .vib{background:linear-gradient(180deg,#fff,#FFF5F8) #fff;box-shadow:inset 0 0 0 1.5px var(--pink-soft),inset 0 -2px 0 rgba(255,158,186,.25),0 4px 10px -6px rgba(255,125,161,.5)}
+  .vib.fav{color:var(--rose-h)}
+  .vib.fav[aria-pressed="true"]{background:#FFF0F4;box-shadow:inset 0 0 0 1.5px var(--accent2)}
+  .vib.fav[aria-pressed="true"] svg.i{fill:var(--rose-h)}
+  .vib.pin[aria-pressed="true"],#zoom .zpin[aria-pressed="true"]{background:var(--jelly) var(--accent);color:#fff}
+  #zoom{background:rgba(255,248,250,.98)}
+  #zoom .zs button{box-shadow:inset 0 0 0 1.5px var(--pink-soft)}
+
+  /* 動きを へらす 設定の 人には アニメーションを 止める */
+  @media (prefers-reduced-motion:reduce){nav.bottom button[aria-current="page"]::after,.fab::before,.fab::after{animation:none}}
 </style>
 </head>
 <body>
@@ -3979,7 +4138,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-12k';
+const APP_VER='2026-12-12l';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
