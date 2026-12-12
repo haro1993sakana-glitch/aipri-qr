@@ -72,8 +72,8 @@ async def main():
         ck('キャラのアイコンに画像バッジ',r[0] and r[1],r)
         # マイコーデの1まいめの絵がアイコンに出る
         await E("""(()=>{const c=COORDS.find(c=>c.series!=='マイコーデ'&&coordImg(c));const pay={id:'t88m',series:'マイコーデ',name:'M88 トップス',coord:'M88',part:'トップス',chara:'テストB',link:'',qr:btoa('T88MIX'),photo:'',thumb:'',group:'マイコーデ',created:3};
-          S.added=[...S.added,pay];build();const m=COORDS.find(x=>x.name==='M88');window.__img=coordImg(m);U.mcSel='c:テストB';refresh()})()""");await pg.wait_for_timeout(300)
-        r=await E("[window.__img||'',(document.querySelector('.mctabs button[data-k=\"c:テストB\"] .svic img')||{}).src||'',(document.querySelector('.mctabs button[data-k=\"c:テストA\"] .svic')||{}).textContent]")
+          S.added=[...S.added,pay];build();const m=COORDS.find(x=>x.name==='M88');window.__img=coordImg(m);U.mcSel='';refresh()})()""");await pg.wait_for_timeout(300)
+        r=await E("[window.__img||'',(document.querySelector('.mct[data-k=\"c:テストB\"] .svic img')||{}).src||'',(document.querySelector('.mct[data-k=\"c:テストA\"] .svic')||{}).textContent]")
         ck('アイコン未設定・絵なしは文字',r[2]=='テ',r[2])
         if r[0]: ck('アイコン未設定はマイコーデの絵',r[1]!='',r[:2])
         await pg.screenshot(path=_os.path.join(TMP,'t88_chara.png'))

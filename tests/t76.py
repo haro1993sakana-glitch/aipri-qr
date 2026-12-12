@@ -130,20 +130,21 @@ async def main():
         await E("closeSheet()")
         # ① マイキャラ：タブ・Webフレンドコード
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
-        if await E("!document.querySelector('.mctabs [data-k^=\"c:\"]')"):
+        if await E("!document.querySelector('.mct[data-k^=\"c:\"]')"):
             await E("S.added=[...S.added,{id:'t76s',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-A'),created:1},{id:'t76t',series:'マイキャラ',name:'テストB',coord:'',part:'フレコ',chara:'',link:'',qr:btoa('FC-B'),created:2}];build();refresh()")
         await pg.wait_for_timeout(300)
-        ck('マイキャラのタブ',await E("document.querySelectorAll('.mctabs [data-k]').length")>=1)
+        ck('マイキャラのタイル（24a）',await E("document.querySelectorAll('.mct[data-k^=\"c:\"]').length")>=1)
         await pg.click('#fab');await pg.click('#fcadd');await pg.wait_for_timeout(200)
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-FC'),x:.5,y:.5,w:.3,h:.3}]")
-        await pg.set_input_files('#fcf',FIX+'/mycoord.jpg');await pg.wait_for_timeout(800)
-        await pg.fill('#fcn','グミの服');await pg.click('#fcw .opt >> text=いのり');await pg.click('#fcok');await pg.wait_for_timeout(1200)
+        await pg.set_input_files('#fcf',FIX+'/mycoord.jpg');await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=30000)   # 読みおわるまで（4つ同時だと おそい）
+        await pg.fill('#fcn','グミの服');await pg.click('#fcw .opt >> text=いのり');await pg.click('#fcok')
+        await pg.wait_for_function("S.added.some(a=>a.qr===btoa('T76-FC'))&&!$('scrim').classList.contains('open')",timeout=30000);await pg.wait_for_timeout(300)   # 4つ同時だと 保存が おそい
         fc=await E("S.added.filter(a=>a.qr===btoa('T76-FC')).map(a=>[a.part,a.coord,a.chara])")
         ck('Webフレンドコードをたす（公式キャラ）',fc==[['フレコ','グミの服','いのり']],fc)
-        # 21a 公式キャラ（いのり）に着せたものは、上のマイキャラのチップではなく 公式キャラのチップ（数つき）
-        oc=await E("(b=>b&&(b.querySelector('small')||{}).textContent)(document.querySelector('.mcoff .mcoc[data-oc=\"いのり\"]'))")
-        ck('公式キャラのチップ（いのり・1）',oc=='1' and await E("![...document.querySelectorAll('.mctabs [data-k]')].some(b=>b.dataset.k==='c:いのり')"),oc)
-        await pg.click('.mcoff .mcoc[data-oc="いのり"]');await pg.wait_for_timeout(200)
+        # 21a 公式キャラ（いのり）に着せたものは、マイキャラではなく 公式キャラ（数つき）。24a タイルに
+        oc=await E("(b=>b&&(b.querySelector('.tbadge')||{}).textContent)(document.querySelector('.mct[data-k=\"o:いのり\"]'))")
+        ck('公式キャラのタイル（いのり・1）',oc=='1' and await E("!document.querySelector('.mct[data-k=\"c:いのり\"]')"),oc)
+        await pg.click('.mct[data-k="o:いのり"]');await pg.wait_for_timeout(200)
         ck('いのりのタブにコーデ',await E("[...document.querySelectorAll('#mcbox .card:has(.fcb) .nm')].map(x=>x.textContent)")==['グミの服'])
         await pg.screenshot(path='/tmp/t76_mc.png')
         await pg.click('#mcbox .card:has(.fcb) >> nth=-1');await pg.wait_for_timeout(300)

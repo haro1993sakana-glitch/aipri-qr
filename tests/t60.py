@@ -58,7 +58,7 @@ async def main():
         print('after nav coords',await pg.evaluate("U.ser"))
         # マイキャラのまま開きなおしてから「コーデ」
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(200)
-        await pg.reload();await pg.wait_for_selector('.mctabs, #list .empty',timeout=60000);await pg.wait_for_timeout(1500);await mark('reload on chara')
+        await pg.reload();await pg.wait_for_selector('.mctiles, .mcnav, #list .empty',timeout=60000);await pg.wait_for_timeout(1500);await mark('reload on chara')
         await pg.click('#tabs [data-t="coords"]');await pg.wait_for_timeout(400);await mark('coords after reload')
         print('after reload, press コーデ ->',await pg.evaluate("U.ser"),await pg.evaluate("document.querySelectorAll('#list .card').length"))
         # QRを追加して保存（プリマジのコーデ）

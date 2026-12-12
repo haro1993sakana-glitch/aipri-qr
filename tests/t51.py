@@ -41,6 +41,7 @@ async def main():
         print('IS_GAS',await pg.evaluate("IS_GAS"))
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(400)
         print('old save card shown as chara',await pg.evaluate("myCharas().map(c=>[c.name,!!c.save,!!c.fc])"))
+        await pg.click('.mct[data-k^="c:"] >> nth=0');await pg.wait_for_timeout(300)   # 24a キャラのタイル → そのキャラ
         await pg.click('#mced');await pg.set_input_files('#mf_fc',FIX+'/fc/yu.png');await pg.wait_for_timeout(1500)
         print('name kept',await pg.input_value('#svname'))
         await pg.click('#svsave');await pg.wait_for_timeout(1500)
@@ -51,7 +52,8 @@ async def main():
         OFF['v']=True;await ctx.set_offline(True)
         await pg.reload();await pg.wait_for_timeout(800)
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(500)
-        print('offline charas',await pg.evaluate("[...document.querySelectorAll('.mctabs [data-k] span')].map(b=>b.textContent)"),await pg.evaluate("document.querySelectorAll('#mcbox .card:has(.fcb),#svtop:not([hidden])').length"))
+        print('offline charas',await pg.evaluate("[...document.querySelectorAll('.mct[data-k^=\"c:\"] b')].map(b=>b.textContent)"));await pg.click('.mct[data-k^="c:"] >> nth=0');await pg.wait_for_timeout(300)   # 24a キャラのタイル → そのキャラ
+        print('offline cards',await pg.evaluate("document.querySelectorAll('#mcbox .card:has(.fcb),#svtop:not([hidden])').length"))
         await pg.click('#svtop');await pg.wait_for_timeout(500)
         print('offline QR same',await pg.evaluate("""(async()=>{const im=document.querySelector('#zoom.open .holo img');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
           const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return !!q&&btoa(String.fromCharCode(...q.binaryData))==='%s'})()"""%OLDQR))

@@ -74,7 +74,7 @@ async def main():
         await pg.click('#fab');await pg.click('#mcacc');await pg.click('#mapnew');await put('#mf_fc',FY)
         m=await E("(document.querySelector('.svmsg')||{}).textContent||''");ck('同じQRはべつのキャラに入れられない','もう入っています' in m,m);await pg.click('#svx')
         # QRを出す（Webフレンドコード）：大きいQRを読むと、入れたものと同じ
-        await pg.click('.mctabs [data-k="__all"]');await pg.wait_for_timeout(200);await pg.click('#mcbox .card:has(.fcb) >> nth=0');await pg.wait_for_timeout(400);await shot(pg,'05zoomfc')
+        await pg.click('.mcall');await pg.wait_for_timeout(200);await pg.click('#mcbox .card:has(.fcb) >> nth=0');await pg.wait_for_timeout(400);await shot(pg,'05zoomfc')
         res=await E("""(async()=>{const im=document.querySelector('#zoom.open .holo img');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
           const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return {same:!!q&&myCharas().some(ch=>ch.fc&&btoa(String.fromCharCode(...q.binaryData))===ch.fc.qr),n:document.querySelectorAll('#zoom img[alt=QR]').length}})()""")
         ck('Webフレンドコードの大きいQRは読める・QRは1つだけ',res['same'] and res['n']==1,res)
@@ -84,9 +84,10 @@ async def main():
         ck('右上の「セーブ」で セーブデータのQR（2人ならえらぶ）',await E("$('zoom').classList.contains('open')||$('scrim').classList.contains('open')"))
         await E("closeZoom&&closeZoom();closeSheet()")
         # なまえをかえる（ほかの行もそろう）・同じ名前はだめ
-        await pg.click('.mctabs [data-k]:has-text("あいこ")');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.fill('#svname','あい');await saved()
+        await pg.click('#mcback');await pg.wait_for_timeout(200);await pg.click('.mct[data-k="c:あいこ"]');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.fill('#svname','あい');await saved()
+        ck('名前をかえても そのキャラの画面のまま（24a）',await E("[U.mcSel,document.querySelector('.mchead b').textContent]")==['c:あい','あい'])
         ck('名前をかえると ほかの行もそろう',sorted(await E("S.added.filter(isCharaRow).map(a=>a.name)"))==['あい','あい','ももたん','ももたん'])
-        await pg.click('.mctabs [data-k]:has-text("あい")');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.fill('#svname','ももたん');await pg.click('#svsave')
+        await pg.click('#mced');await pg.fill('#svname','ももたん');await pg.click('#svsave')
         try:await pg.wait_for_function("!!(document.querySelector('.svmsg')||{}).textContent",timeout=30000)
         except Exception:pass
         m=await E("(document.querySelector('.svmsg')||{}).textContent||''");ck('同じ名前はだめ','ももたん' in m or '同じ' in m,m)
@@ -98,7 +99,7 @@ async def main():
         ck('図鑑にもどると 前のシリーズ',await E("U.ser")=='おねがいアイプリ')
         # マイコーデ：右下の＋ → 画像からたす。Webフレンドコードを自動で見つける
         fz=await E("myCharas().find(c=>c.name==='あいこ').fc.qr")
-        await pg.click('#tabs [data-t="chara"]');await pg.click('.mctabs [data-k]:has-text("あいこ")');await pg.wait_for_timeout(200)
+        await pg.click('#tabs [data-t="chara"]');await pg.click('.mct[data-k="c:あいこ"]');await pg.wait_for_timeout(200)
         await pg.click('#fab');await pg.click('#addqr');await pg.wait_for_timeout(200)
         await E("(fz=>{window.decodeAll=im=>[{qr:btoa('my1'),x:.7,y:.2,w:.2,h:.2},{qr:btoa('my2'),x:.7,y:.5,w:.2,h:.2},{qr:fz,x:.2,y:.8,w:.25,h:.25}]})('%s')"%fz);await E("window.decodeAllPlus=async im=>window.decodeAll(im)")
         await pg.set_input_files('#afile',FIX+'/mycoord.jpg');await pg.wait_for_function("document.querySelectorAll('.qpick').length===3",timeout=20000)
@@ -144,7 +145,7 @@ async def main():
         # 使いかた
         await pg.click('#tabs [data-t="fav"]');await pg.click('#tohelp');await E("document.querySelectorAll('.manual details').forEach(d=>d.open=true)");await shot(pg,'13help')
         # 消す
-        await pg.click('#tabs [data-t="chara"]');await pg.click('.mctabs [data-k]:has-text("あいこ")');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.click('#svdel');await pg.click('#svy')
+        await pg.click('#tabs [data-t="chara"]');await pg.click('.mct[data-k="c:あいこ"]');await pg.wait_for_timeout(200);await pg.click('#mced');await pg.click('#svdel');await pg.click('#svy')
         try:await pg.wait_for_function("myCharas().length===1",timeout=30000)
         except Exception:pass
         ck('マイキャラを消す',await E("myCharas().map(c=>c.name)")==['ももたん'])

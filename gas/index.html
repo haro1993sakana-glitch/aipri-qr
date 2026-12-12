@@ -114,11 +114,8 @@
   .coltitle{font-size:17px;margin:2px 2px 10px}
   .mctabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 6px;margin-bottom:6px}
   .mctabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:4px 10px 4px 5px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule);font-weight:800;font-size:12.5px}
-  .mctabs button[data-k="__all"]{padding:5px 12px}
   .mctabs button small{font-size:10.5px;opacity:.7;font-variant-numeric:tabular-nums}
   .mctabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
-  .mctabs .mcmore{padding:5px 11px;background:var(--paper);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,white)}
-  .mctabs .svic{width:24px;height:24px;font-size:12px}
   .mcic{position:relative;flex:none;display:inline-flex;margin-right:6px}.mcic .svic{width:36px;height:36px;font-size:15px}
   .icbadge{position:absolute;right:-5px;bottom:-4px;width:20px;height:20px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 0 0 2px #fff}
   .icbadge svg.i{width:12px;height:12px}
@@ -144,8 +141,6 @@
   nav.bottom svg.i{width:19px!important;height:19px!important}
   .mcplist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;margin:6px 0}
   .mcpi{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:8px 12px;background:var(--paper);text-align:left;font-weight:800;font-size:14px}
-  .mcpi[aria-pressed="true"]{background:var(--ink);color:#fff}
-  .mcpi small{margin-left:auto;font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
   .mcpi .svic{width:30px;height:30px;font-size:13px}
   .fclock{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:13px;font-weight:700}
   .fclock small{font-size:11px;color:var(--mute)}
@@ -222,7 +217,7 @@
   .reorder .card:nth-child(2n) .sleeve,.reorder .fcc[data-id]:nth-child(2n) .fcph{animation-delay:-.11s}
   .rhole{opacity:.25}.rhole .sleeve,.rhole .fcph{animation:none!important}
   .rghost{box-shadow:0 14px 30px -10px rgba(80,30,80,.45);border-radius:var(--r-md);opacity:.95}.rghost .sleeve,.rghost .fcph{animation:none!important}
-  .card,.fcc{-webkit-touch-callout:none}
+  .card,.fcc,.mct{-webkit-touch-callout:none}
   .mcsvi{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule)}
   .mcsvi .svic{width:34px;height:34px;font-size:15px;flex:none}.mcsvi b{display:block;font-size:13.5px}.mcsvi small{display:flex;align-items:center;gap:2px;font-size:10.5px;color:var(--mute)}.mcsvi small svg.i{width:13px;height:13px}
   .mycsec{margin-top:22px}.mycsec .mch4 small{margin-left:6px;color:var(--mute);font-size:11px}.mycsec .mybtns{margin-bottom:10px}
@@ -984,19 +979,42 @@
   .qmimg{display:flex;justify-content:center;margin:0 0 6px}.qmimg img{width:120px;height:120px;image-rendering:pixelated;background:#fff;border-radius:10px;padding:6px}
   /* 18a マイキャラの見出し（アイコン＋📷）と下の1まいめが重ならないように */
   .mchead{margin:6px 2px 14px;min-height:44px}
-  /* 18a マイキャラの上の 公式キャラ（よこにスクロール） */
-  .mcoff{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .mcoff::-webkit-scrollbar{display:none}
-  .mcsep{flex:none;font-size:11px;font-weight:800;color:var(--mute);padding:0 6px 0 2px;border-left:2px solid var(--rule);margin-left:2px}
-  .mcsep2{flex:none;width:1px;height:28px;background:var(--rule)}
-  .mcoc{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;border:0;border-radius:999px;padding:4px 12px 4px 5px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--rule);font-weight:800;font-size:12.5px;color:var(--ink)}
-  .mcoc .svic{width:30px;height:30px;font-size:13px}
-  /* 21a 公式キャラのチップ：えらんだら マイキャラのチップと同じ黒。登録の数。見出しの右はしの［図鑑で見る ›］（ひかえめ・44px） */
-  .mcoc small{font-size:10.5px;opacity:.7;font-variant-numeric:tabular-nums}
-  .mcoc[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
-  .mchead .mcdex{flex:none;margin-left:auto;margin-right:-4px;display:inline-flex;align-items:center;gap:0;min-height:44px;padding:0 2px 0 8px;border:0;border-radius:999px;background:transparent;color:var(--accent);font-size:12px;font-weight:800;white-space:nowrap}
-  .mchead .mcdex svg.i{width:14px;height:14px}
-  .mchead small~.mcdex,.mchead .rbtn~.mcdex{margin-left:0}
+  /* 24a マイキャラ 第1階層：上に［ぜんぶ］の1行、マイキャラ・公式キャラの タイル（よこの数は --tc＝ピンチで 2〜6）、未登録の公式キャラは たたむ */
+  .mcall{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;margin:2px 0 4px;padding:0 10px 0 12px;border:0;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink);font-size:14px;font-weight:800;text-align:left}
+  .mcall small{color:var(--mute);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .mcall svg.i{width:18px;height:18px;flex:none}.mcall svg.i:last-child{margin-left:auto;color:var(--mute)}
+  .mcsh{display:flex;align-items:baseline;gap:6px;margin:16px 4px 8px;font-size:13px;font-weight:800;color:var(--mute)}
+  .mcsh small{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .mctiles{display:grid;grid-template-columns:repeat(var(--tc,3),minmax(0,1fr));gap:10px 8px}
+  .mct{position:relative;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 9px;border:0;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--rule),0 6px 14px -12px rgba(236,74,147,.45);color:var(--ink)}
+  .mct .svic{width:66%;max-width:84px;height:auto;aspect-ratio:1;font-size:26px;box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #FFD1E5}
+  .mct b{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:800;line-height:1.25}
+  .mct .tbadge{position:absolute;top:6px;right:6px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;font-style:normal}
+  .mct .tbadge.zero{background:var(--sleeve);color:var(--mute);box-shadow:inset 0 0 0 1px var(--rule)}
+  .mctiles[data-c="2"] .svic{font-size:34px}.mctiles[data-c="2"] .mct b{font-size:14.5px}
+  .mctiles[data-c="4"] .svic{font-size:20px}.mctiles[data-c="4"] .mct{padding:10px 3px 8px;gap:5px}.mctiles[data-c="4"] .mct b{font-size:12px}
+  .mctiles[data-c="5"] .svic,.mctiles[data-c="6"] .svic{font-size:16px;width:74%;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #FFD1E5}
+  .mctiles[data-c="5"] .mct,.mctiles[data-c="6"] .mct{padding:8px 2px 6px;gap:4px;border-radius:12px}
+  .mctiles[data-c="5"] .mct b{font-size:11.5px}.mctiles[data-c="6"] .mct b{font-size:11px}
+  .mctiles[data-c="5"] .tbadge,.mctiles[data-c="6"] .tbadge{display:none}
+  .mctiles[data-c="5"],.mctiles[data-c="6"]{gap:8px 6px}
+  .mcfold{width:100%;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin:12px 0 10px;border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule);color:color-mix(in srgb,var(--ink) 72%,white);font-size:13px;font-weight:800}
+  .mcfold .fic{display:inline-flex;transform:rotate(90deg)}.mcfold .fic svg.i{width:16px;height:16px}.mcfold .fic.up{transform:rotate(-90deg)}
+  .mcl .mcnone{margin:4px 4px 6px;color:var(--mute);font-weight:700}
+  /* 24a 公式キャラのアイコン：図鑑のカードの絵（顔のあたり）。読めないときだけ うしろの 1文字 */
+  .svic.off{position:relative}.svic.off>i{font-style:normal}
+  .svic.off img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+  .svic.off .ph{display:none}
+  /* 24a 第2階層の上の行：［‹ キャラ一覧へ］（左）と、右に マイキャラは セーブデータの QR・えんぴつ、公式キャラは［図鑑で見る ›］ */
+  .mcnav{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 2px}
+  .mcback{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-right:auto;margin-left:-4px;padding:0 12px 0 2px;border:0;background:transparent;color:var(--accent);font-size:14px;font-weight:800}
+  .mcback svg.i{width:18px;height:18px}
+  .mcsv{position:relative;width:36px;height:36px;flex:none;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFF4F9;color:var(--accent)}
+  .mcsv svg.i{width:18px;height:18px}
+  .mcnav .mcsv::after,.mcnav .sved::after{content:"";position:absolute;inset:-4px}.mcnav .sved{position:relative}
+  /* ［図鑑で見る］は ひかえめ（灰色・本の絵）。左の［‹ キャラ一覧へ］（ピンク）と ならべても ページ送りに見えないように */
+  .mcnav .mcdex{flex:none;margin-right:-4px;display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 2px 0 8px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:12.5px;font-weight:700;white-space:nowrap}
+  .mcnav .mcdex svg.i{width:15px;height:15px}.mcnav .mcdex svg.i:last-child{width:12px;height:12px;margin-left:-2px}
   .bact.dim{min-height:48px;padding:10px 16px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--mute);font-size:13.5px}
   .bact.dim svg.i{color:var(--mute)}
   /* 19a お気に入りの上の「きょう使う」（よこにスクロール・0件は1行だけ）と、続けて出す QR 拡大 */
@@ -1479,7 +1497,7 @@ const verseLooseGroup=sec=>(sec||'そのほか')+'・名前なし';
 // 名前のないコーデの絵のかわりの文字（番号なし・名前なしは だん名）
 const phName=c=>c.name||(c.loose?c.group:'');
 function build(){
-  MC_AUTO=null;   // マイキャラのアイコンの自動の絵は作りなおす
+  MC_AUTO=null;OFF_PIC=null;   // マイキャラのアイコンの自動の絵・24a 公式キャラのアイコンの絵は作りなおす
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);FAM=null;FAM_N=-1;
   ITEMS.forEach(it=>{delete it.qa;delete it.qp;delete it.addId;delete it.look;delete it.ch});
   // 追加したQRをコーデに入れる。同じQRを2回入れたときは1つだけ見せる
@@ -1705,16 +1723,17 @@ const isItemImg=c=>!cardPic(c)&&!lookOf(c);
 // まだ読みこんでいない絵のアイテム（あとで img に入れる）
 const pendingArt=c=>{if(coordImg(c))return null;const it=c.cardArt||c.itemArt;return it&&it.ht?it:null};
 // 12c：外の絵が読めないときは、つぎの候補（店の絵・着画・アイテムの絵）→ さいごは名前、の順に切りかえる（imgNext）
-function picAlts(c,u){const it=c.cardArt||c.itemArt;
+// 24a nofa＝さいごに アイテムの絵を読みにいかない（公式キャラのアイコン：読めなければ うしろの1文字）
+function picAlts(c,u,nofa){const it=c.cardArt||c.itemArt;
   const l=[picUrl(c.myPic),c.img,picUrl(c.cardImg),META.hImg[c.key],META.oImg[c.key],c.cardArt&&THUMB[c.cardArt.id],lookPic(c),c.itemArt&&THUMB[c.itemArt.id]].filter(x=>x&&x!==u&&!/\s/.test(x));
-  const fa=it&&it.ht&&it.ht!==1&&!THUMB[it.id]?` data-fa="${esc(it.id)}" data-fh="${esc(it.ht)}"`:'';
+  const fa=!nofa&&it&&it.ht&&it.ht!==1&&!THUMB[it.id]?` data-fa="${esc(it.id)}" data-fh="${esc(it.ht)}"`:'';
   return ` data-alt="${esc([...new Set(l)].join(' '))}"${fa} data-nm="${esc(phName(c))}" onerror="imgNext(this)"`}
 function imgNext(im){const l=(im.dataset.alt||'').split(' ').filter(Boolean),n=l.shift();im.dataset.alt=l.join(' ');
   if(n){im.src=n;return}
   im.onerror=null;im.removeAttribute('onerror');im.removeAttribute('src');im.style.display='none';
   if(im.dataset.fa){im.dataset.ai=im.dataset.fa;needThumbs(im.dataset.fh);return}
   const p=im.parentNode;if(p&&!p.querySelector(':scope>.ph'))p.insertAdjacentHTML('beforeend',`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(im.dataset.nm||'')}</span>`)}
-function picTag(c,alt){const u=coordImg(c);if(u)return `<img src="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${picAlts(c,u)}>`;
+function picTag(c,alt,nofa){const u=coordImg(c);if(u)return `<img src="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${picAlts(c,u,nofa)}>`;
   const p=pendingArt(c);return p?`<img data-ai="${esc(p.id)}" alt="${esc(alt||'')}" style="display:none" decoding="async">`:''}
 const qrs=c=>[...c.cardQrs,...c.parts];
 const qrCount=c=>qrs(c).filter(hasQr).length;
@@ -2182,9 +2201,10 @@ function charaQrUrl(b64){
   return QR_CACHE[k];
 }
 const fcWho=a=>String((a&&(a.chara||a.name))||'').trim();
-const MC_TOP=6;
 // 12c：アイコン未設定なら、そのキャラの マイコーデ・Webフレンドコードの1まいめの絵（auto）を出す。なければ文字
-function charaChipIcon(name,accMap,auto){const hit=accMap.get(name);if(hit&&hit.ch.thumb)return svIcon(hit.ch,hit.i);
+// 24a pic＝公式キャラの 図鑑のコーデ（offPicCoord）：カードの絵（picTag・imgNext で つぎの候補）。読めなければ うしろの 1文字が見える
+function charaChipIcon(name,accMap,auto,pic){const hit=accMap.get(name);if(hit&&hit.ch.thumb)return svIcon(hit.ch,hit.i);
+  if(pic)return `<span class="svic auto off" style="${cvar(name)};background:var(--c,#C9AEFF)"><i>${esc([...(name||'？')][0])}</i>${picTag(pic,'',true)}</span>`;
   if(auto)return `<span class="svic auto" style="${cvar(name)};background:var(--c,#C9AEFF)"><img src="${esc(auto)}" alt="" onerror="this.remove()"></span>`;
   return hit?svIcon(hit.ch,hit.i):`<span class="svic" style="${cvar(name)};background:var(--c,#C9AEFF)">${esc([...(name||'？')][0])}</span>`}
 // マイキャラの画面（11g）：えらんだキャラの Webフレンドコードとマイコーデを、図鑑と同じ一覧（.grid）にまとめて出す
@@ -2202,28 +2222,34 @@ function mcAutoIcons(){if(MC_AUTO)return MC_AUTO;const m=new Map(),names=new Set
   (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').forEach(a=>{const w=String(fcWho(a)||'').trim();if(w&&a.thumb&&!m.has(w))m.set(w,a.thumb)});
   poolOf('マイコーデ').forEach(c=>{const w=names.has(norm(c.chara||''))?String(c.chara).trim():'';if(w&&!m.has(w)){let u='';try{u=coordImg(c)}catch(e){}if(u)m.set(w,u)}});
   return m}
-// 18a マイキャラの画面の上：区切りのあとに 公式キャラ（おねがい・ひみつ）のチップ
-// 21a おすと マイキャラの画面のまま そのキャラを えらぶ（その公式キャラに着せた Webフレンドコード・マイコーデ）。図鑑へは 見出しの［図鑑で見る ›］（goOffChara）から
-// 登録のあるキャラが左（多い順・数つき）。0件のキャラも うしろに のこす（あたらしく着せ替えを足せるように）
+// 24a マイキャラの画面は2だん：第1階層＝キャラのタイル（マイキャラ・公式キャラ）→ タップで 第2階層＝そのキャラの Webフレンドコード・マイコーデ（図鑑と同じ .grid）
+// U.mcSel：''＝第1階層、'__all'＝ぜんぶ、'c:名前'＝マイキャラ、'o:名前'＝公式キャラ（この端末の aipri5-mcsel。下のメニューの「マイキャラ」をおすと 第1階層）
+// 公式キャラ（おねがい・ひみつ）は 登録のあるキャラを先に（多い順）、0件のキャラは「未登録の公式キャラを見る」に たたむ（着せ替えを足したいときだけ開く）
 const OFF_SERS=['おねがいアイプリ','ひみつのアイプリ'];
 // 公式キャラの一覧（同じ名前は1つ。図鑑で見るときのシリーズは さきに出てきたほう）
 function offCharas(){const seen=new Set(),l=[];
   OFF_SERS.forEach(ser=>(CHARA_BY[ser]||[]).forEach(nm=>{const k=norm(nm);if(k&&!seen.has(k)){seen.add(k);l.push({ser,name:nm})}}));return l}
-function offCharaRow(offL,cnt,selName){
-  const n=o=>cnt.get(o.name)||0,has=offL.filter(n).sort((a,b)=>n(b)-n(a)),rest=offL.filter(o=>!n(o)),noAcc=new Map();   // アイコンは キャラの色の まるに 1文字（charaChipIcon）
-  const chip=o=>`<button class="mcoc" data-oc="${esc(o.name)}" aria-pressed="${o.name===selName}">${charaChipIcon(o.name,noAcc)}<span>${esc(o.name)}</span>${n(o)?`<small>${n(o)}</small>`:''}</button>`;
-  const restHtml=OFF_SERS.map(ser=>rest.filter(o=>o.ser===ser).map(chip).join('')).filter(Boolean).join('<span class="mcsep2"></span>');
-  return `<div class="mcoff" role="group" aria-label="公式キャラ"><span class="mcsep">公式キャラ</span>${has.map(chip).join('')}${has.length&&restHtml?'<span class="mcsep2"></span>':''}${restHtml}</div>`}
+// 24a 公式キャラのアイコンの絵：図鑑（おねがい・ひみつ）の そのキャラの はじめの カードの絵（COORDS の ならび。名前が同じものを先に、なければ ダーク など もとの名前）
+// もう手もとにある絵だけを見る（cardPic は アイテムの絵を読みにいくので つかわない＝見ていないカードの絵を読まない）。build() で作りなおす（OFF_PIC=null）
+let OFF_PIC=null;
+const hasPicNow=c=>!!(picUrl(c.myPic)||c.img||picUrl(c.cardImg)||(c.cardArt&&THUMB[c.cardArt.id]));
+function offPicCoord(name){
+  if(!OFF_PIC){OFF_PIC=new Map();const base=new Map();
+    COORDS.forEach(c=>{if(!OFF_SERS.includes(c.series)||c.loose||String(c.key).includes(':'))return;
+      const k=norm(c.chara),b=norm(baseChara(c.chara));if((!k||OFF_PIC.has(k))&&(!b||base.has(b)))return;if(!hasPicNow(c))return;
+      if(k&&!OFF_PIC.has(k))OFF_PIC.set(k,c);if(b&&!base.has(b))base.set(b,c)});
+    base.forEach((c,b)=>{if(!OFF_PIC.has(b))OFF_PIC.set(b,c)})}
+  return OFF_PIC.get(norm(name))||null}
 // 21a キャラが自動で決まるときの1行（Webフレンドコード・コーデを作る・画像から追加 の シートで同じ形）
 const charaLock=nm=>`<div class="fclock"><span>キャラ：<b>${esc(nm)}</b></span><small>自動で紐づきます</small></div>`;
 function goOffChara(ser,nm){U.tab='coords';U.ser=ser;ls.set('aipri4-ser',ser);serChanged();U.grp='__all';U.q='';clearF(U.f);U.f.chara=[charaKey(nm)];scrollTo(0,0);refresh()}
 function renderCharas(el){
   const accs=myCharas();accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
-  const accMap=new Map(accs.map((ch,i)=>[ch.name,{ch,i}]));
+  const accMap=new Map(accs.map((ch,i)=>[ch.name,{ch,i}])),noAcc=new Map();
   const fcs=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(a=>{const who=fcWho(a);
     const ch=accs.find(x=>x.rows.includes(a))||accs[0]||{name:a.name||who||'マイキャラ',thumb:a.thumb||'',rows:[a]};return {a,ch,who}});
   const mys=poolOf('マイコーデ');
-  // 21a 公式キャラ（おねがい・ひみつ）の名前の Webフレンドコード・マイコーデは、上のマイキャラのチップではなく 公式キャラのチップに入れる
+  // 21a 公式キャラ（おねがい・ひみつ）の名前の Webフレンドコード・マイコーデは、マイキャラではなく 公式キャラに入れる
   // （同じ名前のセーブデータがあるときは マイキャラのほう）
   const offL=offCharas(),offBy=new Map(offL.map(o=>[norm(o.name),o])),saveNames=new Set(accs.filter(ch=>ch.save).map(ch=>norm(ch.name)));
   const offOf=n=>{const o=offBy.get(norm(baseChara(n)));return o&&!saveNames.has(norm(n))?o:null};
@@ -2238,80 +2264,99 @@ function renderCharas(el){
   all.forEach(x=>{const w=whoOf(x),ow=offWho(x);if(w)cntMap.set(w,(cntMap.get(w)||0)+1);if(ow)offCnt.set(ow,(offCnt.get(ow)||0)+1);
     if(w&&!autoIc.has(w)){let u='';try{u=(x._fc&&x._fc.thumb)||coordImg(x)}catch(e){}if(u)autoIc.set(w,u)}});
   MC_AUTO=autoIc;
-  // セーブデータだけのマイキャラ（コード0件）もチップに出す（名前の変更・削除の入口をなくさない）
+  // セーブデータだけのマイキャラ（コード0件）もタイルに出す（名前の変更・削除の入口をなくさない）
   accs.forEach(ch=>{const n=String(ch.name||'').trim();if(n&&!cntMap.has(n)&&!offOf(n))cntMap.set(n,0)});
   const charaList=[...cntMap.entries()].map(([name,count])=>({name,count,k:'c:'+name,acc:accMap.get(name)||null}))
     .sort((a,b)=>(b.count-a.count)||((a.acc?0:1)-(b.acc?0:1))||a.name.localeCompare(b.name,'ja'));
-  // まだ何もえらんでいなくて、一覧が0件（セーブデータだけ）なら、さいしょのマイキャラを開く。あれば ぜんぶ
-  const firstAcc=charaList.find(x=>x.acc);
-  let sel=U.mcSel||'__all';
-  if(!U.mcSel&&!all.length&&firstAcc){sel=firstAcc.k;U.mcSel=sel;ls.set('aipri5-mcsel',sel)}  // 自動でえらんだキャラもおぼえる
-  // 21a 前は 上のチップだった 公式キャラ（Webフレンドコードのキャラ）を えらんでいたら、公式キャラのチップへ
+  let sel=U.mcSel||'';
+  // 21a 前は マイキャラのほうだった 公式キャラ（Webフレンドコードのキャラ）を えらんでいたら、公式キャラへ
   if(sel.startsWith('c:')&&!charaList.some(x=>x.k===sel)&&offOf(sel.slice(2))){sel='o:'+offOf(sel.slice(2)).name;U.mcSel=sel;ls.set('aipri5-mcsel',sel)}
   const active=charaList.find(x=>x.k===sel)||null;
   const offAct=!active&&sel.startsWith('o:')?offL.find(o=>'o:'+o.name===sel)||null:null,offN=offAct?offCnt.get(offAct.name)||0:0;
-  let vis=charaList.slice(0,MC_TOP);
-  if(active&&!vis.includes(active))vis=[...charaList.slice(0,Math.max(0,MC_TOP-1)),active];
-  const moreN=charaList.length-vis.length;
-  const rows=(active?all.filter(x=>norm(whoOf(x))===norm(active.name)):offAct?all.filter(x=>offWho(x)===offAct.name):all).filter(hit);
-  if(fq.length&&U.reorder)U.reorder='';const ro=U.reorder==='mc';
-  const setSel=k=>{U.mcSel=k;ls.set('aipri5-mcsel',k);renderMain()};
-  const openMore=()=>sheet(`<h3>キャラをえらぶ（${charaList.length}人）</h3><div class="mcplist">
-    <button class="mcpi" data-k="__all" aria-pressed="${!active&&!offAct}"><span>ぜんぶ</span><small>${all.length}コーデ</small></button>
-    ${charaList.map(x=>`<button class="mcpi" data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap,autoIc.get(x.name))}<span>${esc(x.name)}</span><small>${x.count}コーデ</small></button>`).join('')}</div>
-    <div class="row"><button id="mcpc">とじる</button></div>`,()=>{
-    $('sheet').querySelectorAll('.mcpi').forEach(b=>b.onclick=()=>{closeSheet();setSel(b.dataset.k)});
-    $('mcpc').onclick=closeSheet});
-  // セーブデータ・マイキャラをたすのは、右下の＋（FAB）のメニューから（14a。12a のチップの右はしの＋はなくした）。なおす・消すは キャラをえらんで えんぴつ
+  // 24a えらんでいたキャラが なくなった（名前をかえた・消した）ら キャラの一覧（第1階層）へ
+  // （GAS で 起動してすぐ＝まだ行を読んでいないときは おぼえているキャラを けさない）
+  if(sel&&sel!=='__all'&&!active&&!offAct){sel='';if((S.added||[]).length){U.mcSel='';ls.set('aipri5-mcsel','')}}
+  // 24a タイル → そのキャラ → ［‹ キャラ一覧へ］で、タイルの スクロールの位置に もどる（下のメニューから来たときは いちばん上）
+  // 上の部分が小さくなっていた（body.mini）ときは 小さくしてから もどす（19 の スクロールで 小さくする しくみが 位置を ずらさないように）
+  const setSel=k=>{if(!U.mcSel)U.mcY=[scrollY,document.body.classList.contains('mini')];U.mcSel=k;ls.set('aipri5-mcsel',k);U.reorder='';renderMain();
+    if(k||!U.mcY){scrollTo(0,0);return}if(U.mcY[1])document.body.classList.add('mini');scrollTo(0,U.mcY[0])};
+  // セーブデータ・マイキャラをたすのは、右下の＋（FAB）のメニューから。なおす・消すは キャラをえらんで えんぴつ
   const openAccAdd=()=>sheet(`<h3>マイキャラ・セーブデータ追加</h3><div class="mcplist">
     <button class="mcpi" id="mapnew">${ic('plus')}<span>新しいマイキャラ・セーブデータ</span></button>
     ${accs.map((ch,i)=>ch.save?'':`<button class="mcpi" data-sva="${i}">${svIcon(ch,i)}<span>${esc(ch.name||'マイキャラ')}にセーブデータを入れる</span></button>`).join('')}</div>
     <div class="row"><button id="mapc">とじる</button></div>`,()=>{
     $('mapnew').onclick=()=>{closeSheet();openCharaEdit(null)};$('mapc').onclick=closeSheet;
     $('sheet').querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];closeSheet();if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}})});
-  // 21a 公式キャラを えらんでいるとき：見出しに 📷・えんぴつ は出さない（セーブデータがない）。右はしに［図鑑で見る ›］（ならべかえ中は出さない）
-  // アイコンも出さない（すぐ上の えらんだチップにある。390 はばで 名前・数・ならべかえ・図鑑で見る を1行に入れるため）
-  const none=!active&&!offAct&&!all.length&&!accs.length;
-  el.innerHTML=`${`<div class="mctabs">
-      <button data-k="__all" aria-pressed="${!active&&!offAct}"><span>ぜんぶ</span><small>${all.length}</small></button>
-      ${vis.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${active===x}">${charaChipIcon(x.name,accMap,autoIc.get(x.name))}<span>${esc(x.name)}</span><small>${x.count}</small></button>`).join('')}
-      ${moreN>0?`<button class="mcmore" id="mcmore">ほか${moreN}人</button>`:''}
-    </div>`}${offCharaRow(offL,offCnt,offAct?offAct.name:'')}
-    <div class="mchead">${active?`<span class="mcic">${charaChipIcon(active.name,accMap,autoIc.get(active.name))}${active.acc?`<button class="icbadge" id="mcicb" aria-label="アイコンの画像をえらぶ">${ic('camera')}</button>`:''}</span>`:''}<b>${esc(active?active.name:offAct?offAct.name:all.length||accs.length?'ぜんぶ':'マイキャラはまだいません')}</b>${active&&active.acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}${none||offAct&&!offN?'':`<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>`}${fq.length?'':reorderBar('mc',rows.length)}${offAct&&!ro?`<button class="mcdex" id="mcdex">図鑑で見る${ic('next')}</button>`:''}</div>${none?'<p class="mcnone">右下の＋から入れられます</p>':''}
-    ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:offAct&&!offN?'<p class="mcnone">まだ登録がありません。右下の＋から追加できます</p>':fq.length?noHit:''}
+  const offIc=o=>charaChipIcon(o.name,noAcc,'',offPicCoord(o.name));
+  // ---------- 第1階層：キャラのタイル ----------
+  if(!sel){
+    shown=[];U.reorder='';
+    const tc=mcTileCols(),grid2=h=>`<div class="mctiles" data-c="${tc}" style="--tc:${tc}">${h}</div>`;
+    // さがしているときは、名前が合う か ヒットした コード・コーデ のある キャラだけ。数は ヒットした数
+    const hitN=new Map(),offHit=new Map(),hits=fq.length?all.filter(hit):all;
+    if(fq.length)hits.forEach(x=>{const w=whoOf(x),ow=offWho(x);if(w)hitN.set(w,(hitN.get(w)||0)+1);if(ow)offHit.set(ow,(offHit.get(ow)||0)+1)});
+    const nameHit=n=>fq.every(w=>String(n).includes(w));
+    const mineL=fq.length?charaList.filter(x=>nameHit(x.name)||hitN.get(x.name)):charaList;
+    const nOf=o=>fq.length?offHit.get(o.name)||0:offCnt.get(o.name)||0;
+    const offShow=fq.length?offL.filter(o=>nameHit(o.name)||offHit.get(o.name)):offL;
+    const offHas=offShow.filter(o=>offCnt.get(o.name)).sort((a,b)=>nOf(b)-nOf(a)),offRest=offShow.filter(o=>!offCnt.get(o.name));
+    const tile=(k,name,icon,n)=>`<button class="mct" data-k="${esc(k)}" aria-label="${esc(name)}${n===null?'':'（'+n+'）'}">${icon}<b>${esc(name)}</b>${n===null?'':`<small class="tbadge${n?'':' zero'}">${n}</small>`}</button>`;
+    const open=!!fq.length||!!U.mcFold;
+    const none=fq.length&&!mineL.length&&!offShow.length;
+    el.innerHTML=`<div class="mcl">
+      ${all.length?`<button class="mcall" data-k="__all">${ic('cards')}<span>ぜんぶ</span><small>${hits.length}コーデ</small>${ic('next')}</button>`:''}
+      ${none?noHit:`<h4 class="mcsh">マイキャラ${mineL.length?`<small>${mineL.length}人</small>`:''}</h4>
+      ${mineL.length?grid2(mineL.map(x=>tile(x.k,x.name,charaChipIcon(x.name,accMap,autoIc.get(x.name)),fq.length?hitN.get(x.name)||0:x.count)).join('')):`<p class="mcnone">${fq.length?'見つかりません':'マイキャラはまだいません。右下の＋から入れられます'}</p>`}
+      ${offShow.length?`<h4 class="mcsh">公式キャラ${offHas.length?`<small>${offHas.length}人</small>`:''}</h4>
+      ${offHas.length?grid2(offHas.map(o=>tile('o:'+o.name,o.name,offIc(o),nOf(o))).join('')):''}
+      ${offRest.length?(fq.length?'':`<button class="mcfold" id="mcfold" aria-expanded="${open}">${open?'未登録の公式キャラを とじる':`未登録の公式キャラを見る（${offRest.length}人）`}<span class="fic${open?' up':''}">${ic('next')}</span></button>`)+
+        (open?grid2(offRest.map(o=>tile('o:'+o.name,o.name,offIc(o),null)).join('')):''):''}`:''}`}
+    </div>`;
+    el.querySelectorAll('.mcl [data-k]').forEach(b=>b.onclick=()=>{if(Date.now()-(U._noClick||0)<400)return;setSel(b.dataset.k)});   // ピンチの直後の タップは とらない
+    if($('mcfold'))$('mcfold').onclick=()=>{U.mcFold=!U.mcFold;renderMain()};
+    MC_ADD={who:'',off:false,top:true,fc:()=>editFc(accs[0]||null,null,'',false),mix:()=>openMix({chara:''}),img:()=>openAdd({series:'マイコーデ',chara:''}),acc:openAccAdd};
+    syncFab();return}
+  // ---------- 第2階層：えらんだキャラ（または ぜんぶ）の Webフレンドコード・マイコーデ ----------
+  const rows=(active?all.filter(x=>norm(whoOf(x))===norm(active.name)):offAct?all.filter(x=>offWho(x)===offAct.name):all).filter(hit);
+  if(fq.length&&U.reorder)U.reorder='';const ro=U.reorder==='mc';
+  const acc=active&&active.acc?active.acc:null;
+  // 上の行：［‹ キャラ一覧へ］と、右に マイキャラは セーブデータの QR・えんぴつ、公式キャラは［図鑑で見る ›］（セーブデータ・📷 はない）
+  // （ならべかえの あいだは 図鑑へ行かない＝［図鑑で見る］を出さない）
+  const icon=active?`<span class="mcic">${charaChipIcon(active.name,accMap,autoIc.get(active.name))}${acc?`<button class="icbadge" id="mcicb" aria-label="アイコンの画像をえらぶ">${ic('camera')}</button>`:''}</span>`
+    :offAct?`<span class="mcic">${offIc(offAct)}</span>`:'';
+  el.innerHTML=`<div class="mcnav"><button class="mcback" id="mcback">${ic('back')}キャラ一覧へ</button>
+      ${acc&&acc.ch.save?`<button class="mcsv" id="mcsv" aria-label="セーブデータのQR">${ic('qr')}</button>`:''}${acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}${offAct&&!ro?`<button class="mcdex" id="mcdex">${ic('book')}図鑑で見る${ic('next')}</button>`:''}</div>
+    <div class="mchead">${icon}<b>${esc(active?active.name:offAct?offAct.name:'ぜんぶ')}</b>${offAct&&!offN?'':`<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>`}${fq.length?'':reorderBar('mc',rows.length)}</div>
+    ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:offAct&&!offN?'<p class="mcnone">まだ登録がありません。右下の＋から追加できます</p>':fq.length?noHit:'<p class="mcnone">右下の＋から入れられます</p>'}
 `;
   if(!rows.length)shown=[];
-  el.querySelectorAll('.mctabs [data-k]').forEach(b=>b.onclick=()=>setSel(b.dataset.k));
-  if($('mcmore'))$('mcmore').onclick=openMore;
-  // 21a 公式キャラの よこの列は、作りなおしても よこの位置を そのままにして、えらんだチップが見えるように
-  const offRow=el.querySelector('.mcoff');
-  if(offRow){offRow.scrollLeft=U.mcOffX||0;const a=offRow.querySelector('.mcoc[aria-pressed="true"]');
-    if(a){const r=offRow.getBoundingClientRect(),q=a.getBoundingClientRect();if(q.left<r.left||q.right>r.right)offRow.scrollLeft+=q.left-r.left-24}
-    U.mcOffX=offRow.scrollLeft;offRow.addEventListener('scroll',()=>{U.mcOffX=offRow.scrollLeft},{passive:true})}
-  el.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>setSel('o:'+b.dataset.oc));
-  if($('mcdex')&&offAct)$('mcdex').onclick=()=>goOffChara(offAct.ser,offAct.name);
-  if($('mced')&&active&&active.acc)$('mced').onclick=()=>openCharaEdit(active.acc.ch);
-  if($('mcicb'))$('mcicb').onclick=()=>{openCharaEdit(active.acc.ch);const f=$('svicon');if(f)f.click()};
+  $('mcback').onclick=()=>setSel('');
+  if($('mcsv'))$('mcsv').onclick=()=>openOneQr(acc.ch,acc.i,acc.ch.save);
+  if($('mcdex'))$('mcdex').onclick=()=>goOffChara(offAct.ser,offAct.name);
+  if($('mced'))$('mced').onclick=()=>openCharaEdit(acc.ch);
+  if($('mcicb'))$('mcicb').onclick=()=>{openCharaEdit(acc.ch);const f=$('svicon');if(f)f.click()};
   bindReorderBtns(el);
   if(ro)bindReorder($('mcbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('mc',all.map(x=>x.key),keys,moved);renderMain()});
   // 長おし：Webフレンドコードは「なおす」、マイコーデは「ならべかえ」
   else if(!fq.length)bindLongReorder($('mcbox'),'mc',card=>{const x=shown[+card.dataset.i];if(!x||!x._fc)return false;const r=fcs.find(y=>y.a===x._fc);if(r)editFc(r.ch,r.a);return true});
   // 14a ついかは右下の＋（FAB）から。えらんでいるキャラにつける（21a 公式キャラも同じ）
   const pick=active?active.name:offAct?offAct.name:'';
-  MC_ADD={who:pick,off:!!offAct,fc:()=>active?editFc(active.acc?active.acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,pick,!!pick),
+  MC_ADD={who:pick,off:!!offAct,fc:()=>active?editFc(acc?acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,pick,!!pick),
     mix:()=>openMix({chara:pick}),img:()=>openAdd({series:'マイコーデ',chara:pick}),acc:openAccAdd};
   syncFab();   // ＋の よみあげ名（「いのりに追加」）を えらんだキャラに
 }
 // 14a マイキャラの＋：えらんでいるキャラに Webフレンドコード／コーデを作る／画像から追加、と マイキャラ・セーブデータ追加
 // 21a 公式キャラを えらんでいるときは、マイキャラ・セーブデータは「じぶんのマイキャラ」として うすく（いのりの ものではないので）
+// 24a 第1階層（キャラの一覧）では マイキャラ・セーブデータを いちばん上に
 let MC_ADD=null;
 function openMcAdd(){const m=MC_ADD;if(!m)return;
+  const accB=`<button class="bact${m.off?' dim':''}" data-k="acc" id="mcacc">${ic('me')}<span>マイキャラ・セーブデータ</span></button>`;
   sheet(`<h3>${m.who?esc(m.who)+'に追加':'マイキャラに追加'}</h3><div class="bacts">
+    ${m.top?accB+'<h4 class="bacth">Webフレンドコード・マイコーデ</h4>':''}
     <button class="bact" data-k="fc" id="fcadd">${ic('qr')}<span>Webフレンドコード<small>スクショを読む</small></span></button>
     <button class="bact" data-k="mix" id="mixb">${ic('cards')}<span>コーデを作る（パーツをえらぶ）</span></button>
     <button class="bact" data-k="img" id="addqr">${ic('camera')}<span>画像から追加（マイコーデ）</span></button>
-    <h4 class="bacth">${m.off?'じぶんのマイキャラ':'マイキャラ'}</h4>
-    <button class="bact${m.off?' dim':''}" data-k="acc" id="mcacc">${ic('me')}<span>マイキャラ・セーブデータ</span></button></div>
+    ${m.top?'':`<h4 class="bacth">${m.off?'じぶんのマイキャラ':'マイキャラ'}</h4>${accB}`}</div>
     <div class="row"><button id="mac">とじる</button></div>`,()=>{
     $('sheet').querySelectorAll('.bact[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeSheet();m[k]()});$('mac').onclick=closeSheet})}
 // ==== src/js/09-settings.js：ひょうじの設定（よこの数・名前）・書き出し ====
@@ -2349,27 +2394,35 @@ applyView();$('gear').onclick=openSettings;
 function setCols(n){const c=curCols();n=Math.max(3,Math.min(10,n));if(n===c)return false;
   const L=$('list'),mid=[...L.querySelectorAll('.grid .card')].find(x=>{const r=x.getBoundingClientRect();return r.bottom>innerHeight*0.4});
   ls.set('aipri5-cols',n);applyView();if(mid&&mid.scrollIntoView)mid.scrollIntoView({block:'center'});return true}
+// 24a マイキャラの 第1階層（キャラのタイル）の よこの数：この端末の aipri5-characols（2〜6、さいしょは 3）。カードの一覧（aipri5-cols）とは別
+function mcTileCols(){const n=+ls.get('aipri5-characols',3);return n>=2&&n<=6?n:3}
+function setMcTileCols(n){n=Math.max(2,Math.min(6,n));if(n===mcTileCols())return false;ls.set('aipri5-characols',n);
+  document.querySelectorAll('.mctiles').forEach(g=>{g.style.setProperty('--tc',n);g.dataset.c=n});return true}
+const mcTiles=()=>!!$('list').querySelector('.mctiles');
 // 15c ピンチで よこの数がかわった・はしだった、を指の少し上に一瞬だけ出す（toast とは別。手でかくれない所）
 // y＝2本の指のまん中。よこは画面のまん中、たては指の 96px 上を 画面の高さの 22〜60% におさめる。edge＝はし（いちばん大きい・小さい）
 function colPill(html,y,edge){const e=$('colpill');if(!e)return;const h=innerHeight;
   e.innerHTML=html;e.style.top=Math.round(Math.max(h*.22,Math.min(h*.6,(y||h/2)-96)))+'px';
   e.classList.remove('shake');if(edge){void e.offsetWidth;e.classList.add('shake')}
   e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show','shake'),edge?1400:900)}
-// 14a 2本指ピンチのしくみは、これ1つ（一覧・ミックスのパーツえらび）。ひろげる（1.25倍）＝列をへらす、せばめる（0.8倍）＝ふやす。1回のピンチで1だんかいだけ
+// 14a 2本指ピンチのしくみは、これ1つ（一覧・ミックスのパーツえらび・24a マイキャラのタイル）。ひろげる（1.25倍）＝列をへらす、せばめる（0.8倍）＝ふやす。1回のピンチで1だんかいだけ
+// o.min・o.max＝いちばん大きい・小さい よこの数（数か、その場で きめる関数。なければ 3・10）
 // 2本指のあいだは touchmove を止める（passive:false）ので、縦スクロール・ブラウザの拡大と取りあわない
-function bindPinch(el,o){let d0=0,done=false;
+function bindPinch(el,o){let d0=0,done=false;const lim=(k,d)=>{const v=typeof o[k]==='function'?o[k]():o[k];return v==null?d:v};
   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   el.addEventListener('touchstart',e=>{if(e.touches.length===2&&o.ok(e)){d0=dist(e.touches);done=false}else if(e.touches.length!==2)d0=0},{passive:true});
   el.addEventListener('touchmove',e=>{if(!d0||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(done)return;
     const r=dist(e.touches)/d0,c=o.get(),n=r>1.25?c-1:r<0.8?c+1:c;if(n===c)return;
-    done=true;U._noClick=Date.now();const m=Math.max(3,Math.min(10,n)),y=(e.touches[0].clientY+e.touches[1].clientY)/2;
-    if(m===c){colPill(m===3?'よこ3まいが いちばん大きいよ':'よこ10まいが いちばん小さいよ',y,true);return}
+    done=true;U._noClick=Date.now();const lo=lim('min',3),hi=lim('max',10),m=Math.max(lo,Math.min(hi,n)),y=(e.touches[0].clientY+e.touches[1].clientY)/2;
+    if(m===c){colPill(m===lo?'よこ'+lo+'まいが いちばん大きいよ':'よこ'+hi+'まいが いちばん小さいよ',y,true);return}
     if(o.set(m)!==false){colPill('よこ <b>'+m+'</b> まい',y);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:false});
-  const up=e=>{if(e.touches.length<2){d0=0;done=false}};
+  // 24a 指を ゆっくり はなしても、はなした すぐあと（250ms）の タップは とらない（ふつうは ピンチを みとめてから 400ms）
+  const up=e=>{if(e.touches.length<2){if(done)U._noClick=Math.max(U._noClick||0,Date.now()-150);d0=0;done=false}};
   el.addEventListener('touchend',up,{passive:true});el.addEventListener('touchcancel',up,{passive:true})}
 // 一覧のピンチは、ヘッダーと下のメニューのあいだ ぜんたいで受ける（マイキャラなど一覧が短いと、指が #list の外＝下の空白にあることが多い）
-bindPinch(document,{get:curCols,set:setCols,
-  ok:e=>![...e.touches].some(t=>t.target.closest&&t.target.closest('header,nav.bottom,#fab,#pickbar,.crop'))&&!U.reorder&&!document.querySelector('.scrim.open')&&!$('view').classList.contains('open')&&!$('zoom').classList.contains('open')&&!!$('list').querySelector('.grid')});
+// 24a マイキャラの 第1階層（タイル）では タイルの よこの数（2〜6）、それ以外は カードの一覧の よこの数（3〜10）
+bindPinch(document,{get:()=>mcTiles()?mcTileCols():curCols(),set:n=>mcTiles()?setMcTileCols(n):setCols(n),min:()=>mcTiles()?2:3,max:()=>mcTiles()?6:10,
+  ok:e=>![...e.touches].some(t=>t.target.closest&&t.target.closest('header,nav.bottom,#fab,#pickbar,.crop'))&&!U.reorder&&!document.querySelector('.scrim.open')&&!$('view').classList.contains('open')&&!$('zoom').classList.contains('open')&&(!!$('list').querySelector('.grid')||mcTiles())});
 // 「この動きで指が2本以上になった」（U._mt）。2本目の指が一覧の外でも、長おし（bindLongPick・bindLongReorder）とスワイプを止める
 // 1本指でさわりはじめたら 0 にもどす（さわった所が作りなおされて touchend が document にとどかないことがあるので、touchstart で決める）
 document.addEventListener('touchstart',e=>{U._mt=e.touches.length>1?1:0},{passive:true,capture:true});
@@ -2573,6 +2626,7 @@ function openCharaEdit(ch,first){
         // 前に入れた重なりの行も、名前とアイコンをそろえる
         if(ch)for(const a of ch.rows){if(a===st.slots.save.row||a===st.slots.fc.row||!S.added.includes(a))continue;
           const pay={series:CHARA_SER,name:nm,coord:'',part:a.part,chara:'',link:'',qr:a.qr,photo:'',thumb:st.thumb,group:'',ch:false,id:a.id,...keepDressed(a,nm)};await gs('addQr',pay);Object.assign(a,pay)}
+        if(ch&&U.mcSel==='c:'+String(ch.name||'').trim()){U.mcSel='c:'+nm.trim();ls.set('aipri5-mcsel',U.mcSel)}   // 24a 名前をかえても そのキャラの画面のまま
         cacheAdded();if(mine())closeSheet();refresh();toast(ch?'保存しました':`「${nm}」を入れました`);
       }catch(err){console.error(err);logErr('save',err&&err.message||err,'マイキャラの保存');st.busy=false;cacheAdded();st.msg='保存できませんでした。電波を確認して、もう一度ためしてください。';if(mine())draw();else toast('保存できませんでした')}};
   };
@@ -3589,7 +3643,7 @@ $('pickbar').querySelectorAll('.pacts button').forEach(b=>b.onclick=()=>doBulk(b
 // 下のメニュー：「マイキャラ」は内部では U.ser='マイキャラ' の画面（上のタブには出さない）。「図鑑」は、マイキャラの前に見ていたシリーズへもどる
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
   U.editing=false;U.picking=false;U.reorder='';
-  if(t==='chara'){U.tab='coords';rememberSer();U.ser='マイキャラ';ls.set('aipri4-ser',U.ser)}
+  if(t==='chara'){U.tab='coords';rememberSer();U.ser='マイキャラ';ls.set('aipri4-ser',U.ser);U.mcSel='';U.mcY=null;ls.set('aipri5-mcsel','')}   // 24a いつも キャラの一覧（第1階層）の いちばん上から
   else{U.tab=t;if(t==='coords'&&!topSer(U.ser)){U.ser=topSer(U.prevSer)?U.prevSer:'すべて';ls.set('aipri4-ser',U.ser)}}
   scrollTo(0,0);refresh()};
 // 19a 起動したときは お気に入り（いちばん上に「きょう使う」）。1時間以内に開きなおしたとき（新しい版への入れかえ・iPhone がアプリを とじた）だけ、前の画面にもどす
@@ -3658,7 +3712,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-12g';
+const APP_VER='2026-12-12h';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

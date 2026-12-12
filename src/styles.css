@@ -96,11 +96,8 @@
   .coltitle{font-size:17px;margin:2px 2px 10px}
   .mctabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 6px;margin-bottom:6px}
   .mctabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:4px 10px 4px 5px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule);font-weight:800;font-size:12.5px}
-  .mctabs button[data-k="__all"]{padding:5px 12px}
   .mctabs button small{font-size:10.5px;opacity:.7;font-variant-numeric:tabular-nums}
   .mctabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
-  .mctabs .mcmore{padding:5px 11px;background:var(--paper);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,white)}
-  .mctabs .svic{width:24px;height:24px;font-size:12px}
   .mcic{position:relative;flex:none;display:inline-flex;margin-right:6px}.mcic .svic{width:36px;height:36px;font-size:15px}
   .icbadge{position:absolute;right:-5px;bottom:-4px;width:20px;height:20px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 0 0 2px #fff}
   .icbadge svg.i{width:12px;height:12px}
@@ -126,8 +123,6 @@
   nav.bottom svg.i{width:19px!important;height:19px!important}
   .mcplist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;margin:6px 0}
   .mcpi{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:8px 12px;background:var(--paper);text-align:left;font-weight:800;font-size:14px}
-  .mcpi[aria-pressed="true"]{background:var(--ink);color:#fff}
-  .mcpi small{margin-left:auto;font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
   .mcpi .svic{width:30px;height:30px;font-size:13px}
   .fclock{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:13px;font-weight:700}
   .fclock small{font-size:11px;color:var(--mute)}
@@ -204,7 +199,7 @@
   .reorder .card:nth-child(2n) .sleeve,.reorder .fcc[data-id]:nth-child(2n) .fcph{animation-delay:-.11s}
   .rhole{opacity:.25}.rhole .sleeve,.rhole .fcph{animation:none!important}
   .rghost{box-shadow:0 14px 30px -10px rgba(80,30,80,.45);border-radius:var(--r-md);opacity:.95}.rghost .sleeve,.rghost .fcph{animation:none!important}
-  .card,.fcc{-webkit-touch-callout:none}
+  .card,.fcc,.mct{-webkit-touch-callout:none}
   .mcsvi{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--sleeve);box-shadow:0 0 0 1px var(--rule)}
   .mcsvi .svic{width:34px;height:34px;font-size:15px;flex:none}.mcsvi b{display:block;font-size:13.5px}.mcsvi small{display:flex;align-items:center;gap:2px;font-size:10.5px;color:var(--mute)}.mcsvi small svg.i{width:13px;height:13px}
   .mycsec{margin-top:22px}.mycsec .mch4 small{margin-left:6px;color:var(--mute);font-size:11px}.mycsec .mybtns{margin-bottom:10px}
@@ -966,19 +961,42 @@
   .qmimg{display:flex;justify-content:center;margin:0 0 6px}.qmimg img{width:120px;height:120px;image-rendering:pixelated;background:#fff;border-radius:10px;padding:6px}
   /* 18a マイキャラの見出し（アイコン＋📷）と下の1まいめが重ならないように */
   .mchead{margin:6px 2px 14px;min-height:44px}
-  /* 18a マイキャラの上の 公式キャラ（よこにスクロール） */
-  .mcoff{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .mcoff::-webkit-scrollbar{display:none}
-  .mcsep{flex:none;font-size:11px;font-weight:800;color:var(--mute);padding:0 6px 0 2px;border-left:2px solid var(--rule);margin-left:2px}
-  .mcsep2{flex:none;width:1px;height:28px;background:var(--rule)}
-  .mcoc{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;border:0;border-radius:999px;padding:4px 12px 4px 5px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--rule);font-weight:800;font-size:12.5px;color:var(--ink)}
-  .mcoc .svic{width:30px;height:30px;font-size:13px}
-  /* 21a 公式キャラのチップ：えらんだら マイキャラのチップと同じ黒。登録の数。見出しの右はしの［図鑑で見る ›］（ひかえめ・44px） */
-  .mcoc small{font-size:10.5px;opacity:.7;font-variant-numeric:tabular-nums}
-  .mcoc[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
-  .mchead .mcdex{flex:none;margin-left:auto;margin-right:-4px;display:inline-flex;align-items:center;gap:0;min-height:44px;padding:0 2px 0 8px;border:0;border-radius:999px;background:transparent;color:var(--accent);font-size:12px;font-weight:800;white-space:nowrap}
-  .mchead .mcdex svg.i{width:14px;height:14px}
-  .mchead small~.mcdex,.mchead .rbtn~.mcdex{margin-left:0}
+  /* 24a マイキャラ 第1階層：上に［ぜんぶ］の1行、マイキャラ・公式キャラの タイル（よこの数は --tc＝ピンチで 2〜6）、未登録の公式キャラは たたむ */
+  .mcall{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;margin:2px 0 4px;padding:0 10px 0 12px;border:0;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink);font-size:14px;font-weight:800;text-align:left}
+  .mcall small{color:var(--mute);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .mcall svg.i{width:18px;height:18px;flex:none}.mcall svg.i:last-child{margin-left:auto;color:var(--mute)}
+  .mcsh{display:flex;align-items:baseline;gap:6px;margin:16px 4px 8px;font-size:13px;font-weight:800;color:var(--mute)}
+  .mcsh small{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .mctiles{display:grid;grid-template-columns:repeat(var(--tc,3),minmax(0,1fr));gap:10px 8px}
+  .mct{position:relative;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 9px;border:0;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--rule),0 6px 14px -12px rgba(236,74,147,.45);color:var(--ink)}
+  .mct .svic{width:66%;max-width:84px;height:auto;aspect-ratio:1;font-size:26px;box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #FFD1E5}
+  .mct b{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:800;line-height:1.25}
+  .mct .tbadge{position:absolute;top:6px;right:6px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;font-style:normal}
+  .mct .tbadge.zero{background:var(--sleeve);color:var(--mute);box-shadow:inset 0 0 0 1px var(--rule)}
+  .mctiles[data-c="2"] .svic{font-size:34px}.mctiles[data-c="2"] .mct b{font-size:14.5px}
+  .mctiles[data-c="4"] .svic{font-size:20px}.mctiles[data-c="4"] .mct{padding:10px 3px 8px;gap:5px}.mctiles[data-c="4"] .mct b{font-size:12px}
+  .mctiles[data-c="5"] .svic,.mctiles[data-c="6"] .svic{font-size:16px;width:74%;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #FFD1E5}
+  .mctiles[data-c="5"] .mct,.mctiles[data-c="6"] .mct{padding:8px 2px 6px;gap:4px;border-radius:12px}
+  .mctiles[data-c="5"] .mct b{font-size:11.5px}.mctiles[data-c="6"] .mct b{font-size:11px}
+  .mctiles[data-c="5"] .tbadge,.mctiles[data-c="6"] .tbadge{display:none}
+  .mctiles[data-c="5"],.mctiles[data-c="6"]{gap:8px 6px}
+  .mcfold{width:100%;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin:12px 0 10px;border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule);color:color-mix(in srgb,var(--ink) 72%,white);font-size:13px;font-weight:800}
+  .mcfold .fic{display:inline-flex;transform:rotate(90deg)}.mcfold .fic svg.i{width:16px;height:16px}.mcfold .fic.up{transform:rotate(-90deg)}
+  .mcl .mcnone{margin:4px 4px 6px;color:var(--mute);font-weight:700}
+  /* 24a 公式キャラのアイコン：図鑑のカードの絵（顔のあたり）。読めないときだけ うしろの 1文字 */
+  .svic.off{position:relative}.svic.off>i{font-style:normal}
+  .svic.off img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+  .svic.off .ph{display:none}
+  /* 24a 第2階層の上の行：［‹ キャラ一覧へ］（左）と、右に マイキャラは セーブデータの QR・えんぴつ、公式キャラは［図鑑で見る ›］ */
+  .mcnav{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 2px}
+  .mcback{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-right:auto;margin-left:-4px;padding:0 12px 0 2px;border:0;background:transparent;color:var(--accent);font-size:14px;font-weight:800}
+  .mcback svg.i{width:18px;height:18px}
+  .mcsv{position:relative;width:36px;height:36px;flex:none;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFF4F9;color:var(--accent)}
+  .mcsv svg.i{width:18px;height:18px}
+  .mcnav .mcsv::after,.mcnav .sved::after{content:"";position:absolute;inset:-4px}.mcnav .sved{position:relative}
+  /* ［図鑑で見る］は ひかえめ（灰色・本の絵）。左の［‹ キャラ一覧へ］（ピンク）と ならべても ページ送りに見えないように */
+  .mcnav .mcdex{flex:none;margin-right:-4px;display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 2px 0 8px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:12.5px;font-weight:700;white-space:nowrap}
+  .mcnav .mcdex svg.i{width:15px;height:15px}.mcnav .mcdex svg.i:last-child{width:12px;height:12px;margin-left:-2px}
   .bact.dim{min-height:48px;padding:10px 16px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--mute);font-size:13.5px}
   .bact.dim svg.i{color:var(--mute)}
   /* 19a お気に入りの上の「きょう使う」（よこにスクロール・0件は1行だけ）と、続けて出す QR 拡大 */

@@ -38,10 +38,11 @@ async def main():
         ck('下のマイコーデ欄はない',await E("!document.querySelector('.mycsec')"))
         ck('図鑑と同じ一覧',await E("!!document.querySelector('#mcbox .grid')&&!document.querySelector('.fcgrid')"))
         ck('大きい＋のわくはない',await E("!document.querySelector('.fcc.add')&&!document.querySelector('.mcadds')&&$('fab').dataset.a==='chara'"))
-        chip=await E("(()=>{const b=[...document.querySelectorAll('.mctabs [data-k]')].find(b=>b.dataset.k==='c:テストA');return b&&b.querySelector('small').textContent})()")
+        await E("U.mcSel='';renderMain()");await pg.wait_for_timeout(200)   # 24a キャラのタイル（第1階層）
+        chip=await E("(b=>b&&b.querySelector('.tbadge').textContent)(document.querySelector('.mct[data-k=\"c:テストA\"]'))")
         ck('キャラの数にマイコーデも入る',chip=='3',chip)
-        ck('ぜんぶの数',await E("document.querySelector('.mctabs [data-k=\"__all\"] small').textContent")=='5')
-        await pg.click('.mctabs [data-k="c:テストA"]');await pg.wait_for_timeout(300)
+        ck('ぜんぶの数',await E("document.querySelector('.mcall small').textContent")=='5コーデ')
+        await pg.click('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(300)
         n=await E("("+NMS+")('#mcbox .card')")
         ck('テストA：Webフレンドコード＋テストAのマイコーデ',sorted(n)==sorted(['レモンの服','ミントの服','Aのコーデ']),n)
         # ⚙️ の列数がきく
@@ -52,7 +53,7 @@ async def main():
         await E("window.__o=[];window.openMix=o=>window.__o.push(['mix',o&&o.chara]);window.openAdd=o=>{window.__o.push(['add',o&&o.chara,o&&o.series]);if(!o)window.__st=new Error().stack};0")
         await pg.click('#fab');await pg.click('#mixb');await pg.click('#fab');await pg.click('#addqr')
         ck('コーデを作る・画像からたすはテストAに',await E("window.__o")==[['mix','テストA'],['add','テストA','マイコーデ']],[await E("window.__o"),await E("window.__st")])
-        await pg.reload();await pg.wait_for_selector('.card',timeout=120000);await pg.wait_for_timeout(1500)
+        await pg.reload();await pg.wait_for_function("COORDS.length>0&&!document.querySelector('#list .loading')",timeout=120000);await pg.wait_for_timeout(1500)   # 24a マイキャラは キャラのタイルで ひらくことがある（.card を待たない）
         await E("""(q=>{S.added=[...S.added.filter(a=>!isCharaRow(a)&&a.series!=='マイコーデ'),
           {id:'t84s',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-A'),created:1},
           {id:'t84f1',series:'マイキャラ',name:'テストA',coord:'レモンの服',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC-1'),created:2},
@@ -72,7 +73,7 @@ async def main():
         await pg.click('#nch .opt >> nth=0');await pg.click('#nms');await pg.wait_for_timeout(300)
         ck('テストAになった',await E("COORDS.find(c=>c.name==='なしのコーデ').chara")=='テストA')
         await E("closeView()");await pg.wait_for_timeout(300)
-        await pg.click('.mctabs [data-k="c:テストA"]');await pg.wait_for_timeout(300)
+        await pg.click('#mcback');await pg.wait_for_timeout(200);await pg.click('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(300)
         ck('テストAの中に出る','なしのコーデ' in await E("("+NMS+")('#mcbox .card')"))
         # 関連：同じアイテム
         await E("(()=>{const c=COORDS.find(c=>c.name==='Aのコーデ');shown=[c];openView(0)})()");await pg.wait_for_timeout(500)

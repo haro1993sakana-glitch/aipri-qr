@@ -51,6 +51,7 @@ async def main():
         # マイキャラにマイコーデ・検索
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
         ck('マイキャラに上のタブは出ない',await E("!$('seg')"))
+        await pg.click('.mcall');await pg.wait_for_timeout(300)   # 24a キャラのタイル → ［ぜんぶ］
         ck('マイキャラにマイコーデ',await E("!!document.querySelector('#mcbox')&&[...document.querySelectorAll('#mcbox .card:not(:has(.fcb)) .nm')].some(x=>x.textContent.includes('みどり'))"))
         ck('マイキャラの検索バー',await E("!!$('q2')&&$('q2').dataset.k==='chara'"))
         await pg.fill('#q2','レモン');await pg.wait_for_timeout(300)

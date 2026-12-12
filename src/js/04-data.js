@@ -54,7 +54,7 @@ const verseLooseGroup=sec=>(sec||'そのほか')+'・名前なし';
 // 名前のないコーデの絵のかわりの文字（番号なし・名前なしは だん名）
 const phName=c=>c.name||(c.loose?c.group:'');
 function build(){
-  MC_AUTO=null;   // マイキャラのアイコンの自動の絵は作りなおす
+  MC_AUTO=null;OFF_PIC=null;   // マイキャラのアイコンの自動の絵・24a 公式キャラのアイコンの絵は作りなおす
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);FAM=null;FAM_N=-1;
   ITEMS.forEach(it=>{delete it.qa;delete it.qp;delete it.addId;delete it.look;delete it.ch});
   // 追加したQRをコーデに入れる。同じQRを2回入れたときは1つだけ見せる
@@ -280,16 +280,17 @@ const isItemImg=c=>!cardPic(c)&&!lookOf(c);
 // まだ読みこんでいない絵のアイテム（あとで img に入れる）
 const pendingArt=c=>{if(coordImg(c))return null;const it=c.cardArt||c.itemArt;return it&&it.ht?it:null};
 // 12c：外の絵が読めないときは、つぎの候補（店の絵・着画・アイテムの絵）→ さいごは名前、の順に切りかえる（imgNext）
-function picAlts(c,u){const it=c.cardArt||c.itemArt;
+// 24a nofa＝さいごに アイテムの絵を読みにいかない（公式キャラのアイコン：読めなければ うしろの1文字）
+function picAlts(c,u,nofa){const it=c.cardArt||c.itemArt;
   const l=[picUrl(c.myPic),c.img,picUrl(c.cardImg),META.hImg[c.key],META.oImg[c.key],c.cardArt&&THUMB[c.cardArt.id],lookPic(c),c.itemArt&&THUMB[c.itemArt.id]].filter(x=>x&&x!==u&&!/\s/.test(x));
-  const fa=it&&it.ht&&it.ht!==1&&!THUMB[it.id]?` data-fa="${esc(it.id)}" data-fh="${esc(it.ht)}"`:'';
+  const fa=!nofa&&it&&it.ht&&it.ht!==1&&!THUMB[it.id]?` data-fa="${esc(it.id)}" data-fh="${esc(it.ht)}"`:'';
   return ` data-alt="${esc([...new Set(l)].join(' '))}"${fa} data-nm="${esc(phName(c))}" onerror="imgNext(this)"`}
 function imgNext(im){const l=(im.dataset.alt||'').split(' ').filter(Boolean),n=l.shift();im.dataset.alt=l.join(' ');
   if(n){im.src=n;return}
   im.onerror=null;im.removeAttribute('onerror');im.removeAttribute('src');im.style.display='none';
   if(im.dataset.fa){im.dataset.ai=im.dataset.fa;needThumbs(im.dataset.fh);return}
   const p=im.parentNode;if(p&&!p.querySelector(':scope>.ph'))p.insertAdjacentHTML('beforeend',`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(im.dataset.nm||'')}</span>`)}
-function picTag(c,alt){const u=coordImg(c);if(u)return `<img src="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${picAlts(c,u)}>`;
+function picTag(c,alt,nofa){const u=coordImg(c);if(u)return `<img src="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${picAlts(c,u,nofa)}>`;
   const p=pendingArt(c);return p?`<img data-ai="${esc(p.id)}" alt="${esc(alt||'')}" style="display:none" decoding="async">`:''}
 const qrs=c=>[...c.cardQrs,...c.parts];
 const qrCount=c=>qrs(c).filter(hasQr).length;
