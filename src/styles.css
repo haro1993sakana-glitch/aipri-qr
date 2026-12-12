@@ -195,7 +195,7 @@
   .setrow .fbtn{height:44px;padding:0 16px;flex:none}   /* 28b：⚙️ の［ほぞん］（前は 20px で 押しにくかった） */
   .setrow b{font-size:14px}.setrow small{display:block;font-size:11px;color:var(--mute);font-weight:500;margin-top:2px}
   .segs{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--paper);flex:none}
-  .segs button{border:0;border-radius:999px;min-width:44px;height:34px;padding:0 12px;background:none;font-weight:800;font-size:14px;color:var(--ink2)}
+  .segs button{border:0;border-radius:999px;min-width:44px;height:44px;padding:0 12px;background:none;font-weight:800;font-size:14px;color:var(--ink2)}
   .segs button[aria-pressed="true"]{background:var(--accent);color:#fff}
   body.cols-3 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   body.cols-4 .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -217,6 +217,8 @@
   body.dense .grid .sleeve{border-radius:8px}body.dense .grid .card>.nm{font-size:8px}
   body.dense .grid .ph{font-size:7px!important;padding:2px!important}
   .setrow.wrap{flex-wrap:wrap}.setrow.wrap .segs{flex:1 1 100%;justify-content:space-between}.setrow.wrap .segs button{min-width:0;flex:1;padding:0}
+  /* 28c：よこの数（3〜10）は 4つずつ 2だん（1だんに 8つだと 1つ 40px で 押す所が 44px に たりない） */
+  .setrow.wrap .segs{display:grid;grid-template-columns:repeat(4,1fr);border-radius:24px}
   body.notitle .grid{row-gap:8px}
   .qrn.fcb{display:grid;place-items:center;padding:2px 3px;color:var(--accent)}.qrn.fcb svg.i{width:13px;height:13px}
   .vmych svg.i{width:14px;height:14px;margin-right:2px;vertical-align:-2px}.vmych[aria-pressed="false"]{color:var(--accent)}

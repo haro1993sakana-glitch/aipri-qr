@@ -8,7 +8,7 @@ CHROME={'executable_path':'/usr/bin/google-chrome'} if _os.path.exists('/usr/bin
 #     （うしろの色は 親を たどって 重ねる。グラデーションは どの色でも とおること。押せないボタン・うすくした 所は のぞく）
 #  ② かざり：地の 水玉・チェック（html）・ヘッダーの レース・きょう使う の リボン・カードの リボン・＋の きらめき・下のメニューの ハート
 #  ③ 形：カードは 角まる 14px・ミルキーピンクの 枠。タブ・下のメニュー・＋ は 44px 以上のまま。QR が そろった は こい ミドリ。＋の きらめきは 3回で 止まる
-#  28b：⚙️ の［ほぞん］は 44px・えらんだ カードは 外がわに ピンクの 輪（絵の 上でも 見える）
+#  28b・28c：⚙️ の ボタンは ぜんぶ 44px 以上（［ほぞん］・よこの数・カードの名前）・えらんだ カードは 外がわに ピンクの 輪（絵の 上でも 見える）
 #  390×844・タッチあり
 import asyncio,json
 from playwright.async_api import async_playwright
@@ -133,6 +133,8 @@ async def main():
         await chk('設定','#sheet')
         sz=await E("(()=>{const r=$('setexp').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()")
         ck('⚙️ の［ほぞん］は 高さ 44px（前は 20px）',sz[1]>=44 and sz[0]>=44,sz)
+        sm=await E("[...document.querySelectorAll('#sheet button')].map(b=>{const r=b.getBoundingClientRect();return [b.textContent.trim().slice(0,8),Math.round(r.width),Math.round(r.height)]}).filter(x=>x[1]<44||x[2]<44)")
+        ck('28c：⚙️ の ボタンは ぜんぶ 44px 以上（よこの数は 4つずつ 2だん・前は 34px）',not sm,sm)
         await E("closeSheet()");await pg.wait_for_timeout(300)
         await pg.tap('#trtop');await pg.wait_for_timeout(500)
         await chk('ごみ箱','#sheet')
