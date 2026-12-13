@@ -560,7 +560,6 @@
   .board .bimg{display:flex;align-items:center;justify-content:center;background:var(--sleeve);border-radius:16px;box-shadow:0 0 0 1px var(--rule);overflow:hidden;min-height:260px}
   .board .bimg img{width:100%;height:100%;max-height:520px;object-fit:contain}
   .board .qbox .in{padding:4px 4px 3px}
-  .chead.nopic{grid-template-columns:1fr}
   .qpick{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;background:var(--paper);border-radius:var(--r-md);padding:10px;margin-top:8px;border:2px solid transparent}
   .qpick.need{border-color:color-mix(in srgb,var(--accent) 45%,white)}
   .qloc{position:relative}
@@ -1058,6 +1057,14 @@
   .pen svg.i{width:15px;height:15px}
   .qbox .pen.qpen{top:2px;right:2px;width:24px;height:24px}
   .qbox .pen.qpen::before{inset:-10px}
+  /* 29a 絵が ない ときの 左上の わく「＋ 画像」（QR の「＋ QR追加」と 同じ しま） */
+  .picadd{width:100%;aspect-ratio:59/86;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    background:repeating-linear-gradient(45deg,#FBE3EE 0 8px,#FFF1F7 8px 16px);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--accent);font:inherit;font-size:13px;font-weight:800}
+  .picadd svg.i{width:26px;height:26px}
+  .ctitle .edit{margin-left:auto}   /* 29a 名前の ✎ は いつも タイトルの 行の 右はし */
+  .qmoff{text-align:center;margin:8px 0 0}
+  #qmng button{min-height:44px;padding:0 16px;font-size:14px;background:#fff;color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--pink-soft)}
+  #qmng button[aria-pressed="true"]{background:#555;color:#fff;box-shadow:none}
   .picbtns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
   .picbtns>button,.picbtns>label{min-height:48px;border:0;border-radius:var(--r-md);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--sleeve);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink)}
   .picbtns>.ok{background:var(--accent);color:#fff;box-shadow:none}
@@ -1152,7 +1159,7 @@
   .vsh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 0}
   .vsh b{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:900}
   .vsh b svg.i{width:18px;height:18px}.vsh b small{font-size:12px;color:var(--mute);font-weight:700;margin-left:2px}
-  .vsh+.board,.vsh+.qrgrid{margin-top:6px}
+  .vsh+.board,.vsh+.qrgrid{margin-top:12px}   /* 29a QR の ✎（どの QR にも ある）の おせる所が 上の ＋（QR追加）と かさならない すきま */
   .vshb{flex:none;position:relative;width:36px;height:36px;border:0;border-radius:999px;display:grid;place-items:center;background:var(--sleeve);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,white);color:var(--accent)}
   .vshb svg.i{width:18px;height:18px}
   .vshb::after{content:"";position:absolute;inset:-4px}   /* 見た目は 36px、さわれる所は 44px */
@@ -2914,7 +2921,8 @@ function qbox(it,i,isCard){
   if(!hasQr(it))return `<button class="qbox miss" data-add="${esc(it.id)}"><div class="in">${aiTag('width:46%')}${esc(lbl)}<br>QRはまだありません<br><span style="color:var(--accent)">＋ QR追加</span></div></button>`;
   const ng=typeof cur==='number'&&shown[cur]?ngOf(shown[cur],it):'';
   // 18a じぶんで入れた QR は、右上の ✎ で「QR変更・撮り直し」「パーツ名・ラベル編集」「このQRを削除」（QR をおすと いつもどおり大きく）
-  const pen=it.addId?`<span class="pen qpen" role="button" tabindex="0" data-qe="${i}" aria-label="このQRを編集">${ic('pen')}</span>`:'';
+  // 29a QR が ある タイルには いつも ✎（公式の QR は「使えない（商標）」「読めなかった」の 印。ない タイルは「＋ QR追加」）
+  const pen=`<span class="pen qpen" role="button" tabindex="0" data-qe="${i}" aria-label="${it.addId?'このQRを編集':'このQRの印（使えない・読めなかった）'}">${ic('pen')}</span>`;
   return `<button class="qbox ${isCard?'cardq':''} ${ng?'ng ng-'+(ng==='商標'?'tm':'rd'):''}" data-z="${i}">${pen}<div class="in"><img class="q${it.qp?' ph':''}" src="${qrSrc(it)}" alt="${esc(lbl)}のQR">${ng==='商標'?'<span class="ngmark">使用不可</span>':ng?'<span class="ngmark rd">読めなかった</span>':''}
     <div class="lb">${!isCard?aiTag(''):''}<span>${esc(lbl)}</span></div></div></button>`;
 }
@@ -3016,14 +3024,18 @@ function renderView(){
   const ordered=[...qcards.map(it=>[it,true]),...qparts.map(it=>[it,false])];
   const board=()=>{const side=ordered.slice(0,8),rest=ordered.slice(8);const L=[],Rr=[];side.forEach((x,k)=>(k%2?Rr:L).push(x));
     const col=a=>`<div class="bcol">${a.map(([it,isC])=>qbox(it,list.indexOf(it),isC)).join('')}</div>`;
-    return `<div class="board">${col(L)}<div class="bimg"><img src="${esc(look)}" alt="${esc(c.name)}の着画" referrerpolicy="no-referrer">${hasPic?'':picPen}</div>${col(Rr)}</div>`+
+    return `<div class="board">${col(L)}<div class="bimg"><img src="${esc(look)}" alt="${esc(c.name)}の着画" referrerpolicy="no-referrer"></div>${col(Rr)}</div>`+
       (rest.length?`<div class="qrgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${rest.map(([it,isC])=>qbox(it,list.indexOf(it),isC)).join('')}</div>`:'')};
   const plain=()=>`<div class="qrgrid" style="grid-template-columns:repeat(${Math.min(3,list.length)},minmax(0,1fr))">${qcards.map(it=>qbox(it,list.indexOf(it),true)).join('')}${qparts.map(it=>qbox(it,list.indexOf(it),false)).join('')}</div>`;
   const useBoard=!!look&&list.length>0;
   // 18a 画像の ✎（画像変更・画像だけ消す）。画像の下の「画像変更」ボタンはやめた
+  // 29a 左上の カードの絵の わくは いつも 出す。絵が あれば 右上に ✎、なければ わくが「＋画像」。まんなかの 着画（公式の 絵）は 見るだけ（✎ なし）
   const picPen=`<button class="pen picpen" id="vpen" aria-label="画像を編集">${ic('pen')}</button>`;
+  const showPic=useBoard?hasPic:(hasPic||!!lookOf(c)||!!c.itemArt);
+  const picBox=showPic?`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>${picPen}</div>`
+    :`<div class="cimgw"><button class="picadd" id="vpen" aria-label="画像を入れる">${ic('camera')}<span>＋ 画像</span></button></div>`;
   $('view').innerHTML=`<div class="vtop"><button class="back" id="vclose">${ic('back')}もどる</button><div class="vpos">${cur+1} / ${shown.length}</div></div>
-    <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>${picPen}</div>`}
+    <div class="chead">${picBox}
       <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前とキャラをなおす">${ic('pen')}</button></div>
         <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>${c.loose?`<p class="hint loosehint">${c.series==='アイプリバース'?'名前':'番号'}はまだ調べています</p>`:''}${twins.length?`<div class="twins"><p class="hint">QRは「番号なし」のほうにあります</p><div class="twl">${twins.map((x,k)=>`<button class="twin" data-tw="${k}" aria-label="${esc(nameOf(x)||'名前なし')}のQR">${picTag(x,'')}<span class="twq">${ic('qr')}</span></button>`).join('')}</div></div>`:''}
         <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const k=norm(c.chara||''),on=!!k&&(myCharaNames().some(n=>norm(n)===k)||offCharas().some(o=>norm(o.name)===k));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`+(addedIdsOf([c]).length&&!c.parts.some(y=>y.look)?`<button class="vchip vremix" id="vremix">${ic('cards')}きせかえで組み直す</button>`:'')})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>
@@ -3097,9 +3109,16 @@ function openBigPic(c,src,own){
 function picMenu(c){const src=coordImg(c);
   sheet(`<h3>画像</h3>${src?`<div class="bigpic sm"><img src="${esc(src)}" alt=""></div>`:''}<div class="picbtns">${picBtns(c,'pmf')}<button id="pmc">とじる</button></div>`,()=>{
     $('pmc').onclick=closeSheet;bindPicBtns(c,'pmf',src,()=>picMenu(c))})}
-// 18a じぶんで入れた QR の ✎ のメニュー
-function qrMenu(c,it){const row=it&&(S.added||[]).find(a=>a.id===it.addId);if(!row)return;
+// 18a じぶんで入れた QR の ✎ のメニュー。29a 公式の QR は「使えない（商標）」「読めなかった」の 印だけ（消す・かえるは できない）
+function qrMenu(c,it){if(!it)return;const row=it.addId&&(S.added||[]).find(a=>a.id===it.addId);
   const isC=c.cardQrs.includes(it),lbl=isC?cardLabel(it):(it.part?partLabel(it.part):(it.name||'QR'));
+  if(!row){const ng=ngOf(c,it);
+    sheet(`<h3>${esc(lbl)}</h3><div class="qmimg"><img src="${qrSrc(it)}" alt=""></div><p class="hint qmoff">公式の QR です。消したり かえたりは できません。</p>
+      <div class="zng" id="qmng"><button data-ng="商標" aria-pressed="${ng==='商標'}">使えない（商標）</button><button data-ng="読めない" aria-pressed="${ng==='読めない'}">読めなかった</button></div>
+      <div class="picbtns"><button id="qmc">とじる</button></div>`,()=>{
+      $('qmc').onclick=closeSheet;
+      $('qmng').querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>{setNg(c,it,b.dataset.ng);qrMenu(c,it)})});
+    return}
   sheet(`<h3>${esc(lbl)}</h3><div class="qmimg"><img src="${qrSrc(it)}" alt=""></div><div class="picbtns">
     <button class="ok picbtn" id="qmre">${ic('camera')}QR変更・撮り直し</button>
     <button class="picbtn" id="qmlb">${ic('pen')}パーツ名・ラベル編集</button>
@@ -4142,7 +4161,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-13b';
+const APP_VER='2026-12-13c';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

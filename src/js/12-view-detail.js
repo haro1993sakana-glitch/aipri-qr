@@ -31,7 +31,8 @@ function qbox(it,i,isCard){
   if(!hasQr(it))return `<button class="qbox miss" data-add="${esc(it.id)}"><div class="in">${aiTag('width:46%')}${esc(lbl)}<br>QRはまだありません<br><span style="color:var(--accent)">＋ QR追加</span></div></button>`;
   const ng=typeof cur==='number'&&shown[cur]?ngOf(shown[cur],it):'';
   // 18a じぶんで入れた QR は、右上の ✎ で「QR変更・撮り直し」「パーツ名・ラベル編集」「このQRを削除」（QR をおすと いつもどおり大きく）
-  const pen=it.addId?`<span class="pen qpen" role="button" tabindex="0" data-qe="${i}" aria-label="このQRを編集">${ic('pen')}</span>`:'';
+  // 29a QR が ある タイルには いつも ✎（公式の QR は「使えない（商標）」「読めなかった」の 印。ない タイルは「＋ QR追加」）
+  const pen=`<span class="pen qpen" role="button" tabindex="0" data-qe="${i}" aria-label="${it.addId?'このQRを編集':'このQRの印（使えない・読めなかった）'}">${ic('pen')}</span>`;
   return `<button class="qbox ${isCard?'cardq':''} ${ng?'ng ng-'+(ng==='商標'?'tm':'rd'):''}" data-z="${i}">${pen}<div class="in"><img class="q${it.qp?' ph':''}" src="${qrSrc(it)}" alt="${esc(lbl)}のQR">${ng==='商標'?'<span class="ngmark">使用不可</span>':ng?'<span class="ngmark rd">読めなかった</span>':''}
     <div class="lb">${!isCard?aiTag(''):''}<span>${esc(lbl)}</span></div></div></button>`;
 }
@@ -133,14 +134,18 @@ function renderView(){
   const ordered=[...qcards.map(it=>[it,true]),...qparts.map(it=>[it,false])];
   const board=()=>{const side=ordered.slice(0,8),rest=ordered.slice(8);const L=[],Rr=[];side.forEach((x,k)=>(k%2?Rr:L).push(x));
     const col=a=>`<div class="bcol">${a.map(([it,isC])=>qbox(it,list.indexOf(it),isC)).join('')}</div>`;
-    return `<div class="board">${col(L)}<div class="bimg"><img src="${esc(look)}" alt="${esc(c.name)}の着画" referrerpolicy="no-referrer">${hasPic?'':picPen}</div>${col(Rr)}</div>`+
+    return `<div class="board">${col(L)}<div class="bimg"><img src="${esc(look)}" alt="${esc(c.name)}の着画" referrerpolicy="no-referrer"></div>${col(Rr)}</div>`+
       (rest.length?`<div class="qrgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${rest.map(([it,isC])=>qbox(it,list.indexOf(it),isC)).join('')}</div>`:'')};
   const plain=()=>`<div class="qrgrid" style="grid-template-columns:repeat(${Math.min(3,list.length)},minmax(0,1fr))">${qcards.map(it=>qbox(it,list.indexOf(it),true)).join('')}${qparts.map(it=>qbox(it,list.indexOf(it),false)).join('')}</div>`;
   const useBoard=!!look&&list.length>0;
   // 18a 画像の ✎（画像変更・画像だけ消す）。画像の下の「画像変更」ボタンはやめた
+  // 29a 左上の カードの絵の わくは いつも 出す。絵が あれば 右上に ✎、なければ わくが「＋画像」。まんなかの 着画（公式の 絵）は 見るだけ（✎ なし）
   const picPen=`<button class="pen picpen" id="vpen" aria-label="画像を編集">${ic('pen')}</button>`;
+  const showPic=useBoard?hasPic:(hasPic||!!lookOf(c)||!!c.itemArt);
+  const picBox=showPic?`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>${picPen}</div>`
+    :`<div class="cimgw"><button class="picadd" id="vpen" aria-label="画像を入れる">${ic('camera')}<span>＋ 画像</span></button></div>`;
   $('view').innerHTML=`<div class="vtop"><button class="back" id="vclose">${ic('back')}もどる</button><div class="vpos">${cur+1} / ${shown.length}</div></div>
-    <div class="chead ${useBoard&&!hasPic?'nopic':''}">${useBoard&&!hasPic?'':`<div class="cimgw"><div class="cimg ${isItemImg(c)?'item':''}" style="${cvar(c.chara)}">${picTag(c,'')}</div>${picPen}</div>`}
+    <div class="chead">${picBox}
       <div class="cinfo"><div class="ctitle"><span>${nm?esc(nm):'名前なし'}</span><button class="edit" id="vedit" aria-label="名前とキャラをなおす">${ic('pen')}</button></div>
         <div class="meta">${meta.map(([v,ch])=>`<span>${ch?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(v)}</span>`).join('')}</div>${c.loose?`<p class="hint loosehint">${c.series==='アイプリバース'?'名前':'番号'}はまだ調べています</p>`:''}${twins.length?`<div class="twins"><p class="hint">QRは「番号なし」のほうにあります</p><div class="twl">${twins.map((x,k)=>`<button class="twin" data-tw="${k}" aria-label="${esc(nameOf(x)||'名前なし')}のQR">${picTag(x,'')}<span class="twq">${ic('qr')}</span></button>`).join('')}</div></div>`:''}
         <div class="vchips">${mineChips(c)}${c.series==='マイコーデ'?(()=>{const k=norm(c.chara||''),on=!!k&&(myCharaNames().some(n=>norm(n)===k)||offCharas().some(o=>norm(o.name)===k));return `<button class="vchip vmych" id="vmych" aria-pressed="${on}">${ic('me')}${on?esc(c.chara):'マイキャラをえらぶ'}</button>`+(addedIdsOf([c]).length&&!c.parts.some(y=>y.look)?`<button class="vchip vremix" id="vremix">${ic('cards')}きせかえで組み直す</button>`:'')})():''}${canCh(c)&&!c.chance?`<button class="vchip chq" id="vch" aria-pressed="${myCh(c)}">${myCh(c)?ic('check')+'チャンス':'＋チャンス'}</button>`:isCh(c)?'<span class="vchip ch">チャンス</span>':''}${rareLabel(c)?`<span class="vchip">${esc(rareLabel(c))}</span>`:''}${c.attr?`<span class="vchip">${esc(c.attr)}</span>`:''}</div>

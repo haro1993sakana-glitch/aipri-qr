@@ -5,6 +5,8 @@ TMP=_os.environ.get('TMPDIR') or _os.environ.get('TEMP') or '/tmp'
 CHROME={'executable_path':'/usr/bin/google-chrome'} if _os.path.exists('/usr/bin/google-chrome') else {}
 # 18a（2026-12-12b）：画像・じぶんの QR の ✎ メニュー（大きい絵からは カードごと ごみ箱へ しない）・セーブデータのシートのアイコン
 #  マイキャラの見出しの重なり・リストをやめて 下のメニューに「タグ」・マイキャラの上に公式キャラのチップ
+# 29a（2026-12-13c）：✎ の きまりを そろえた。絵・QR が ある タイルには いつも 右上に ✎、ない タイルは「＋」。
+#  左上の カードの絵の わくは いつも 出す（絵が なければ「＋ 画像」）。まんなかの 着画には ✎ なし。公式の QR の ✎ は「使えない・読めなかった」の 印
 import asyncio
 from playwright.async_api import async_playwright
 REAL=open(FIX+'/realrows.json').read()
@@ -67,11 +69,11 @@ async def main():
         ck('大きい絵：画像だけのカードでも カードごと消す ボタンはない',r==[True,True,True],r)
         await E("closeView()")
         # ---- じぶんの QR の ✎：QR変更・撮り直し／パーツ名・ラベル編集／このQRを削除（QR をおすと大きく）
-        await E("""(()=>{const c=COORDS.find(c=>c.series==='おねがいアイプリ'&&qrs(c).length);
-          S.added=[...S.added,{id:'t97q',series:'おねがい',name:nameOf(c),coord:c.name,part:'トップス',chara:'',link:c.key,qr:btoa('T97QR'),photo:'',thumb:'',group:'',ch:false,created:Date.now()}];cacheAdded();build();refresh();
+        await E("""(()=>{const c=COORDS.find(c=>c.series==='ひみつのアイプリ'&&c.key.indexOf(':')<0&&qrs(c).some(x=>!x.addId&&hasQr(x)));
+          S.added=[...S.added,{id:'t97q',series:'ひみつのアイプリ',name:nameOf(c),coord:c.name,part:'トップス',chara:'',link:c.key,qr:btoa('T97QR'),photo:'',thumb:'',group:'',ch:false,created:Date.now()}];cacheAdded();build();refresh();
           shown=[COORD_BY[c.key]];openView(0)})()""");await pg.wait_for_timeout(400)
-        r=await E("(()=>{const ps=[...document.querySelectorAll('#view .qpen')];const it=qrs(shown[cur]).filter(x=>x.addId);return [ps.length,it.length,ps.every(p=>p.closest('.qbox'))]})()")
-        ck('じぶんの QR だけに ✎（公式の QR にはない）',r[0]>=1 and r[0]==r[1] and r[2],r)
+        r=await E("(()=>{const ps=[...document.querySelectorAll('#view .qpen')],bx=[...document.querySelectorAll('#view .qbox:not(.miss)')];const it=qrs(shown[cur]).filter(hasQr);return [ps.length,bx.length,it.length,ps.every(p=>p.closest('.qbox')),qrs(shown[cur]).some(x=>!x.addId&&hasQr(x))]})()")
+        ck('29a：QR が ある タイルには ぜんぶ ✎（公式の QR にも）',r[0]>=2 and r[0]==r[1]==r[2] and r[3] and r[4],r)
         qi=await E("qrs(shown[cur]).findIndex(x=>x.addId==='t97q')")
         await pg.click(f'#view .qbox[data-z="{qi}"] .in');await pg.wait_for_timeout(300)
         ck('QR をおす → 大きく（いつもどおり）',await E("$('zoom').classList.contains('open')&&!$('scrim').classList.contains('open')"))
@@ -95,6 +97,32 @@ async def main():
         ck('このQRを削除 → 確認',await E("document.querySelector('#sheet h3').textContent.includes('このQRを')"))
         await pg.click('#dy');await pg.wait_for_timeout(500)
         ck('QR がごみ箱へ',await E("(S.trashRows||[]).some(a=>a.id==='t97q')&&!S.added.some(a=>a.id==='t97q')"))
+        # 29a 公式の QR の ✎ → 「使えない（商標）」「読めなかった」の 印だけ（消す・かえるは ない）
+        qo=await E("qrs(shown[cur]).findIndex(x=>!x.addId&&hasQr(x))")
+        await pg.click(f'#view .qpen[data-qe="{qo}"]');await pg.wait_for_timeout(300)
+        r=await E("[$('zoom').classList.contains('open'),!!$('qmng'),!$('qmre')&&!$('qmlb')&&!$('qmdel'),($('sheet').querySelector('.qmoff')||{}).textContent||'',Math.min(...[...$('qmng').querySelectorAll('button'),$('qmc')].map(b=>b.getBoundingClientRect().height))]")
+        ck('29a：公式の QR の ✎ → 印だけ（消す・かえる・ラベルは ない）・44px 以上',r[0]==False and r[1] and r[2] and '公式' in r[3] and r[4]>=44,r)
+        await pg.screenshot(path=_os.path.join(TMP,'t97_offqr.png'))
+        await pg.click('#qmng [data-ng="商標"]');await pg.wait_for_timeout(400)
+        r=await E(f"[ngOf(shown[cur],qrs(shown[cur])[{qo}]),$('qmng').querySelector('[data-ng=\"商標\"]').getAttribute('aria-pressed'),!!document.querySelector('#view .qbox[data-z=\"{qo}\"].ng-tm')]")
+        ck('29a：公式の QR に「使えない（商標）」→ コーデ画面の QR も グレー',r==['商標','true',True],r)
+        await pg.click('#qmng [data-ng="商標"]');await pg.wait_for_timeout(300)
+        ck('29a：もう一度で 印が はずれる',await E(f"!ngOf(shown[cur],qrs(shown[cur])[{qo}])"))
+        await E("closeSheet()");await pg.wait_for_timeout(200)
+        await E("closeView()")
+        # 29a カードの絵が ない（着画だけ）コーデ：左上に「＋ 画像」・まんなかの 着画に ✎ は ない
+        r=await E("""(()=>{const c=COORDS.find(c=>lookPic(c)&&qrs(c).length&&!(c.myPic||c.img||c.cardImg||c.cardArt));if(!c)return 'none';shown=[c];openView(0);
+          const a=$('vpen'),b=document.querySelector('#view .bimg');
+          return [a&&a.classList.contains('picadd'),!!a&&!!a.closest('.chead .cimgw'),!!b&&!b.querySelector('.pen'),!!b&&!!b.querySelector('img'),Math.round(a.getBoundingClientRect().height)]})()""")
+        ck('29a：絵が ない コーデは 左上に「＋ 画像」・まんなかの 着画に ✎ は ない',r!='none' and r[0] and r[1] and r[2] and r[3] and r[4]>=44,r)
+        await pg.screenshot(path=_os.path.join(TMP,'t97_nopic.png'))
+        await pg.click('#vpen');await pg.wait_for_timeout(300)
+        ck('29a：「＋ 画像」→ 画像の メニュー',await E("!!$('pmf')&&$('view').classList.contains('open')"))
+        await E("closeSheet()");await pg.wait_for_timeout(200)
+        # 29a カードの絵が ある コーデ：✎ は 左上の 絵の 右上だけ（まんなかの 着画には ない）
+        r=await E("""(()=>{const c=COORDS.find(c=>lookPic(c)&&qrs(c).length&&(c.img||c.cardImg||c.cardArt));if(!c)return 'none';shown=[c];openView(0);
+          const b=document.querySelector('#view .bimg');return [!!document.querySelector('.cimgw .cimg + #vpen'),!!b&&!b.querySelector('.pen'),document.querySelectorAll('#view #vpen').length]})()""")
+        ck('29a：絵が ある コーデは 左上の 絵に ✎・まんなかの 着画には ない',r!='none' and r==[True,True,1],r)
         await E("closeView()")
         # ---- マイキャラ：見出しと1まいめが重ならない・公式キャラのチップ・セーブデータのシートのアイコン
         await E("""(()=>{S.added=[...S.added,{id:'t97s',series:'マイキャラ',name:'テスト97',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-97'),created:1},

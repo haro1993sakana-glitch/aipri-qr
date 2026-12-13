@@ -22,9 +22,16 @@ function openBigPic(c,src,own){
 function picMenu(c){const src=coordImg(c);
   sheet(`<h3>画像</h3>${src?`<div class="bigpic sm"><img src="${esc(src)}" alt=""></div>`:''}<div class="picbtns">${picBtns(c,'pmf')}<button id="pmc">とじる</button></div>`,()=>{
     $('pmc').onclick=closeSheet;bindPicBtns(c,'pmf',src,()=>picMenu(c))})}
-// 18a じぶんで入れた QR の ✎ のメニュー
-function qrMenu(c,it){const row=it&&(S.added||[]).find(a=>a.id===it.addId);if(!row)return;
+// 18a じぶんで入れた QR の ✎ のメニュー。29a 公式の QR は「使えない（商標）」「読めなかった」の 印だけ（消す・かえるは できない）
+function qrMenu(c,it){if(!it)return;const row=it.addId&&(S.added||[]).find(a=>a.id===it.addId);
   const isC=c.cardQrs.includes(it),lbl=isC?cardLabel(it):(it.part?partLabel(it.part):(it.name||'QR'));
+  if(!row){const ng=ngOf(c,it);
+    sheet(`<h3>${esc(lbl)}</h3><div class="qmimg"><img src="${qrSrc(it)}" alt=""></div><p class="hint qmoff">公式の QR です。消したり かえたりは できません。</p>
+      <div class="zng" id="qmng"><button data-ng="商標" aria-pressed="${ng==='商標'}">使えない（商標）</button><button data-ng="読めない" aria-pressed="${ng==='読めない'}">読めなかった</button></div>
+      <div class="picbtns"><button id="qmc">とじる</button></div>`,()=>{
+      $('qmc').onclick=closeSheet;
+      $('qmng').querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>{setNg(c,it,b.dataset.ng);qrMenu(c,it)})});
+    return}
   sheet(`<h3>${esc(lbl)}</h3><div class="qmimg"><img src="${qrSrc(it)}" alt=""></div><div class="picbtns">
     <button class="ok picbtn" id="qmre">${ic('camera')}QR変更・撮り直し</button>
     <button class="picbtn" id="qmlb">${ic('pen')}パーツ名・ラベル編集</button>
