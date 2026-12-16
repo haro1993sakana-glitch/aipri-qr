@@ -57,7 +57,7 @@ function mcAutoIcons(){if(MC_AUTO)return MC_AUTO;const m=new Map(),names=new Set
   return m}
 // 24a マイキャラの画面は2だん：第1階層＝キャラのタイル（マイキャラ・公式キャラ）→ タップで 第2階層＝そのキャラの Webフレンドコード・マイコーデ（図鑑と同じ .grid）
 // U.mcSel：''＝第1階層、'__all'＝ぜんぶ、'c:名前'＝マイキャラ、'o:名前'＝公式キャラ（この端末の aipri5-mcsel。下のメニューの「マイキャラ」をおすと 第1階層）
-// 公式キャラ（おねがい・ひみつ）は 登録のあるキャラを先に（多い順）、0件のキャラは「未登録の公式キャラを見る」に たたむ（着せ替えを足したいときだけ開く）
+// 公式キャラ（おねがい・ひみつ）は 登録のあるキャラを先に（多い順）、0件のキャラは その下に「未登録の公式キャラ」の見出しで いつも出す（30c：前は たたんでいたが、ひらく1タップが おしい）
 const OFF_SERS=['おねがいアイプリ','ひみつのアイプリ'];
 // 公式キャラの一覧（同じ名前は1つ。図鑑で見るときのシリーズは さきに出てきたほう）
 function offCharas(){const seen=new Set(),l=[];
@@ -134,7 +134,6 @@ function renderCharas(el){
     const offShow=fq.length?offL.filter(o=>nameHit(o.name)||offHit.get(o.name)):offL;
     const offHas=offShow.filter(o=>offCnt.get(o.name)).sort((a,b)=>nOf(b)-nOf(a)),offRest=offShow.filter(o=>!offCnt.get(o.name));
     const tile=(k,name,icon,n)=>`<button class="mct" data-k="${esc(k)}" aria-label="${esc(name)}${n===null?'':'（'+n+'）'}">${icon}<b>${esc(name)}</b>${n===null?'':`<small class="tbadge${n?'':' zero'}">${n}</small>`}</button>`;
-    const open=!!fq.length||!!U.mcFold;
     const none=fq.length&&!mineL.length&&!offShow.length;
     el.innerHTML=`<div class="mcl">
       ${all.length?`<button class="mcall" data-k="__all">${ic('cards')}<span>ぜんぶ</span><small>${hits.length}コーデ</small>${ic('next')}</button>`:''}
@@ -142,11 +141,9 @@ function renderCharas(el){
       ${mineL.length?grid2(mineL.map(x=>tile(x.k,x.name,charaChipIcon(x.name,accMap,autoIc.get(x.name)),fq.length?hitN.get(x.name)||0:x.count)).join('')):`<p class="mcnone">${fq.length?'見つかりません':'マイキャラはまだいません。右下の＋から入れられます'}</p>`}
       ${offShow.length?`<h4 class="mcsh">公式キャラ${offHas.length?`<small>${offHas.length}人</small>`:''}</h4>
       ${offHas.length?grid2(offHas.map(o=>tile('o:'+o.name,o.name,offIc(o),nOf(o))).join('')):''}
-      ${offRest.length?(fq.length?'':`<button class="mcfold" id="mcfold" aria-expanded="${open}">${open?'未登録の公式キャラを とじる':`未登録の公式キャラを見る（${offRest.length}人）`}<span class="fic${open?' up':''}">${ic('next')}</span></button>`)+
-        (open?grid2(offRest.map(o=>tile('o:'+o.name,o.name,offIc(o),null)).join('')):''):''}`:''}`}
+      ${offRest.length?`<h4 class="mcsh mcsh-un">未登録の公式キャラ<small>${offRest.length}人</small></h4>`+grid2(offRest.map(o=>tile('o:'+o.name,o.name,offIc(o),null)).join('')):''}`:''}`}
     </div>`;
     el.querySelectorAll('.mcl [data-k]').forEach(b=>b.onclick=()=>{if(Date.now()-(U._noClick||0)<400)return;setSel(b.dataset.k)});   // ピンチの直後の タップは とらない
-    if($('mcfold'))$('mcfold').onclick=()=>{U.mcFold=!U.mcFold;renderMain()};
     MC_ADD={who:'',off:false,top:true,fc:()=>editFc(accs[0]||null,null,'',false),mix:()=>openMix({chara:''}),img:()=>openAdd({series:'マイコーデ',chara:''}),acc:openAccAdd};
     syncFab();return}
   // ---------- 第2階層：えらんだキャラ（または ぜんぶ）の Webフレンドコード・マイコーデ ----------
@@ -157,7 +154,7 @@ function renderCharas(el){
   // （ならべかえの あいだは 図鑑へ行かない＝［図鑑で見る］を出さない）
   const icon=active?`<span class="mcic">${charaChipIcon(active.name,accMap,autoIc.get(active.name))}${acc?`<button class="icbadge" id="mcicb" aria-label="アイコンの画像をえらぶ">${ic('camera')}</button>`:''}</span>`
     :offAct?`<span class="mcic">${offIc(offAct)}</span>`:'';
-  // 30a 第2階層の上に キャラのタブ（よこスクロール）：一覧へ もどらずに となりのキャラへ（使う人の要望「タブがないと選びづらい」）
+  // 30a 第2階層の上に キャラのタブ（30c：1行6つで 折り返して ぜんぶ見える）：一覧へ もどらずに となりのキャラへ（使う人の要望「タブがないと選びづらい」）
   // 出すのは ぜんぶ・マイキャラ・登録のある公式キャラだけ（未登録の公式キャラまで ならべると 長すぎる＝24a の理由）。ならべかえ中・さがし中は出さない
   const offTabs=offL.filter(o=>offCnt.get(o.name)).sort((a,b)=>offCnt.get(b.name)-offCnt.get(a.name));
   const tabL=[...(all.length?[{k:'__all',name:'ぜんぶ',icon:`<span class="svic chtall">${ic('cards')}</span>`}]:[]),
@@ -172,8 +169,7 @@ function renderCharas(el){
 `;
   if(!rows.length)shown=[];
   $('mcback').onclick=()=>setSel('');
-  if($('mctabs')){const tb=$('mctabs'),on=tb.querySelector('[aria-selected="true"]');
-    if(on)tb.scrollLeft=Math.max(0,on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2);   // えらんでいるタブを まんなかへ
+  if($('mctabs')){const tb=$('mctabs');   // 30c 1行6つで 折り返す（よこスクロールしない）
     tb.onclick=e=>{const b=e.target.closest('.chtab');if(!b||b.dataset.k===sel)return;setSel(b.dataset.k)}}
   if($('mcsv'))$('mcsv').onclick=()=>openOneQr(acc.ch,acc.i,acc.ch.save);
   if($('mcdex'))$('mcdex').onclick=()=>goOffChara(offAct.ser,offAct.name);

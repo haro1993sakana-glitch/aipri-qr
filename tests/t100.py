@@ -135,9 +135,10 @@ async def main():
         await pg.click('#fcadd');await pg.wait_for_timeout(250)
         r=await E("[document.querySelector('#sheet .fclock')&&document.querySelector('#sheet .fclock').textContent,!!$('fcw')]")
         ck('Webフレンドコード：キャラは いのり（自動で紐づく）',r[0] and 'いのり' in r[0] and '自動で紐づきます' in r[0] and not r[1],r)
-        await E("window.decodeAllPlus=async im=>[{qr:btoa('T100-FC'),x:.5,y:.5,w:.3,h:.3}]")
-        await pg.set_input_files('#fcp3',FIX+'/mycoord.jpg');await pg.wait_for_function("!!$('fcqrst')&&$('fcqrst').textContent.includes('QRも')",timeout=20000)   # 30a 画像1まい → 切りぬき（QR は うらで読む）
-        await pg.click('#fccok');await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=20000)
+        await E("window.decodeAllPlus=async im=>[{qr:btoa('T100-FC'),x:.5,y:.5,w:.3,h:.3},{qr:btoa('T100-X'),x:.5,y:.9,w:.1,h:.1}]")
+        await pg.set_input_files('#fcp3',FIX+'/mycoord.jpg');await pg.wait_for_function("!!$('fcqrst')&&$('fcqrst').textContent.includes('2こ')",timeout=20000)   # 30a 画像1まい → 切りぬき（QR は うらで読む）
+        await pg.click('#fccok');await pg.wait_for_selector('#sheet .fcqp');await pg.click('#sheet .fcqp');   # 30b QR が 2つ → フレンドコードの QR を えらぶ
+        await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=20000)
         await pg.fill('#fcn','ミントの服');await pg.click('#fcok')
         await pg.wait_for_function("S.added.some(a=>a.qr===btoa('T100-FC'))&&!$('scrim').classList.contains('open')",timeout=20000);await pg.wait_for_timeout(300)
         r=await E("S.added.filter(a=>a.qr===btoa('T100-FC')).map(a=>[a.part,a.coord,a.chara])")

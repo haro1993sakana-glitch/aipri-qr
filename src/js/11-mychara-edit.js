@@ -1,6 +1,6 @@
 // ==== src/js/11-mychara-edit.js：QR を1つ大きく出す・Webフレンドコード・マイキャラの編集（スクショ読みとり・切りぬき） ====
 // ⑭ QRは1つだけ大きく出す（となりのQRをまちがえて読ませないよう、ほかは出さない）
-function openOneQr(ch,i,a){
+function openOneQr(ch,i,a,qrOn){
   dropUndo();const kind=kindOf(a),z=$('zoom');z.classList.add('svmode');
   const who=kind==='fc'?fcWho(a):(ch&&ch.name||'');
   const accs=myCharas(),accMap=new Map(accs.map((x,j)=>[x.name,{ch:x,i:j}]));
@@ -8,13 +8,16 @@ function openOneQr(ch,i,a){
   const fcObj=kind==='fc'?fcCoords().find(x=>x.key==='FC:'+a.id):null;
   // 19a「きょう使う」の中（TZ）：上に何まいめか・下に［前へ］［とじる］［つぎへ］。QR だけ（関連・なおす は出さない）
   const tz=!!TZ&&kind==='fc',pin=kind==='fc'&&!tz?'FC:'+a.id:'';
+  // 30b Webフレンドコードに 画像があれば、おすと 画像だけ（画像に QR が うつっている）。QR を えらんであれば［フレンドコードの QR だけ出す］で 切りかえ。きょう使う の中は QR
+  const img=kind==='fc'&&!!a.thumb&&!tz&&!qrOn;
   z.innerHTML=`${tz?tzCount():''}<div class="svzh">${icon}<div><b>${esc(kind==='fc'?(a.coord||who||''):(ch.name||'マイキャラ'))}</b><small>${kind==='fc'?'Webフレンドコード'+(who?'・'+esc(who):''):'セーブデータ'}</small></div></div>
-    ${kind==='fc'&&a.thumb?`<img class="fczimg${a.qr?'':' only'}" src="${esc(a.thumb)}" alt="Webフレンドコードの画像">`:''}
-    ${a.qr?`<div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>`:'<p class="fcznoqr">QRなし（画像だけ）</p>'}
+    ${img?`<img class="fczimg only" src="${esc(a.thumb)}" alt="Webフレンドコードの画像">`:a.qr?`<div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>`:''}
+    ${img&&a.qr?`<button class="fczsw" id="fczsw">${ic('qr')}フレンドコードの QR だけ出す</button>`:kind==='fc'&&a.thumb&&a.qr&&!tz?`<button class="fczsw" id="fczsw">${ic('cards')}画像にもどる</button>`:''}
     ${tz?tzNav():`<div class="zs">${kind==='fc'?`<button id="zed">${ic('pen')}なおす</button>`:''}${pin?`<button class="zpin" id="zpin" aria-pressed="${isToday(pin)}">${todayBtnIn(isToday(pin))}</button>`:''}<button id="zx">${ic('x')}とじる</button></div>
     ${fcObj?relSectionHtml(fcObj):''}`}`;
   z.classList.add('open');z.scrollTop=0;keepAwake(true);
   if(tz){bindTzNav();return}
+  if($('fczsw'))$('fczsw').onclick=()=>openOneQr(ch,i,a,!qrOn);
   $('zx').onclick=closeZoom;if($('zed'))$('zed').onclick=()=>{closeZoom();editFc(ch,a)};bindTodayBtn($('zpin'),pin);
   z.querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
 }
@@ -30,20 +33,22 @@ function editFc(ch,row,preChara,lockChara){
   const accs=myCharas();
   const fcRows=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(fcWho).filter(Boolean);
   const o={qr:row?row.qr:'',coord:row?(row.coord||''):'',chara:row?(fcWho(row)):(preChara||''),thumb:row?(row.thumb||''):'',
-    crop:null,pick:null,src:null,qrSt:'',pickQ:null};let busy=false,reading=false;
+    crop:null,pick:null,src:null,qrSt:'',pickQ:null,got:[],ask:false};let busy=false,reading=false;
   const whoL=[...new Set([...accs.map(x=>x.name).filter(Boolean),...fcRows,...CHARAS.map(baseChara),...userCharas(),...(o.chara?[o.chara]:[])])];
   const mine=()=>$('scrim').classList.contains('open')&&!!$('sheet').querySelector('[data-fcedit]');
-  const qrLine=()=>o.qrSt==='reading'?`${ic('qr')}QRを読みとり中…（このまま切りぬいて だいじょうぶ）`
-    :o.qrSt==='ok'?`${ic('check')}QRも読みとりました。画像と いっしょに保存します`
-    :o.qrSt==='ng'?(o.qr?`QRは読めませんでした。前のQRを そのまま のこします`:`QRは読めませんでした。画像だけで入れられます`):'';
+  // 30b 画像のまま入れるのが ふつう（おすと 画像だけ）。QR が 2つ以上 うつっているときだけ、このあと「フレンドコードの QR を えらぶ？」と きく
+  const qrLine=()=>o.qrSt==='reading'?`${ic('qr')}QRをしらべています…（このまま切りぬいて だいじょうぶ）`
+    :o.qrSt==='ok'&&o.got.length>1?`${ic('qr')}QRが ${o.got.length}こ あります（このあと きくね）`
+    :o.qrSt?`${ic('check')}画像のまま入れます`:'';
   // 画像をえらんだら：切りぬきへ。QR は うらで読む（読みおわったとき まだ 切りぬき中で 指でうごかしていなければ、QR のまわりに 合わせなおす）
   const pickImg=async f=>{keep();let im;try{im=await readImage(f)}catch(e){toast('画像を開けませんでした');return}
-    o.pick=im;o.src=im;o.pickQ=null;o.qrSt='reading';o.crop=fcCrop(im,null);draw();
+    o.pick=im;o.src=im;o.pickQ=null;o.got=[];o.ask=false;o.qrSt='reading';o.crop=fcCrop(im,null);draw();
     let got=[];try{got=await decodeShot(im)}catch(e){got=[]}
     if(o.pick!==im||!mine())return;
-    const q=got.length?got.slice().sort((p,r)=>r.w*r.h-p.w*p.h)[0]:null;o.pickQ=q;o.qrSt=q?'ok':'ng';
+    o.got=got.slice().sort((p,r)=>(p.y-r.y)||(p.x-r.x));o.qrSt=got.length?'ok':'ng';
+    const q=got.length===1?got[0]:null;o.pickQ=q;   // QR が1つなら そのまわり（フレコの カード）に 合わせて 切りぬきを はじめる
     if(o.crop&&o.crop.im===im){if(q&&!o.crop.moved){o.crop=fcCrop(im,q);draw()}else{const el=$('fcqrst');if(el)el.innerHTML=qrLine()}}
-    else{if(q){o.qr=q.qr;toast('QRも読みとりました')}draw()}};
+    else{if(o.got.length>1)o.ask=true;draw()}};
   const keep=()=>{if(!$('fcn'))return;o.coord=$('fcn').value.trim();if($('fcwx')){const xv=$('fcwx').value.trim();if(xv)o.chara=xv}};
   const draw=()=>{const keepY=$('scrim').classList.contains('open')?$('sheet').scrollTop:0;
     if(o.crop){sheet(`<h3 data-fcedit>画像を切りぬく</h3><div class="svform"><div class="crop fcrop" id="fccrop"><img alt=""></div>
@@ -57,7 +62,16 @@ function editFc(ch,row,preChara,lockChara){
       $('fccc').onclick=()=>{o.crop=null;o.pick=null;o.qrSt='';draw()};
       $('fccok').onclick=()=>{let u='';try{u=cropOut(cr,{w:420,max:42000})}catch(e){u=''}
         if(!u){toast('この画像は入れられませんでした');return}
-        o.thumb=u;if(o.qrSt==='ok'&&o.pickQ)o.qr=o.pickQ.qr;o.crop=null;draw()}});return}
+        o.thumb=u;o.crop=null;if(o.qrSt==='ok'&&o.got.length>1)o.ask=true;draw()}});return}
+    // 30b QR が いくつも うつっている画像（ゆずり など）：フレンドコードの QR だけ すぐ出せるようにするか きく。
+    // 「いいえ」＝画像だけ。「はい」＝その場で どれかを えらぶ（1タップ）。えらんだ QR は 画像の［フレンドコードのQR］ボタンで 出る
+    if(o.ask){sheet(`<h3 data-fcedit>QRが ${o.got.length}こ うつっています</h3>
+        <p class="hint" style="margin:0 0 10px">フレンドコードの QR だけ、すぐ出せるようにする？</p>
+        <button class="wide" id="fcano">${ic('cards')}いいえ（画像だけで入れる）</button>
+        <h4>はい → どれが フレンドコードの QR？</h4>
+        <div class="fcqpick">${o.got.map((q,i)=>`<button class="fcqp" data-q="${i}" aria-label="${i+1}ばんめの QR（${posWord(q)}）"><img src="${locThumb(o.src,q)}" alt=""><span>${posWord(q)}</span></button>`).join('')}</div>`,()=>{
+      $('fcano').onclick=()=>{o.ask=false;o.qr='';draw()};
+      $('sheet').querySelectorAll('.fcqp').forEach(b=>b.onclick=()=>{const q=o.got[+b.dataset.q];if(!q)return;o.qr=q.qr;o.ask=false;draw();toast('フレンドコードの QR を おぼえました')})});return}
     const locked=!!(lockChara&&o.chara&&!row);
     sheet(`<h3 data-fcedit>${row?'Webフレンドコードをなおす':'Webフレンドコード追加'}</h3>
       <div class="fcedit"><label class="fcph big">${o.thumb?`<img src="${esc(o.thumb)}" alt="Webフレンドコードの画像">`:`<span class="ph">${ic('camera')}<br>画像</span>`}<input type="file" accept="image/&#42;" id="fcp" hidden></label>

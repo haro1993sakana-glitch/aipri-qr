@@ -136,9 +136,10 @@ async def main():
         await pg.wait_for_timeout(300)
         ck('マイキャラのタイル（24a）',await E("document.querySelectorAll('.mct[data-k^=\"c:\"]').length")>=1)
         await pg.click('#fab');await pg.click('#fcadd');await pg.wait_for_timeout(200)
-        await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-FC'),x:.5,y:.5,w:.3,h:.3}]")
-        await pg.set_input_files('#fcp3',FIX+'/mycoord.jpg');await pg.wait_for_function("!!$('fcqrst')&&$('fcqrst').textContent.includes('QRも')",timeout=30000)   # 30a 画像1まい → 切りぬき（QR は うらで読む）
-        await pg.click('#fccok');await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=30000)   # 読みおわるまで（4つ同時だと おそい）
+        await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-FC'),x:.5,y:.5,w:.3,h:.3},{qr:btoa('T76-X'),x:.5,y:.9,w:.1,h:.1}]")
+        await pg.set_input_files('#fcp3',FIX+'/mycoord.jpg');await pg.wait_for_function("!!$('fcqrst')&&$('fcqrst').textContent.includes('2こ')",timeout=30000)   # 30a 画像1まい → 切りぬき（QR は うらで読む）
+        await pg.click('#fccok');await pg.wait_for_selector('#sheet .fcqp');await pg.click('#sheet .fcqp');   # 30b QR が 2つ → フレンドコードの QR を えらぶ
+        await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=30000)   # 読みおわるまで（4つ同時だと おそい）
         await pg.fill('#fcn','グミの服');await pg.click('#fcw .opt >> text=いのり');await pg.click('#fcok')
         await pg.wait_for_function("S.added.some(a=>a.qr===btoa('T76-FC'))&&!$('scrim').classList.contains('open')",timeout=30000);await pg.wait_for_timeout(300)   # 4つ同時だと 保存が おそい
         fc=await E("S.added.filter(a=>a.qr===btoa('T76-FC')).map(a=>[a.part,a.coord,a.chara])")
@@ -150,6 +151,8 @@ async def main():
         ck('いのりのタブにコーデ',await E("[...document.querySelectorAll('#mcbox .card:has(.fcb) .nm')].map(x=>x.textContent)")==['グミの服'])
         await pg.screenshot(path='/tmp/t76_mc.png')
         await pg.click('#mcbox .card:has(.fcb) >> nth=-1');await pg.wait_for_timeout(300)
+        ck('30b 画像のある Webフレンドコードは まず 画像だけ',await E("!!document.querySelector('#zoom.open .fczimg.only')&&!document.querySelector('#zoom .holo')"))
+        await pg.click('#fczsw');await pg.wait_for_timeout(300)
         ck('QRは1つだけ',await E("document.querySelectorAll('#zoom.open img[alt=QR]').length")==1)
         ck('Webフレンドコードの名前',await E("document.querySelector('#zoom .svzh small').textContent.startsWith('Webフレンドコード')"))
         await pg.screenshot(path='/tmp/t76_chara.png');await E("closeZoom()")
