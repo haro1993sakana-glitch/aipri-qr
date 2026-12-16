@@ -105,7 +105,7 @@ async def main():
         await E("U.picking=false;U.pick.clear();refresh()");await pg.wait_for_timeout(300)
         # ---- マイキャラ（タイル → ゆめ）
         await pg.tap('#tabs [data-t="chara"]');await pg.wait_for_timeout(500)
-        await E("U.mcSel='';ls.set('aipri5-mcsel','');refresh()");await pg.wait_for_timeout(400)
+        await E("U.mcGrp='mine';U.mcSel='';ls.set('aipri5-mcsel','');refresh()");await pg.wait_for_timeout(400)
         await chk('マイキャラ（キャラのタイル）')
         ck('マイキャラの アイコンは レース（点々の ふち）',await E("getComputedStyle(document.querySelector('.mct .svic')).outlineStyle")=='dotted')
         await pg.tap('.mct[data-k="c:ゆめ"]');await pg.wait_for_timeout(500)

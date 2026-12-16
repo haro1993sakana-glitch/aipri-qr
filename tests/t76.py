@@ -131,6 +131,7 @@ async def main():
         await E("closeSheet()")
         # ① マイキャラ：タブ・Webフレンドコード
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
+        await E("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［マイキャラ］のタブ
         if await E("!document.querySelector('.mct[data-k^=\"c:\"]')"):
             await E("S.added=[...S.added,{id:'t76s',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-A'),created:1},{id:'t76t',series:'マイキャラ',name:'テストB',coord:'',part:'フレコ',chara:'',link:'',qr:btoa('FC-B'),created:2}];build();refresh()")
         await pg.wait_for_timeout(300)
@@ -145,6 +146,7 @@ async def main():
         fc=await E("S.added.filter(a=>a.qr===btoa('T76-FC')).map(a=>[a.part,a.coord,a.chara])")
         ck('Webフレンドコードをたす（公式キャラ）',fc==[['フレコ','グミの服','いのり']],fc)
         # 21a 公式キャラ（いのり）に着せたものは、マイキャラではなく 公式キャラ（数つき）。24a タイルに
+        await E("U.mcGrp='off';ls.set('aipri5-mcgrp','off');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［公式キャラ］のタブ
         oc=await E("(b=>b&&(b.querySelector('.tbadge')||{}).textContent)(document.querySelector('.mct[data-k=\"o:いのり\"]'))")
         ck('公式キャラのタイル（いのり・1）',oc=='1' and await E("!document.querySelector('.mct[data-k=\"c:いのり\"]')"),oc)
         await pg.click('.mct[data-k="o:いのり"]');await pg.wait_for_timeout(200)

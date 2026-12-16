@@ -40,6 +40,7 @@ async def main():
         await pg.fill('#cfa',API);await pg.fill('#cfk','KEY123');await pg.click('#cfok');await pg.wait_for_selector('.card',timeout=60000)
         print('IS_GAS',await pg.evaluate("IS_GAS"))
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(400)
+        await pg.evaluate("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［マイキャラ］のタブ
         print('old save card shown as chara',await pg.evaluate("myCharas().map(c=>[c.name,!!c.save,!!c.fc])"))
         await pg.click('.mct[data-k^="c:"] >> nth=0');await pg.wait_for_timeout(300)   # 24a キャラのタイル → そのキャラ
         await pg.click('#mced');await pg.set_input_files('#mf_fc',FIX+'/fc/yu.png');await pg.wait_for_timeout(1500)
@@ -52,6 +53,7 @@ async def main():
         OFF['v']=True;await ctx.set_offline(True)
         await pg.reload();await pg.wait_for_timeout(800)
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(500)
+        await pg.evaluate("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［マイキャラ］のタブ
         print('offline charas',await pg.evaluate("[...document.querySelectorAll('.mct[data-k^=\"c:\"] b')].map(b=>b.textContent)"));await pg.click('.mct[data-k^="c:"] >> nth=0');await pg.wait_for_timeout(300)   # 24a キャラのタイル → そのキャラ
         print('offline cards',await pg.evaluate("document.querySelectorAll('#mcbox .card:has(.fcb),#svtop:not([hidden])').length"))
         await pg.click('#svtop');await pg.wait_for_timeout(500)

@@ -38,10 +38,10 @@ async def main():
         ck('下のマイコーデ欄はない',await E("!document.querySelector('.mycsec')"))
         ck('図鑑と同じ一覧',await E("!!document.querySelector('#mcbox .grid')&&!document.querySelector('.fcgrid')"))
         ck('大きい＋のわくはない',await E("!document.querySelector('.fcc.add')&&!document.querySelector('.mcadds')&&$('fab').dataset.a==='chara'"))
-        await E("U.mcSel='';renderMain()");await pg.wait_for_timeout(200)   # 24a キャラのタイル（第1階層）
+        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)   # 24a キャラのタイル（第1階層）
         chip=await E("(b=>b&&b.querySelector('.tbadge').textContent)(document.querySelector('.mct[data-k=\"c:テストA\"]'))")
         ck('キャラの数にマイコーデも入る',chip=='3',chip)
-        ck('ぜんぶの数',await E("document.querySelector('.mcall small').textContent")=='5コーデ')
+        ck('ぜんぶの数',await E("(()=>{U.mcSel='__all';renderMain();const t=document.querySelector('.mchead small').textContent;U.mcSel='';renderMain();return t})()")=='5コーデ')
         await pg.click('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(300)
         n=await E("("+NMS+")('#mcbox .card')")
         ck('テストA：Webフレンドコード＋テストAのマイコーデ',sorted(n)==sorted(['レモンの服','ミントの服','Aのコーデ']),n)
@@ -73,7 +73,7 @@ async def main():
         await pg.click('#nch .opt >> nth=0');await pg.click('#nms');await pg.wait_for_timeout(300)
         ck('テストAになった',await E("COORDS.find(c=>c.name==='なしのコーデ').chara")=='テストA')
         await E("closeView()");await pg.wait_for_timeout(300)
-        await pg.click('#mcback');await pg.wait_for_timeout(200);await pg.click('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(300)
+        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200);await pg.click('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(300)
         ck('テストAの中に出る','なしのコーデ' in await E("("+NMS+")('#mcbox .card')"))
         # 関連：同じアイテム
         await E("(()=>{const c=COORDS.find(c=>c.name==='Aのコーデ');shown=[c];openView(0)})()");await pg.wait_for_timeout(500)

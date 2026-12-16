@@ -6,7 +6,8 @@ CHROME={'executable_path':'/usr/bin/google-chrome'} if _os.path.exists('/usr/bin
 # 30a（2026-12-16a）：使う人の感想 3つ
 #  ① 文字を入れる所で iPhone が クレジットカードを すすめる・「あ」と打つと「なあああ」になる
 #     → どのコーデのQR？の 検索欄は 候補だけ 入れかえる（入力欄を 作りなおさない）。placeholder に「カード番号」を書かない。文字の欄は ぜんぶ autocomplete="off"
-#  ② マイキャラは タブがないと えらびづらい → 第2階層の上に キャラのタブ（ぜんぶ・マイキャラ・登録のある公式キャラ）
+#  ② マイキャラは タブがないと えらびづらい → 第2階層の上に キャラのタブ（30c 1行6つで 折り返す・31a 同じ なかまだけ）
+#     31a いちばん上に［すべて｜マイキャラ｜公式キャラ］。下のメニューから来たら すべて
 #  ③ Webフレンドコードは 画像1まいで入れたい → 画像をえらぶ → 切りぬき → 画像のまま保存（QR は 同じ画像から うらで読む・読めなくても 保存できる）。
 #     おすと 画像＋QR（QR なしなら 画像だけ 大きく）
 #  390×844・タッチあり
@@ -28,6 +29,7 @@ SETUP="""(()=>{S.added=[...S.added.filter(a=>!isCharaRow(a)&&a.series!=='マイ�
   {id:'t107s',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-107'),created:1},
   {id:'t107f1',series:'マイキャラ',name:'テストA',coord:'グミの服',part:'フレコ',chara:'いのり',link:'',qr:btoa('FC-I1'),created:2},
   {id:'t107f2',series:'マイキャラ',name:'テストA',coord:'じぶんの服',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC-A1'),created:3},
+  {id:'t107f3',series:'マイキャラ',name:'テストA',coord:'Bの服',part:'フレコ',chara:'テストB',link:'',qr:btoa('FC-B1'),created:3},
   {id:'t107m1',series:'マイコーデ',name:'みつきのコーデ トップス',coord:'みつきのコーデ',part:'トップス',chara:'みつき',link:'',qr:btoa('MY-M'),created:4,group:'マイコーデ'}];
   cacheAdded();build();U.tab='coords';U.ser='マイキャラ';U.mcSel='o:いのり';ls.set('aipri5-mcsel','o:いのり');refresh()})()"""
 TABS="[...document.querySelectorAll('#mctabs .chtab')].map(b=>[b.dataset.k,b.getAttribute('aria-selected')])"
@@ -76,8 +78,7 @@ async def main():
         await E(SETUP);await pg.wait_for_timeout(400)
         t=await E(TABS)
         ks=[x[0] for x in t]
-        ck('タブ：ぜんぶ・マイキャラ（テストA）・登録のある公式キャラ（いのり・みつき）',ks[:2]==['__all','c:テストA'] and 'o:いのり' in ks and 'o:みつき' in ks,ks)
-        ck('未登録の公式キャラは タブに出さない',len(ks)==4,ks)
+        ck('公式キャラの中：タブは 登録のある公式キャラ（いのり・みつき）だけ（未登録・マイキャラ・すべて は出さない）',ks==['o:いのり','o:みつき'],ks)
         ck('えらんでいるのは いのり',[x[0] for x in t if x[1]=='true']==['o:いのり'],t)
         hs=await E("[...document.querySelectorAll('#mctabs .chtab')].map(b=>Math.round(b.getBoundingClientRect().height))")
         ck('タブは 高さ 44px 以上',min(hs)>=44,hs)
@@ -86,20 +87,41 @@ async def main():
         ck('タブは 画面の よこに おさまる',r[0][0]>=0 and r[0][2]<=390.5,r[0])
         ck('30c よこスクロールしない（ぜんぶ 見える）',await E("$('mctabs').scrollWidth<=$('mctabs').clientWidth+1&&[...document.querySelectorAll('#mctabs .chtab')].every(b=>{const x=b.getBoundingClientRect();return x.left>=0&&x.right<=390.5})"))
         await pg.screenshot(path=_os.path.join(TMP,'t107_tabs.png'))
-        await pg.tap('#mctabs .chtab[data-k="c:テストA"]');await pg.wait_for_timeout(400)
-        r=await E("[U.mcSel,document.querySelector('.mchead b').textContent,(document.querySelector('#mctabs [aria-selected=\"true\"]')||{}).dataset]")
-        ck('タブをおすと 一覧へ もどらずに テストA へ',r[0]=='c:テストA' and r[1]=='テストA' and not await E("!!document.querySelector('.mctiles')"),r[:2])
+        await pg.tap('#mctabs .chtab[data-k="o:みつき"]');await pg.wait_for_timeout(400)
+        r=await E("[U.mcSel,document.querySelector('.mchead b').textContent]")
+        ck('タブをおすと 一覧へ もどらずに みつき へ',r==['o:みつき','みつき'] and not await E("!!document.querySelector('.mctiles')"),r)
+        await E("U.mcSel='c:テストA';renderMain()");await pg.wait_for_timeout(300)
+        t=await E(TABS);ck('マイキャラの中：タブは マイキャラ（テストA・テストB）だけ',[x[0] for x in t]==['c:テストA','c:テストB'],t)
+        await pg.tap('#mctabs .chtab[data-k="c:テストB"]');await pg.wait_for_timeout(300)
+        ck('テストB へ',await E("U.mcSel")=='c:テストB')
         sb=await E(BOX+"(document.querySelector('#mctabs [aria-selected=\"true\"]'))")
         ck('えらんだタブは 見えるところに',sb and sb[0]>=0 and sb[2]<=390.5,sb)
-        await pg.tap('#mctabs .chtab[data-k="__all"]');await pg.wait_for_timeout(300)
-        ck('［ぜんぶ］タブ',await E("U.mcSel")=='__all' and await E("document.querySelector('.mchead b').textContent")=='ぜんぶ')
+        r=await E("$('mcback').textContent.trim()");ck('もどるは［‹ マイキャラの一覧へ］',r=='マイキャラの一覧へ',r)
+        # ---- 31a いちばん上の［すべて｜マイキャラ｜公式キャラ］
+        await pg.tap('#mcback');await pg.wait_for_timeout(300)
+        r=await E("[U.mcSel,[...document.querySelectorAll('#mcseg [role=tab]')].map(b=>[b.textContent,b.getAttribute('aria-selected')]),[...document.querySelectorAll('.mct')].map(b=>b.dataset.k)]")
+        ck('もどると マイキャラの タイル（タブは マイキャラ）',r[0]=='' and r[1]==[['すべて','false'],['マイキャラ','true'],['公式キャラ','false']] and r[2]==['c:テストA','c:テストB'],r)
+        hs=await E("[...document.querySelectorAll('#mcseg button')].map(b=>{const x=b.getBoundingClientRect();return [Math.round(x.height),x.left>=0&&x.right<=390.5]})")
+        ck('3つのタブは 44px 以上・画面に入る',all(h[0]>=44 and h[1] for h in hs),hs)
+        await pg.screenshot(path=_os.path.join(TMP,'t107_seg_mine.png'))
+        await pg.tap('#mcseg [data-g="off"]');await pg.wait_for_timeout(300)
+        r=await E("[U.mcSel,[...document.querySelectorAll('.mcsh')].map(h=>h.firstChild.textContent),document.querySelectorAll('.mctiles').length,!!document.querySelector('.mct[data-k=\"c:テストA\"]')]")
+        ck('公式キャラ：登録のある → 未登録 の じゅん（マイキャラは出さない）',r[0]=='' and r[1]==['登録のある公式キャラ','未登録の公式キャラ'] and r[2]==2 and not r[3],r)
+        await pg.tap('#mcseg [data-g="all"]');await pg.wait_for_timeout(300)
+        r=await E("[U.mcSel,document.querySelector('.mchead b').textContent,!!document.querySelector('#mcbox .grid'),!$('mctabs'),!$('mcback'),shown.length]")
+        ck('すべて：Webフレンドコード・マイコーデを 図鑑のように ぜんぶ（キャラのタブ・もどる は出さない）',r[:5]==['__all','すべて',True,True,True] and r[5]==4,r)
+        await pg.screenshot(path=_os.path.join(TMP,'t107_seg_all.png'))
+        await pg.tap('#mcseg [data-g="off"]');await pg.wait_for_timeout(300)
+        await pg.tap('#tabs [data-t="chara"]');await pg.wait_for_timeout(400)
+        ck('下のメニューの マイキャラ → すべて',await E("U.mcSel")=='__all' and await E("document.querySelector('#mcseg [aria-selected=\"true\"]').dataset.g")=='all')
+        await E("U.mcSel='o:いのり';renderMain()");await pg.wait_for_timeout(300)
         await E("U.reorder='mc';renderMain()");await pg.wait_for_timeout(200)
         ck('ならべかえ中は タブを出さない',await E("!$('mctabs')"))
         await E("U.reorder='';renderMain()");await pg.wait_for_timeout(200)
         await pg.fill('#q2','グミ');await pg.wait_for_timeout(300)
         ck('さがし中は タブを出さない',await E("!$('mctabs')"))
         await pg.fill('#q2','');await pg.wait_for_timeout(300)
-        await E("U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
+        await E("U.mcSel='';U.mcGrp='mine';renderMain()");await pg.wait_for_timeout(200)
         ck('第1階層（タイル）には タブを出さない',await E("!$('mctabs')&&!!document.querySelector('.mctiles')"))
         # ================= ③ Webフレンドコードを 画像1まいで =================
         await pg.tap('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(300)

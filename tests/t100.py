@@ -48,8 +48,8 @@ async def main():
         cdp=await ctx.new_cdp_session(pg)
         await E(SETUP);await pg.wait_for_timeout(300)
         # ---- 1. キャラのタイル：マイキャラは テストA だけ（いのり・みつき は 公式キャラのほう）
-        await E("U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
-        tl=await E(TILES)
+        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
+        tl=await E(TILES);await E("U.mcGrp='off';renderMain()");await pg.wait_for_timeout(200);tl+=await E(TILES)   # 31a マイキャラ と 公式キャラ は べつの タブ
         ck('マイキャラは テストA(3) だけ・公式キャラは いのり(3)・みつき(1)',tl[:2]==[[['c:テストA','3']],[['o:いのり','3'],['o:みつき','1']]],tl[:2])
         # ---- 3. いのり をおす → マイキャラの画面のまま しぼる
         await pg.tap('.mct[data-k="o:いのり"]');await pg.wait_for_timeout(300)
@@ -181,12 +181,12 @@ async def main():
         ck('図鑑で見る → おねがい を いのり で しぼる',r[0]=='coords' and r[1]=='おねがいアイプリ' and r[2]==['いのり'] and r[3]>0 and r[4],r)
         await E("clearF(U.f)")
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
-        ck('下のメニューで マイキャラに もどると キャラの一覧（第1階層）',await E("U.mcSel")=='' and await E("!!document.querySelector('.mctiles')"))
+        ck('31a 下のメニューで マイキャラに もどると［すべて］',await E("U.mcSel")=='__all' and await E("!!$('mcseg')"))
         # ---- 12. 前に 上のチップ（c:いのり）を えらんでいた端末は 公式キャラのチップへ
         await E("U.mcSel='c:いのり';ls.set('aipri5-mcsel','c:いのり');renderMain()")
         ck('前の c:いのり → o:いのり',await E("[U.mcSel,JSON.parse(localStorage.getItem('aipri5-mcsel'))]")==['o:いのり','o:いのり'])
         # ---- 13. マイキャラ（テストA）は 今までどおり
-        await pg.tap('#mcback');await pg.wait_for_timeout(300);await pg.tap('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(300)
+        await pg.tap('#mcback');await pg.wait_for_timeout(300);await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200);await pg.tap('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(300)
         n=await E(NMS)
         ck('テストA：自分の Webフレンドコード・じぶんの服・Aのコーデ（いのりのものは入らない）',sorted(n)==sorted(['なまえなし','じぶんの服','Aのコーデ']),n)
         ck('テストA：📷・えんぴつ・セーブデータのQR あり・図鑑で見る なし',await E("!!$('mcicb')&&!!$('mced')&&!$('mcdex')&&!!$('mcsv')"))
@@ -208,6 +208,7 @@ async def main():
         ck('コーデの写真も のこる',await E("S.added.find(a=>a.id==='t100f1').thumb")==th)
         ck('名前をかえても テストB の画面のまま',await E("[U.mcSel,document.querySelector('.mchead b').textContent]")==['c:テストB','テストB'])
         await pg.tap('#mcback');await pg.wait_for_timeout(300)
+        await E("U.mcGrp='off';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)   # 31a ［公式キャラ］のタブ
         ck('タイルの いのりは そのまま 5',await E("document.querySelector('.mct[data-k=\"o:いのり\"] .tbadge').textContent")=='5')
         await pg.tap('.mct[data-k="o:いのり"]');await pg.wait_for_timeout(300)
         # ---- 15. よみこみなおしても いのりのまま

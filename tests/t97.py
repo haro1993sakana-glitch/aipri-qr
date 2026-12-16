@@ -132,11 +132,11 @@ async def main():
         ck('マイキャラの見出しと1まいめが重ならない',r and r[0]<=r[1],r)
         await pg.screenshot(path=_os.path.join(TMP,'t97_mychara.png'))
         # 24a 公式キャラは キャラの一覧（第1階層）の タイル。0件のキャラは「未登録の公式キャラを見る」の中
-        await pg.click('#mcback');await pg.wait_for_timeout(300);await E("U.mcFold=true;renderMain()");await pg.wait_for_timeout(300)
+        await pg.click('#mcback');await pg.wait_for_timeout(300);await E("U.mcGrp='off';U.mcSel='';renderMain()");await pg.wait_for_timeout(300)
         r=await E("[...document.querySelectorAll('.mct[data-k^=\"o:\"]')].map(b=>[b.dataset.k.slice(2),Math.round(b.getBoundingClientRect().height)])")
         nofc=await E("offCharas().length")   # 21a 同じ名前は1つ
         ck('公式キャラのタイル（おねがい・ひみつの ぜんぶ）・44px',len(r)==nofc and len(r)>=15 and all(h>=44 for t,h in r) and r[0][0]=='いのり',[len(r)]+[t for t,h in r])
-        ck('マイキャラのタイルのあとに 公式キャラ',await E("(()=>{const a=document.querySelector('.mct[data-k^=\"c:\"]'),o=document.querySelector('.mct[data-k^=\"o:\"]');return !!a&&!!o&&!!(a.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)})()"))
+        ck('31a 公式キャラの タブには マイキャラを出さない',await E("!document.querySelector('.mct[data-k^=\"c:\"]')"))
         # 21a 公式キャラは マイキャラの画面のまま そのキャラを えらぶ。図鑑へは 上の行の［図鑑で見る ›］
         await E("document.querySelector('.mct[data-k=\"o:ひまり\"]').scrollIntoView({block:'center'})");await pg.wait_for_timeout(200)
         await pg.click('.mct[data-k="o:ひまり"]');await pg.wait_for_timeout(400)

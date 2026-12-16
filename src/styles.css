@@ -1108,6 +1108,10 @@
   /* ［図鑑で見る］は ひかえめ（灰色・本の絵）。左の［‹ キャラ一覧へ］（ピンク）と ならべても ページ送りに見えないように */
   .mcnav .mcdex{flex:none;margin-right:-4px;display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 2px 0 8px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:12.5px;font-weight:700;white-space:nowrap}
   .mcnav .mcdex svg.i{width:15px;height:15px}.mcnav .mcdex svg.i:last-child{width:12px;height:12px;margin-left:-2px}
+  /* 31a マイキャラの いちばん上の［すべて｜マイキャラ｜公式キャラ］（3つ均等・高さ 44px・えらんでいるのは ピンク） */
+  .mcseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 10px;padding:3px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pink-soft)}
+  .mcseg button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--ink2);font-size:14px;font-weight:800;white-space:nowrap}
+  .mcseg button[aria-selected="true"]{background:var(--accent);color:#fff;box-shadow:0 6px 12px -6px rgba(194,45,97,.7)}
   /* 30a→30c 第2階層の キャラのタブ：よこスクロールは 右に長すぎて えらびにくい（使う人の感想）→ 1行 6つで 折り返して ぜんぶ見える。顔のアイコン＋名前の 小さなマス（高さ 60px） */
   .chtabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 2px;margin:2px -4px 6px}
   .chtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:60px;padding:4px 1px;border:0;border-radius:12px;background:transparent;color:var(--ink2);font-size:10.5px;font-weight:800;line-height:1.2}

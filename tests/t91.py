@@ -99,6 +99,7 @@ async def main():
           {id:'t91f1',series:'マイキャラ',name:'テストA',coord:'レモンの服',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC-A'),created:2},
           {id:'t91f2',series:'マイキャラ',name:'テストA',coord:'ももの服',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC-B'),created:3}];build();refresh()})()""")
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(400)
+        await E("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［マイキャラ］のタブ
         await pg.click('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(400)   # 24a キャラのタイル → テストA
         await E("ls.set('aipri5-cols',4);applyView()")
         gb=await E("Math.round(document.querySelector('#list .grid').getBoundingClientRect().bottom)")
@@ -280,9 +281,9 @@ async def main():
         await E("U.reorder='';refresh()")
         # マイキャラが0人：見出しは1行、案内は べつの行、「0コーデ」は出さない（24a キャラのタイルの画面で）
         await E("S.added=S.added.filter(a=>!isCharaRow(a)&&a.series!=='マイコーデ');build();U.tab='coords';U.ser='マイキャラ';refresh()");await pg.wait_for_timeout(400)
-        await E("U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
-        r=await E("(()=>{const h=document.querySelector('#list .mcsh'),n=document.querySelector('#list p.mcnone');return [h.textContent,Math.round(h.getBoundingClientRect().height),!h.querySelector('small')&&!document.querySelector('.mcall'),!!n&&n.getBoundingClientRect().top>=h.getBoundingClientRect().bottom,n&&n.textContent]})()")
-        ck('マイキャラ0人の見出しは1行・案内はべつの行・0コーデ（ぜんぶ）なし',r[0]=='マイキャラ' and r[1]<=30 and r[2] and r[3] and r[4]=='マイキャラはまだいません。右下の＋から入れられます',r)
+        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
+        r=await E("(()=>{const n=document.querySelector('#list p.mcnone');return [!!$('mcseg'),!document.querySelector('.mchead small'),n&&n.textContent]})()")
+        ck('31a マイキャラ0人：［マイキャラ］のタブに 案内だけ（0コーデ なし）',r==[True,True,'マイキャラはまだいません。右下の＋から入れられます'],r)
         await pg.screenshot(path=_os.path.join(TMP,'t91_chara0.png'))
         bad=[n for n,o in OK if not o]
         print('ng',bad)

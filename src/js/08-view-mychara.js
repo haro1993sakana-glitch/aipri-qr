@@ -121,7 +121,14 @@ function renderCharas(el){
     $('mapnew').onclick=()=>{closeSheet();openCharaEdit(null)};$('mapc').onclick=closeSheet;
     $('sheet').querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];closeSheet();if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}})});
   const offIc=o=>charaChipIcon(o.name,noAcc,'',offPicCoord(o.name));
-  // ---------- 第1階層：キャラのタイル ----------
+  // 31a いちばん上に［すべて｜マイキャラ｜公式キャラ］（使う人の要望：ふだんは すべて で 画像を見わたし、キャラごとに 見たいときだけ タブ）。
+  // すべて＝U.mcSel '__all'（下のメニューから来たときも ここ）、マイキャラ・公式キャラ＝U.mcSel '' と U.mcGrp（aipri5-mcgrp）の キャラのタイル
+  const grpOf=k=>String(k).startsWith('o:')?'off':'mine';
+  let grp=U.mcGrp||ls.get('aipri5-mcgrp','');if(grp!=='mine'&&grp!=='off')grp=charaList.length?'mine':'off';
+  const segH=cur=>`<div class="mcseg" id="mcseg" role="tablist" aria-label="マイキャラの 見かた">${[['all','すべて'],['mine','マイキャラ'],['off','公式キャラ']].map(([k,l])=>`<button role="tab" data-g="${k}" aria-selected="${k===cur}">${l}</button>`).join('')}</div>`;
+  const bindSeg=()=>{const sg=$('mcseg');if(!sg)return;sg.onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.getAttribute('aria-selected')==='true')return;const g=b.dataset.g;
+    if(g!=='all'){U.mcGrp=g;ls.set('aipri5-mcgrp',g)}U.mcY=null;U.mcSel=g==='all'?'__all':'';ls.set('aipri5-mcsel',U.mcSel);U.reorder='';renderMain();scrollTo(0,0)}};
+  // ---------- 第1階層：キャラのタイル（マイキャラ か 公式キャラ） ----------
   if(!sel){
     shown=[];U.reorder='';
     const tc=mcTileCols(),grid2=h=>`<div class="mctiles" data-c="${tc}" style="--tc:${tc}">${h}</div>`;
@@ -134,18 +141,18 @@ function renderCharas(el){
     const offShow=fq.length?offL.filter(o=>nameHit(o.name)||offHit.get(o.name)):offL;
     const offHas=offShow.filter(o=>offCnt.get(o.name)).sort((a,b)=>nOf(b)-nOf(a)),offRest=offShow.filter(o=>!offCnt.get(o.name));
     const tile=(k,name,icon,n)=>`<button class="mct" data-k="${esc(k)}" aria-label="${esc(name)}${n===null?'':'（'+n+'）'}">${icon}<b>${esc(name)}</b>${n===null?'':`<small class="tbadge${n?'':' zero'}">${n}</small>`}</button>`;
-    const none=fq.length&&!mineL.length&&!offShow.length;
-    el.innerHTML=`<div class="mcl">
-      ${all.length?`<button class="mcall" data-k="__all">${ic('cards')}<span>ぜんぶ</span><small>${hits.length}コーデ</small>${ic('next')}</button>`:''}
-      ${none?noHit:`<h4 class="mcsh">マイキャラ${mineL.length?`<small>${mineL.length}人</small>`:''}</h4>
-      ${mineL.length?grid2(mineL.map(x=>tile(x.k,x.name,charaChipIcon(x.name,accMap,autoIc.get(x.name)),fq.length?hitN.get(x.name)||0:x.count)).join('')):`<p class="mcnone">${fq.length?'見つかりません':'マイキャラはまだいません。右下の＋から入れられます'}</p>`}
-      ${offShow.length?`<h4 class="mcsh">公式キャラ${offHas.length?`<small>${offHas.length}人</small>`:''}</h4>
-      ${offHas.length?grid2(offHas.map(o=>tile('o:'+o.name,o.name,offIc(o),nOf(o))).join('')):''}
-      ${offRest.length?`<h4 class="mcsh mcsh-un">未登録の公式キャラ<small>${offRest.length}人</small></h4>`+grid2(offRest.map(o=>tile('o:'+o.name,o.name,offIc(o),null)).join('')):''}`:''}`}
-    </div>`;
+    const body=grp==='mine'
+      ?(mineL.length?grid2(mineL.map(x=>tile(x.k,x.name,charaChipIcon(x.name,accMap,autoIc.get(x.name)),fq.length?hitN.get(x.name)||0:x.count)).join(''))
+        :fq.length?noHit:'<p class="mcnone">マイキャラはまだいません。右下の＋から入れられます</p>')
+      :!offShow.length?noHit
+      :`${offHas.length?`<h4 class="mcsh">登録のある公式キャラ<small>${offHas.length}人</small></h4>`+grid2(offHas.map(o=>tile('o:'+o.name,o.name,offIc(o),nOf(o))).join('')):''}
+      ${offRest.length?`<h4 class="mcsh mcsh-un">未登録の公式キャラ<small>${offRest.length}人</small></h4>`+grid2(offRest.map(o=>tile('o:'+o.name,o.name,offIc(o),null)).join('')):''}`;
+    el.innerHTML=`${segH(grp)}<div class="mcl">${body}</div>`;
+    bindSeg();
     el.querySelectorAll('.mcl [data-k]').forEach(b=>b.onclick=()=>{if(Date.now()-(U._noClick||0)<400)return;setSel(b.dataset.k)});   // ピンチの直後の タップは とらない
     MC_ADD={who:'',off:false,top:true,fc:()=>editFc(accs[0]||null,null,'',false),mix:()=>openMix({chara:''}),img:()=>openAdd({series:'マイコーデ',chara:''}),acc:openAccAdd};
     syncFab();return}
+  const isAll=!active&&!offAct;
   // ---------- 第2階層：えらんだキャラ（または ぜんぶ）の Webフレンドコード・マイコーデ ----------
   const rows=(active?all.filter(x=>norm(whoOf(x))===norm(active.name)):offAct?all.filter(x=>offWho(x)===offAct.name):all).filter(hit);
   if(fq.length&&U.reorder)U.reorder='';const ro=U.reorder==='mc';
@@ -157,18 +164,20 @@ function renderCharas(el){
   // 30a 第2階層の上に キャラのタブ（30c：1行6つで 折り返して ぜんぶ見える）：一覧へ もどらずに となりのキャラへ（使う人の要望「タブがないと選びづらい」）
   // 出すのは ぜんぶ・マイキャラ・登録のある公式キャラだけ（未登録の公式キャラまで ならべると 長すぎる＝24a の理由）。ならべかえ中・さがし中は出さない
   const offTabs=offL.filter(o=>offCnt.get(o.name)).sort((a,b)=>offCnt.get(b.name)-offCnt.get(a.name));
-  const tabL=[...(all.length?[{k:'__all',name:'ぜんぶ',icon:`<span class="svic chtall">${ic('cards')}</span>`}]:[]),
-    ...charaList.map(x=>({k:x.k,name:x.name,icon:charaChipIcon(x.name,accMap,autoIc.get(x.name))})),
-    ...offTabs.map(o=>({k:'o:'+o.name,name:o.name,icon:offIc(o)})),
-    ...(offAct&&!offCnt.get(offAct.name)?[{k:'o:'+offAct.name,name:offAct.name,icon:offIc(offAct)}]:[])];
+  // 31a キャラのタブは 同じ なかま（マイキャラ／公式キャラ）だけ。すべて は いちばん上の タブ（すべての 画面では キャラのタブを出さない）
+  const tabL=active?charaList.map(x=>({k:x.k,name:x.name,icon:charaChipIcon(x.name,accMap,autoIc.get(x.name))}))
+    :offAct?[...offTabs.map(o=>({k:'o:'+o.name,name:o.name,icon:offIc(o)})),...(!offCnt.get(offAct.name)?[{k:'o:'+offAct.name,name:offAct.name,icon:offIc(offAct)}]:[])]:[];
   const tabsH=!ro&&!fq.length&&tabL.length>1?`<div class="chtabs" id="mctabs" role="tablist" aria-label="キャラをえらぶ">${tabL.map(t=>`<button class="chtab" role="tab" data-k="${esc(t.k)}" aria-selected="${t.k===sel}">${t.icon}<span>${esc(t.name)}</span></button>`).join('')}</div>`:'';
-  el.innerHTML=`<div class="mcnav"><button class="mcback" id="mcback">${ic('back')}キャラ一覧へ</button>
+  el.innerHTML=isAll?`${segH('all')}<div class="mchead"><b>すべて</b><small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>${fq.length?'':reorderBar('mc',rows.length)}</div>
+    ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:fq.length?noHit:'<p class="mcnone">右下の＋から入れられます</p>'}`
+  :`<div class="mcnav"><button class="mcback" id="mcback">${ic('back')}${active?'マイキャラ':'公式キャラ'}の一覧へ</button>
       ${acc&&acc.ch.save?`<button class="mcsv" id="mcsv" aria-label="セーブデータのQR">${ic('qr')}</button>`:''}${acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}${offAct&&!ro?`<button class="mcdex" id="mcdex">${ic('book')}図鑑で見る${ic('next')}</button>`:''}</div>
     ${tabsH}<div class="mchead">${icon}<b>${esc(active?active.name:offAct?offAct.name:'ぜんぶ')}</b>${offAct&&!offN?'':`<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>`}${fq.length?'':reorderBar('mc',rows.length)}</div>
     ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:offAct&&!offN?'<p class="mcnone">まだ登録がありません。右下の＋から追加できます</p>':fq.length?noHit:'<p class="mcnone">右下の＋から入れられます</p>'}
 `;
   if(!rows.length)shown=[];
-  $('mcback').onclick=()=>setSel('');
+  bindSeg();
+  if($('mcback'))$('mcback').onclick=()=>{const g=grpOf(sel);if(g!==grp){U.mcY=null}U.mcGrp=g;ls.set('aipri5-mcgrp',g);setSel('')};
   if($('mctabs')){const tb=$('mctabs');   // 30c 1行6つで 折り返す（よこスクロールしない）
     tb.onclick=e=>{const b=e.target.closest('.chtab');if(!b||b.dataset.k===sel)return;setSel(b.dataset.k)}}
   if($('mcsv'))$('mcsv').onclick=()=>openOneQr(acc.ch,acc.i,acc.ch.save);
@@ -181,7 +190,7 @@ function renderCharas(el){
   else if(!fq.length)bindLongReorder($('mcbox'),'mc',card=>{const x=shown[+card.dataset.i];if(!x||!x._fc)return false;const r=fcs.find(y=>y.a===x._fc);if(r)editFc(r.ch,r.a);return true});
   // 14a ついかは右下の＋（FAB）から。えらんでいるキャラにつける（21a 公式キャラも同じ）
   const pick=active?active.name:offAct?offAct.name:'';
-  MC_ADD={who:pick,off:!!offAct,fc:()=>active?editFc(acc?acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,pick,!!pick),
+  MC_ADD={who:pick,off:!!offAct,top:isAll,fc:()=>active?editFc(acc?acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,pick,!!pick),
     mix:()=>openMix({chara:pick}),img:()=>openAdd({series:'マイコーデ',chara:pick}),acc:openAccAdd};
   syncFab();   // ＋の よみあげ名（「いのりに追加」）を えらんだキャラに
 }

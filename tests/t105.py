@@ -45,6 +45,7 @@ async def main():
           google.script.run=wrap(null,null)})()""")
         await E(SETUP);await pg.wait_for_timeout(300)
         await pg.tap('#tabs [data-t="chara"]');await pg.wait_for_timeout(400)
+        await E("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［マイキャラ］のタブ
         await pg.tap('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(400)
         async def pinch(cx,cy,a,c,steps=8):
             pts=lambda d:[{'x':cx-d/2,'y':cy,'id':1},{'x':cx+d/2,'y':cy,'id':2}]
