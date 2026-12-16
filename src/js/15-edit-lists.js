@@ -2,7 +2,7 @@
 function pickEvent(l){
   const evs=[...new Set(['クリスマス','ハロウィン','バレンタイン','おしょうがつ','なつ',...Object.values(S.items).map(v=>v.ev).filter(Boolean)])];
   sheet(`<h3>イベントでまとめる<br><span class="hint" style="font-weight:700">えらんだ ${l.length}こ</span></h3><div class="opts" id="evo">${evs.map(e=>`<button class="opt" data-v="${esc(e)}">${esc(e)}</button>`).join('')}<button class="opt" data-v="">イベントを外す</button></div>
-    <input class="field" type="text" id="evn" placeholder="ほかのイベント名" style="margin-top:8px"><div class="row"><button id="evc">とじる</button><button class="ok" id="evok">この名前にする</button></div>`,()=>{
+    <input autocomplete="off" class="field" type="text" id="evn" placeholder="ほかのイベント名" style="margin-top:8px"><div class="row"><button id="evc">とじる</button><button class="ok" id="evok">この名前にする</button></div>`,()=>{
     const set=e=>{l.forEach(c=>setState(c.key,{...st(c.key),ev:e||undefined},true));closeSheet();refresh();toast(e?`${l.length}こを「${e}」にまとめました`:'イベントを外しました')};
     $('evo').onclick=e=>{const b=e.target.closest('.opt');if(b)set(b.dataset.v)};$('evc').onclick=closeSheet;$('evok').onclick=()=>{const v=$('evn').value.trim().replace(/[:：]/g,'');if(v)set(v)}});
 }
@@ -11,7 +11,7 @@ function editTagsMany(l){
   const draw=()=>{const all=[...new Set([...allTags(),...sel])].filter(t=>!sysTag(t));
     sheet(`<h3>タグをつける・外す<br><span class="hint" style="font-weight:700">えらんだ ${l.length}こ</span></h3>${all.length?`<div class="opts" id="tgo">${all.map(t=>{const n=l.filter(c=>cstate(c).tags.includes(t)).length;
         return `<button class="opt" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">#${esc(t)}${n?`<small class="tgn">${n===l.length?'ぜんぶ':n+'こ'}</small>`:''}</button>`}).join('')}</div>`:'<p class="hint">まだタグがありません。下で作ってください。</p>'}
-      <h4>新しいタグ</h4><div class="inline"><input class="field" type="text" id="tgi" placeholder="例：ゆずのお気に入り" aria-label="新しいタグ"><button id="tga">追加</button></div>
+      <h4>新しいタグ</h4><div class="inline"><input autocomplete="off" class="field" type="text" id="tgi" placeholder="例：ゆずのお気に入り" aria-label="新しいタグ"><button id="tga">追加</button></div>
       <p class="hint" style="margin:10px 2px 0">タグをえらんでから、「つける」か「外す」をおしてください。</p>
       <div class="row"><button class="danger" id="tgr" ${sel.length?'':'disabled'}>外す</button><button class="ok" id="tgs" ${sel.length?'':'disabled'}>つける</button></div>`,()=>{
       if($('tgo'))$('tgo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const t=b.dataset.t;sel=sel.includes(t)?sel.filter(x=>x!==t):[...sel,t];draw()};
@@ -31,7 +31,7 @@ function editName(c){
   const orig=c.chara0!==undefined?c.chara0:(c.chara||'');let ch=c.chara||'';
   const mine=c.series==='マイコーデ'?myCharaNames():[];
   const list=[...new Set([...mine,...CHARAS,...(ch&&!CHARAS.includes(baseChara(ch))?[ch]:[])])];
-  const draw=()=>sheet(`<h3>名前・キャラをなおす</h3><input class="field" type="text" id="nmi" value="${esc(nameOf(c))}" aria-label="名前">
+  const draw=()=>sheet(`<h3>名前・キャラをなおす</h3><input autocomplete="off" class="field" type="text" id="nmi" value="${esc(nameOf(c))}" aria-label="名前">
     ${c.name?`<p class="hint">もとの名前：${esc(c.name)}</p>`:''}
     <h4>キャラ</h4><div class="opts" id="nch">${list.map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="${baseChara(ch)===baseChara(x)}">${mine.includes(x)?ic('me'):`<span class="dot" style="${cvar(x)}"></span>`}${esc(x)}</button>`).join('')}
       <button class="opt" data-v="" aria-pressed="${!ch}">キャラなし</button></div>
@@ -49,7 +49,7 @@ function editTags(c){
   const keepSys=cstate(c).tags.filter(sysTag);let sel=cstate(c).tags.filter(t=>!sysTag(t));
   const draw=()=>{const all=[...new Set([...allTags(),...sel])].filter(t=>!sysTag(t));
     sheet(`<h3>タグをつける</h3>${all.length?`<div class="opts" id="tgo">${all.map(t=>`<button class="opt" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">#${esc(t)}</button>`).join('')}</div>`:'<p class="hint">まだタグがありません。下で作ってください。</p>'}
-      <h4>新しいタグ</h4><div class="inline"><input class="field" type="text" id="tgi" placeholder="例：ゆずのお気に入り" aria-label="新しいタグ"><button id="tga">追加</button></div>
+      <h4>新しいタグ</h4><div class="inline"><input autocomplete="off" class="field" type="text" id="tgi" placeholder="例：ゆずのお気に入り" aria-label="新しいタグ"><button id="tga">追加</button></div>
       <div class="row"><button id="tgc">やめる</button><button class="ok" id="tgs">保存する</button></div>`,()=>{
       if($('tgo'))$('tgo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const t=b.dataset.t;sel=sel.includes(t)?sel.filter(x=>x!==t):[...sel,t];draw()};
       const add=()=>{const v=$('tgi').value.trim().replace(/^#/,'');if(v&&!sel.includes(v))sel.push(v);draw()};

@@ -120,7 +120,7 @@ function openMix(opts){opts=opts||{};
   const drawSave=()=>{const ps=BODY_ORDER.filter(s=>m.pick[s]),nq=ps.filter(s=>!m.pick[s].q),edit=!!m.edit&&!m.edit.auto;
     const gone=edit?MIX_SLOTS.filter(s=>m.edit.rows[s]&&!(m.pick[s]&&m.pick[s].q)&&!mixCopy(m.edit.rows[s])):[];
     const rn=v=>edit&&norm(v.trim())!==norm(m.edit.name)?`［上書き保存］で「${esc(m.edit.name)}」の 名前が かわります。のこしたいときは［別名で保存］。`:'';
-    sheet(`<h3>${edit?'組み直したコーデを保存':'コーデを保存'}</h3><input class="field" id="mxn" type="text" value="${esc(m.name)}" placeholder="コーデの名前" aria-label="コーデの名前">
+    sheet(`<h3>${edit?'組み直したコーデを保存':'コーデを保存'}</h3><input autocomplete="off" class="field" id="mxn" type="text" value="${esc(m.name)}" placeholder="コーデの名前" aria-label="コーデの名前">
       ${edit?`<p class="hint mxrn" id="mxrn">${rn(m.name)}</p>`:''}
       <div class="fclock"><span>キャラ：<b>${esc(m.chara||'なし')}</b></span></div>
       <div class="mxsum">${ps.map(s=>`<span class="mxsi${m.pick[s].q?'':' noqr'}"><span class="mixa">${mixVImg(m.pick[s])}</span><small>${s}</small></span>`).join('')}</div>

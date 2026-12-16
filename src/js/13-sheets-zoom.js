@@ -45,7 +45,7 @@ function qrMenu(c,it){if(!it)return;const row=it.addId&&(S.added||[]).find(a=>a.
 function editQrLabel(c,row){let p=pRoot(partBase(row.part)),w=partWho(row.part),sub=(String(partBase(row.part)).match(/[（(](.*)[）)]$/)||[])[1]||'';
   const opts=[...ALL_QP,'アイテム'];
   const draw=()=>sheet(`<h3>パーツ名・ラベル</h3><div class="opts" id="qlo">${opts.map(x=>`<button class="opt" data-v="${x}" aria-pressed="${p===x}">${partLabel(x)}</button>`).join('')}</div>
-    ${['カード','フレコ'].includes(p)?'':`<div class="subnm"><small>よび名</small><input class="field sm" type="text" id="qls" value="${esc(sub)}" placeholder="例：黒・金"></div>`}
+    ${['カード','フレコ'].includes(p)?'':`<div class="subnm"><small>よび名</small><input autocomplete="off" class="field sm" type="text" id="qls" value="${esc(sub)}" placeholder="例：黒・金"></div>`}
     <div class="row"><button id="qlc">やめる</button><button class="ok" id="qlok">保存</button></div>`,()=>{
     $('qlo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if($('qls'))sub=$('qls').value;p=b.dataset.v;draw()};
     $('qlc').onclick=closeSheet;
@@ -90,7 +90,8 @@ function todaySeq(){const out=[];todayItems().forEach(c=>{
   if(c._fc){if(c._fc.qr)out.push({key:c.key,fc:c._fc,ch:c._ch});return}
   qrs(c).forEach((it,i)=>{if(hasQr(it))out.push({key:c.key,c,i})})});return out}
 function openToday(k){const seq=todaySeq();let n=seq.findIndex(s=>s.key===k);
-  if(n<0){const c=todayEntry(k);if(c&&!c._fc){toast('このコーデには QR がまだありません');shown=[c];openView(0)}return}   // QR がなければ コーデ画面（QR追加 できる）
+  if(n<0){const c=todayEntry(k);if(c&&c._fc){openRelKey(c.key);return}   // 30a 画像だけの Webフレンドコード（QR なし）は 画像を出す
+    if(c&&!c._fc){toast('このコーデには QR がまだありません');shown=[c];openView(0)}return}   // QR がなければ コーデ画面（QR追加 できる）
   TZ={seq,at:n};showToday()}
 // QR を出すときは 前のお知らせを けす（ボタンに かさならないように）。はしでは お知らせを出さず 数を ふるわせる（ボタンも おせなくなる）
 function showToday(){const s=TZ.seq[TZ.at];if(!$('toast')._act)$('toast').classList.remove('show');if(s.fc){const l=myCharas();openOneQr(s.ch,Math.max(0,l.indexOf(s.ch)),s.fc)}else openZoom(s.c,s.i,false);$('zoom').classList.add('tz');$('zoom').scrollTop=0}
@@ -159,7 +160,7 @@ function doBulk(a){
 function editSongs(c){
   let sel=songsOf(c);const draw=()=>{const all=[...new Set([...allSongs(),...sel])];
     sheet(`<h3>このコーデの曲</h3>${all.length?`<div class="opts" id="sgo">${all.map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="${sel.includes(x)}">♪${esc(x)}</button>`).join('')}</div>`:''}
-      <input class="field" type="text" id="sgn" placeholder="曲の名前を入れる" style="margin-top:8px"><div class="row"><button id="sgc">やめる</button><button class="ok" id="sgok">保存</button></div>`,()=>{
+      <input autocomplete="off" class="field" type="text" id="sgn" placeholder="曲の名前を入れる" style="margin-top:8px"><div class="row"><button id="sgc">やめる</button><button class="ok" id="sgok">保存</button></div>`,()=>{
       $('sgo')&&($('sgo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const v=b.dataset.v;sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];draw()});
       $('sgn').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().replace(/[:：]/g,'');if(v&&!sel.includes(v)){sel=[...sel,v];draw()}};
       $('sgc').onclick=closeSheet;

@@ -112,7 +112,7 @@ async def main():
         await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':bx[0],'y':bx[1],'id':1}]});await asyncio.sleep(0.8)
         await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(400)
         r=await E("[$('scrim').classList.contains('open')&&document.querySelector('#sheet h3').textContent,$('fcn')&&$('fcn').value]")
-        ck('長おしで Webフレンドコードを なおす',r==['コーデをなおす','グミの服'],r)
+        ck('長おしで Webフレンドコードを なおす',r==['Webフレンドコードをなおす','グミの服'],r)
         await E("closeSheet()");await pg.wait_for_timeout(700)   # 長おしのあとの クリックよけ（U._noClick）が切れるまで
         # ---- 8. きょう使う：Webフレンドコードの QR 拡大の［きょう使う］・マイコーデの コーデ画面の［きょう使う］
         await E("localStorage.removeItem('aipri5-today')")
@@ -136,7 +136,8 @@ async def main():
         r=await E("[document.querySelector('#sheet .fclock')&&document.querySelector('#sheet .fclock').textContent,!!$('fcw')]")
         ck('Webフレンドコード：キャラは いのり（自動で紐づく）',r[0] and 'いのり' in r[0] and '自動で紐づきます' in r[0] and not r[1],r)
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T100-FC'),x:.5,y:.5,w:.3,h:.3}]")
-        await pg.set_input_files('#fcf',FIX+'/mycoord.jpg');await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=20000)
+        await pg.set_input_files('#fcp3',FIX+'/mycoord.jpg');await pg.wait_for_function("!!$('fcqrst')&&$('fcqrst').textContent.includes('QRも')",timeout=20000)   # 30a 画像1まい → 切りぬき（QR は うらで読む）
+        await pg.click('#fccok');await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=20000)
         await pg.fill('#fcn','ミントの服');await pg.click('#fcok')
         await pg.wait_for_function("S.added.some(a=>a.qr===btoa('T100-FC'))&&!$('scrim').classList.contains('open')",timeout=20000);await pg.wait_for_timeout(300)
         r=await E("S.added.filter(a=>a.qr===btoa('T100-FC')).map(a=>[a.part,a.coord,a.chara])")

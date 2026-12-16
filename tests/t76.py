@@ -137,7 +137,8 @@ async def main():
         ck('マイキャラのタイル（24a）',await E("document.querySelectorAll('.mct[data-k^=\"c:\"]').length")>=1)
         await pg.click('#fab');await pg.click('#fcadd');await pg.wait_for_timeout(200)
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-FC'),x:.5,y:.5,w:.3,h:.3}]")
-        await pg.set_input_files('#fcf',FIX+'/mycoord.jpg');await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=30000)   # 読みおわるまで（4つ同時だと おそい）
+        await pg.set_input_files('#fcp3',FIX+'/mycoord.jpg');await pg.wait_for_function("!!$('fcqrst')&&$('fcqrst').textContent.includes('QRも')",timeout=30000)   # 30a 画像1まい → 切りぬき（QR は うらで読む）
+        await pg.click('#fccok');await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=30000)   # 読みおわるまで（4つ同時だと おそい）
         await pg.fill('#fcn','グミの服');await pg.click('#fcw .opt >> text=いのり');await pg.click('#fcok')
         await pg.wait_for_function("S.added.some(a=>a.qr===btoa('T76-FC'))&&!$('scrim').classList.contains('open')",timeout=30000);await pg.wait_for_timeout(300)   # 4つ同時だと 保存が おそい
         fc=await E("S.added.filter(a=>a.qr===btoa('T76-FC')).map(a=>[a.part,a.coord,a.chara])")

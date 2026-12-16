@@ -27,6 +27,9 @@ function openAdd(ctx){
     if(empty.length===1&&left.length===1)empty[0].part=left[0];
     else if(empty.length===1&&!left.length&&t&&!t.cardQrs.length&&t.key.indexOf(':')<0&&!used.includes('カード'))empty[0].part='カード'};
   let busy=false,cq='',reading=false,readStep='',qrImg=null;
+  // 30a どのコーデのQR？の候補：文字を打つたびに シートぜんたいを作りなおすと、日本語の変換中の文字が こわれていた（「あ」→「なあああ」）。候補のところだけ 入れかえる
+  const candHtml=()=>{const w=cq.trim();if(!w)return '';const cands=COORDS.filter(x=>!x.loose&&(x.name+x.chara+(x.key.indexOf(':')<0?x.key:'')).includes(w)).slice(0,30);
+    return cands.length?`<div class="clist">${cands.map(x=>`<button class="citem" data-id="${esc(x.key)}" aria-pressed="${o.link===x.key}">${picTag(x,'')||'<span></span>'}<span>${esc(x.name)}<br><small style="color:var(--mute)">${esc(x.series)} ${esc(x.group)}・${esc(x.chara)}</small></span></button>`).join('')}</div>`:''};
   // 16a シートの中の知らせ（.ocrnote）：note＝{t,row}（row＝セーブカードの行 →［マイキャラで見る］）。noJs＝QR を読む部品（jsQR）がない →［もう一度］
   let note=null,noJs=false;
   // 入れかけの名前を o に写す（描きなおす前に。読みとりのあとや 部品の知らせで描きなおすときも、入れた名前を消さない）
@@ -53,7 +56,6 @@ function openAdd(ctx){
     return null};
   const draw=()=>{
     const chs=CHARA_BY[o.series]||[];
-    const cands=!c&&cq.trim()?COORDS.filter(x=>!x.loose&&(x.name+x.chara+(x.key.indexOf(':')<0?x.key:'')).includes(cq.trim())).slice(0,30):[];
     const linked=!c&&o.link&&COORD_BY[linkKey(o.link)];
     const t=tgt(),opts=isMy()?[...ALL_QP,'アイテム']:ALL_QP;
     const left=o.qrs.filter(q=>!q.part).length;
@@ -74,29 +76,28 @@ function openAdd(ctx){
         <div class="qloc">${q.loc?`<img src="${q.loc}" alt="画像の${esc(q.pos||'')}のQR">`:''}<span class="qno">${i+1}</span></div>
         <div><b class="qpos">${i+1}. ${esc(q.pos||'')}${q.pos?'の':''}QR</b>
         ${item?`<div style="font-size:13px;margin-top:4px">${esc(partLabel(q.part))}につけます</div>`:`${q.lab&&partBase(q.lab)==='フレコ'?`<div class="hint" style="margin:2px 0 4px">${esc(partWho(q.lab))}のWebフレンドコードと同じQR</div>`:''}<div class="opts" data-i="${i}">${[...opts,...(q.part&&!opts.includes(pRoot(partBase(q.part)))?[pRoot(partBase(q.part))]:[])].map(p=>`<button class="opt" data-v="${p}" aria-pressed="${pRoot(partBase(q.part))===p}">${partLabel(p)}</button>`).join('')}</div>
-        ${q.part&&!['カード','フレコ'].includes(partBase(q.part))?`<div class="subnm"><small>よび名</small><input class="field sm" type="text" data-sub="${i}" value="${esc((String(q.part).match(/[（(](.*)[）)]$/)||[])[1]||'')}" placeholder="例：黒・金"></div>`:''}
+        ${q.part&&!['カード','フレコ'].includes(partBase(q.part))?`<div class="subnm"><small>よび名</small><input autocomplete="off" class="field sm" type="text" data-sub="${i}" value="${esc((String(q.part).match(/[（(](.*)[）)]$/)||[])[1]||'')}" placeholder="例：黒・金"></div>`:''}
         ${(()=>{const w=whoOpts(q);if(!w||(!w.l.length&&partBase(q.part)==='フレコ'))return '';const cur=partWho(q.part);
           return `<div class="who"><small>${esc(w.ttl)}</small><div class="opts" data-w="${i}">${[['',w.none],...w.l.map(x=>[x,x])].map(([v,l])=>`<button class="opt sm" data-v="${esc(v)}" aria-pressed="${cur===v}">${esc(l)}</button>`).join('')}</div></div>`})()}`}
         <button class="x" data-rm="${i}">このQRは入れない</button></div></div>`).join('')}
       ${o.qrs.length&&!tap?`${qrImg&&!item?`<button class="x" id="atagain" style="display:block;margin:2px auto 4px">読めなかったQRがある（画像をタップしてえらぶ）</button>`:''}<button class="wide pick ghostpick">${ic('camera')}${reading?'読みとり中…<span id="areadstep"></span>':'ほかの画像も読む'}<input type="file" accept="image/&#42;" id="afile" ${reading?'disabled':''}></button>`:''}
       ${needCh()?`<label class="chk"><input type="checkbox" id="ach2" ${o.ch?'checked':''}>フレンドカードに「チャンス」マークがある</label>`:''}
       ${!c&&!item&&!linked?`<div class="mytog"><button class="opt" id="amy" aria-pressed="${isMy()}">${isMy()?ic('check')+'マイコーデとして保存する':'じぶんで組み合わせた「マイコーデ」として保存'}</button></div>`:''}
-      ${isMy()&&!c?`<h4>マイコーデの名前</h4><input class="field" type="text" id="aco" value="${esc(o.coord)}" placeholder="例：ゆずりの黒ドレス">
+      ${isMy()&&!c?`<h4>マイコーデの名前</h4><input autocomplete="off" class="field" type="text" id="aco" value="${esc(o.coord)}" placeholder="例：ゆずりの黒ドレス">
 ${ctx.chara?charaLock(ctx.chara):''}`:''}
       ${isMy()?'':c||item?'':linked?`<h4>つなげるコーデ</h4><div class="addbox linked">${picTag(linked,'')||'<span></span>'}<div><b>${esc(linked.name)}</b><p class="hint" style="margin:2px 0 0">${esc(linked.series)} ${esc(linked.group)}・${esc(linked.chara)}</p></div><button class="x" id="aunlink">かえる</button></div>`
-        :`<h4>どのコーデのQR？</h4><input class="field" type="search" id="acq" placeholder="コーデ名・キャラ・カード番号で探す" value="${esc(cq)}" autocomplete="off">
-        ${cands.length?`<div class="clist">${cands.map(x=>`<button class="citem" data-id="${esc(x.key)}" aria-pressed="${o.link===x.key}">${picTag(x,'')||'<span></span>'}<span>${esc(x.name)}<br><small style="color:var(--mute)">${esc(x.series)} ${esc(x.group)}・${esc(x.chara)}</small></span></button>`).join('')}</div>`
-          :''}
-        <h4>コーデの名前</h4><input class="field" type="text" id="aco" value="${esc(o.coord)}" placeholder="例：ラブエレメンツみゃむ">
+        :`<h4>どのコーデのQR？</h4><input class="field" type="search" id="acq" placeholder="コーデ名・キャラ・番号でさがす" value="${esc(cq)}" autocomplete="off">
+        <div id="acands">${candHtml()}</div>
+        <h4>コーデの名前</h4><input autocomplete="off" class="field" type="text" id="aco" value="${esc(o.coord)}" placeholder="例：ラブエレメンツみゃむ">
         <h4>シリーズ</h4><div class="opts" id="aser">${ADD_SERIES.map(s=>`<button class="opt" data-v="${s}" aria-pressed="${o.series===s}">${s}</button>`).join('')}</div>
         <h4>キャラ</h4><div class="opts" id="ach">${[...new Set([...chs,...userCharas(),...(o.chara?[o.chara]:[])])].map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="${o.chara===x}"><span class="dot" style="${cvar(x)}"></span>${esc(x)}</button>`).join('')}</div>
-        <input class="field sm" type="text" id="achx" placeholder="ほかのキャラ（なまえを入れる）" style="margin-top:6px">`}
+        <input autocomplete="off" class="field sm" type="text" id="achx" placeholder="ほかのキャラ（なまえを入れる）" style="margin-top:6px">`}
       ${item?'':`<details class="more" ${o.thumbFrom==='card'||(!o.qrs.length&&!c)?'open':''}><summary>くわしく</summary>
         ${qrImg&&o.qrs.length?`<label class="chk" style="background:var(--paper)"><input type="checkbox" id="alook" ${o.thumbFrom==='qr'?'checked':''}>この画像を、一覧とコーデ画面の絵にする</label>`:''}
         ${o.thumb&&o.thumbFrom==='card'?`<div class="addbox" style="margin-top:10px"><img src="${o.thumb}" alt="えらんだ絵" style="image-rendering:auto;object-fit:contain"><div><b>画像を入れました</b></div></div>`:''}
         <button class="wide pick" style="background:var(--paper);color:var(--ink)">${ic('cards')}${o.thumbFrom==='card'?'画像をえらびなおす':'カードの表・着画の写真をえらぶ'}<input type="file" accept="image/&#42;" id="afile2"></button>
         ${c||linked||isMy()?'':`<h4>入れる場所</h4><div class="opts" id="agrp">${ADD_GROUPS.map(g=>`<button class="opt" data-v="${g}" aria-pressed="${(o.group||'じぶんで追加')===g}">${g}</button>`).join('')}</div>`}
-        <h4>よび名</h4><input class="field" type="text" id="anm" value="${esc(o.name)}" placeholder="空ならコーデの名前になります"></details>`}
+        <h4>よび名</h4><input autocomplete="off" class="field" type="text" id="anm" value="${esc(o.name)}" placeholder="空ならコーデの名前になります"></details>`}
       <div class="row"><button id="acc">やめる</button><button class="ok" id="aok" ${(o.qrs.length||o.thumb)&&!busy&&!reading?'':'disabled style="opacity:.4"'}>${busy?'保存中…':o.qrs.length>1?o.qrs.length+'こ保存':'保存'}</button></div>`,()=>{
       const addFound=(im,got,where)=>{
           let dup=0,add=0;const fresh=[];
@@ -170,9 +171,9 @@ ${ctx.chara?charaLock(ctx.chara):''}`:''}
       $('sheet').querySelectorAll('[data-sub]').forEach(el=>el.onchange=()=>{const q=o.qrs[+el.dataset.sub];const v=el.value.trim().replace(/[（）()]/g,'');q.part=pRoot(q.part)+(v?'（'+v+'）':'')});
       $('sheet').querySelectorAll('.qpick .opts[data-w]').forEach(g=>g.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();const q=o.qrs[+g.dataset.w];q.part=partBase(q.part)+(b.dataset.v?':'+b.dataset.v:'');q.auto=false;draw()});
       $('sheet').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{keep();o.qrs.splice(+b.dataset.rm,1);note=null;if(!o.qrs.length&&o.thumbFrom==='qr'){o.thumb='';o.thumbFrom='';qrImg=null}draw()});
-      if($('acq'))$('acq').oninput=e=>{keep();cq=e.target.value;const pos=e.target.selectionStart;draw();const el=$('acq');el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}};
-      $('sheet').querySelectorAll('.citem').forEach(b=>b.onclick=()=>{keep();const x=COORD_BY[b.dataset.id];if(!x)return;
-        if(o.link===x.key)o.link='';else{o.link=x.key;o.series=SER_OF[x.series]||'そのほか';if(!o.coord)o.coord=x.name;o.chara=baseChara(x.chara)}cq='';draw()});
+      if($('acq'))$('acq').oninput=e=>{cq=e.target.value;$('acands').innerHTML=candHtml()};
+      if($('acands'))$('acands').onclick=e=>{const b=e.target.closest('.citem');if(!b)return;keep();const x=COORD_BY[b.dataset.id];if(!x)return;
+        if(o.link===x.key)o.link='';else{o.link=x.key;o.series=SER_OF[x.series]||'そのほか';if(!o.coord)o.coord=x.name;o.chara=baseChara(x.chara)}cq='';draw()};
       if($('aser'))$('aser').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();o.series=b.dataset.v;draw()};
       if($('agrp'))$('agrp').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();o.group=b.dataset.v==='じぶんで追加'?'':b.dataset.v;draw()};
       if($('achx'))$('achx').oninput=e=>{const v=e.target.value.trim();if(v){o.chara=v;$('sheet').querySelectorAll('#ach .opt').forEach(b=>b.setAttribute('aria-pressed','false'))}};

@@ -9,7 +9,8 @@ function openOneQr(ch,i,a){
   // 19a「きょう使う」の中（TZ）：上に何まいめか・下に［前へ］［とじる］［つぎへ］。QR だけ（関連・なおす は出さない）
   const tz=!!TZ&&kind==='fc',pin=kind==='fc'&&!tz?'FC:'+a.id:'';
   z.innerHTML=`${tz?tzCount():''}<div class="svzh">${icon}<div><b>${esc(kind==='fc'?(a.coord||who||''):(ch.name||'マイキャラ'))}</b><small>${kind==='fc'?'Webフレンドコード'+(who?'・'+esc(who):''):'セーブデータ'}</small></div></div>
-    <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>
+    ${kind==='fc'&&a.thumb?`<img class="fczimg${a.qr?'':' only'}" src="${esc(a.thumb)}" alt="Webフレンドコードの画像">`:''}
+    ${a.qr?`<div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>`:'<p class="fcznoqr">QRなし（画像だけ）</p>'}
     ${tz?tzNav():`<div class="zs">${kind==='fc'?`<button id="zed">${ic('pen')}なおす</button>`:''}${pin?`<button class="zpin" id="zpin" aria-pressed="${isToday(pin)}">${todayBtnIn(isToday(pin))}</button>`:''}<button id="zx">${ic('x')}とじる</button></div>
     ${fcObj?relSectionHtml(fcObj):''}`}`;
   z.classList.add('open');z.scrollTop=0;keepAwake(true);
@@ -18,38 +19,75 @@ function openOneQr(ch,i,a){
   z.querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
 }
 // Webフレンドコードをたす・なおす：名前（コーデ）と、キャラ（選択中のキャラがあれば自動紐づけ）
+// 30a 画像1まいで入れる（使う人の要望）：Webフレンドコードの画像をえらぶ → 切りぬく → その画像のまま保存。
+// QR は 同じ画像から うらで自動で読む（読めたら いっしょに保存・読めなくても 画像だけで保存できる）。前の「写真」と「QRのスクショ」を べつべつに えらぶ形は やめた
+function fcCrop(im,q){const S0=280,R=4/3,Sh=S0*R,W=im.naturalWidth,H=im.naturalHeight,base=Math.max(S0/W,Sh/H);
+  if(!q)return {im,S:S0,R,base,z:1,x:0,y:0};
+  // フレコのカードは QR の上に キャラの絵。QR の 2.6こ分 上から QR の下までが 入るように
+  const cy=(q.y-q.h*0.95)*H,z=Math.min(4,Math.max(1,Sh/(q.h*H*3.4*base))),s=base*z;
+  return {im,S:S0,R,base,z,x:(W/2-q.x*W)*s,y:(H/2-cy)*s}}
 function editFc(ch,row,preChara,lockChara){
   const accs=myCharas();
   const fcRows=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(fcWho).filter(Boolean);
-  const o={qr:row?row.qr:'',coord:row?(row.coord||''):'',chara:row?(fcWho(row)):(preChara||''),thumb:row?(row.thumb||''):''};let busy=false,reading=false;
+  const o={qr:row?row.qr:'',coord:row?(row.coord||''):'',chara:row?(fcWho(row)):(preChara||''),thumb:row?(row.thumb||''):'',
+    crop:null,pick:null,src:null,qrSt:'',pickQ:null};let busy=false,reading=false;
   const whoL=[...new Set([...accs.map(x=>x.name).filter(Boolean),...fcRows,...CHARAS.map(baseChara),...userCharas(),...(o.chara?[o.chara]:[])])];
+  const mine=()=>$('scrim').classList.contains('open')&&!!$('sheet').querySelector('[data-fcedit]');
+  const qrLine=()=>o.qrSt==='reading'?`${ic('qr')}QRを読みとり中…（このまま切りぬいて だいじょうぶ）`
+    :o.qrSt==='ok'?`${ic('check')}QRも読みとりました。画像と いっしょに保存します`
+    :o.qrSt==='ng'?(o.qr?`QRは読めませんでした。前のQRを そのまま のこします`:`QRは読めませんでした。画像だけで入れられます`):'';
+  // 画像をえらんだら：切りぬきへ。QR は うらで読む（読みおわったとき まだ 切りぬき中で 指でうごかしていなければ、QR のまわりに 合わせなおす）
+  const pickImg=async f=>{keep();let im;try{im=await readImage(f)}catch(e){toast('画像を開けませんでした');return}
+    o.pick=im;o.src=im;o.pickQ=null;o.qrSt='reading';o.crop=fcCrop(im,null);draw();
+    let got=[];try{got=await decodeShot(im)}catch(e){got=[]}
+    if(o.pick!==im||!mine())return;
+    const q=got.length?got.slice().sort((p,r)=>r.w*r.h-p.w*p.h)[0]:null;o.pickQ=q;o.qrSt=q?'ok':'ng';
+    if(o.crop&&o.crop.im===im){if(q&&!o.crop.moved){o.crop=fcCrop(im,q);draw()}else{const el=$('fcqrst');if(el)el.innerHTML=qrLine()}}
+    else{if(q){o.qr=q.qr;toast('QRも読みとりました')}draw()}};
+  const keep=()=>{if(!$('fcn'))return;o.coord=$('fcn').value.trim();if($('fcwx')){const xv=$('fcwx').value.trim();if(xv)o.chara=xv}};
   const draw=()=>{const keepY=$('scrim').classList.contains('open')?$('sheet').scrollTop:0;
+    if(o.crop){sheet(`<h3 data-fcedit>画像を切りぬく</h3><div class="svform"><div class="crop fcrop" id="fccrop"><img alt=""></div>
+        <input type="range" id="fczoom" min="1" max="4" step="0.01" value="${o.crop.z}" aria-label="画像の大きさ">
+        <p class="hint" style="margin:0;text-align:center">ドラッグで位置、バー（2本指）で大きさを合わせてね</p>
+        <p class="fcqrst" id="fcqrst">${qrLine()}</p></div>
+      <div class="row"><button id="fccc">やめる</button><button class="ok" id="fccok">この画像にする</button></div>`,()=>{
+      const cr=o.crop,box=$('fccrop'),zoomTo=bindCrop(box,cr);
+      box.addEventListener('pointerdown',()=>{cr.moved=true});
+      $('fczoom').oninput=e=>{cr.moved=true;zoomTo(+e.target.value)};
+      $('fccc').onclick=()=>{o.crop=null;o.pick=null;o.qrSt='';draw()};
+      $('fccok').onclick=()=>{let u='';try{u=cropOut(cr,{w:420,max:42000})}catch(e){u=''}
+        if(!u){toast('この画像は入れられませんでした');return}
+        o.thumb=u;if(o.qrSt==='ok'&&o.pickQ)o.qr=o.pickQ.qr;o.crop=null;draw()}});return}
     const locked=!!(lockChara&&o.chara&&!row);
-    sheet(`<h3>${row?'コーデをなおす':'コーデ追加'}</h3>
-      <div class="fcedit"><label class="fcph big">${o.thumb?`<img src="${esc(o.thumb)}" alt="">`:`<span class="ph">${ic('camera')}<br>コーデの写真</span>`}<input type="file" accept="image/&#42;" id="fcp" hidden></label>
-        <div class="fcqr">${o.qr?`<img src="${charaQrUrl(o.qr)}" alt="QR">`:'<span class="ph">QRまだ</span>'}</div></div>
-      <button class="wide pick ${o.qr?'ghostpick':'pink'}">${ic('qr')}${reading?'読みとり中…':o.qr?'Webフレンドコードをえらびなおす':'Webフレンドコードのスクショを読む'}<input type="file" accept="image/&#42;" id="fcf" ${reading?'disabled':''}></button>
-      <h4>コーデのなまえ</h4><input class="field" id="fcn" type="text" value="${esc(o.coord)}" placeholder="例：フレッシュレモンピンク">
+    sheet(`<h3 data-fcedit>${row?'Webフレンドコードをなおす':'Webフレンドコード追加'}</h3>
+      <div class="fcedit"><label class="fcph big">${o.thumb?`<img src="${esc(o.thumb)}" alt="Webフレンドコードの画像">`:`<span class="ph">${ic('camera')}<br>画像</span>`}<input type="file" accept="image/&#42;" id="fcp" hidden></label>
+        <div class="fcqr">${o.qr?`<img src="${charaQrUrl(o.qr)}" alt="QR">`:`<span class="ph">${reading||o.qrSt==='reading'?'QRを読みとり中…':o.thumb?'QRなし<br><small>画像だけで使えます</small>':'QRまだ'}</span>`}</div></div>
+      ${o.thumb?`<div class="fcbtns">${o.src?`<button class="slbtn" id="fcre">${ic('cards')}切りぬきなおす</button>`:''}
+          <label class="slbtn">${ic('camera')}画像をかえる<input type="file" accept="image/&#42;" id="fcp2"></label>
+          ${o.qr?'':`<label class="slbtn">${ic('qr')}${reading?'読みとり中…':'QRだけ べつの画像から'}<input type="file" accept="image/&#42;" id="fcf" ${reading?'disabled':''}></label>`}</div>`
+        :`<button class="wide pick pink">${ic('camera')}Webフレンドコードの画像をえらぶ<input type="file" accept="image/&#42;" id="fcp3"></button>
+          <p class="hint" style="margin:6px 2px 0">画像のまま入れられます（切りぬきできます）。QR も 同じ画像から 自動で読みます</p>`}
+      <h4>コーデのなまえ</h4><input autocomplete="off" class="field" id="fcn" type="text" value="${esc(o.coord)}" placeholder="例：フレッシュレモンピンク">
       ${locked?charaLock(o.chara)
         :`<h4>キャラ</h4><div class="opts" id="fcw">${whoL.map(x=>`<button class="opt sm" data-v="${esc(x)}" aria-pressed="${o.chara===x}">${esc(x)}</button>`).join('')}</div>
-          <input class="field sm" type="text" id="fcwx" value="${esc(o.chara&&!whoL.includes(o.chara)?o.chara:'')}" placeholder="ほかのキャラ名を入れる" style="margin-top:6px">`}
-      <div class="row">${row?`<button class="danger" id="fcdel">消す</button>`:`<button id="fcc">やめる</button>`}<button class="ok" id="fcok" ${o.qr&&!busy?'':'disabled style="opacity:.4"'}>${busy?'保存中…':'保存'}</button></div>`,()=>{
+          <input autocomplete="off" class="field sm" type="text" id="fcwx" value="${esc(o.chara&&!whoL.includes(o.chara)?o.chara:'')}" placeholder="ほかのキャラ名を入れる" style="margin-top:6px">`}
+      <div class="row">${row?`<button class="danger" id="fcdel">消す</button>`:`<button id="fcc">やめる</button>`}<button class="ok" id="fcok" ${(o.qr||o.thumb)&&!busy?'':'disabled style="opacity:.4"'}>${busy?'保存中…':'保存'}</button></div>`,()=>{
       if(keepY)$('sheet').scrollTop=keepY;
-      const keep=()=>{o.coord=$('fcn').value.trim();if($('fcwx')){const xv=$('fcwx').value.trim();if(xv)o.chara=xv}};
-      $('fcp').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();try{const im=await readImage(f),u=smallPic(im);if(u){o.thumb=u;draw()}else toast('この写真は大きすぎました')}catch(err){toast('写真を開けませんでした')}};
-      $('fcf').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();reading=true;draw();
+      ['fcp','fcp2','fcp3'].forEach(id=>{if($(id))$(id).onchange=e=>{const f=e.target.files[0];if(f)pickImg(f)}});
+      if($('fcre'))$('fcre').onclick=()=>{keep();o.crop=fcCrop(o.src,o.pickQ);o.pick=o.src;draw()};
+      if($('fcf'))$('fcf').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();reading=true;draw();
         try{const im=await readImage(f);const got=await decodeShot(im);
-          reading=false;if(got.length){o.qr=got[0].qr;toast('読みとりました')}else toast('QRを読みとれませんでした');draw()}catch(err){reading=false;draw();toast('画像を開けませんでした')}};
+          reading=false;if(!mine())return;if(got.length){o.qr=got[0].qr;toast('読みとりました')}else toast('QRを読みとれませんでした');draw()}catch(err){reading=false;if(mine())draw();toast('画像を開けませんでした')}};
       if($('fcw'))$('fcw').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;keep();o.chara=o.chara===b.dataset.v?'':b.dataset.v;draw()};
       if($('fcwx'))$('fcwx').oninput=e=>{const v=e.target.value.trim();o.chara=v;$('sheet').querySelectorAll('#fcw .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))};
       if($('fcc'))$('fcc').onclick=closeSheet;
-      if($('fcdel'))$('fcdel').onclick=()=>{keep();askTrash('このWebフレンドコードを ごみ箱に入れる？',row.thumb||qrDataUrl(row.qr),[row.id],()=>editFc(ch,row,preChara,lockChara))};   // 25a 消す前に 確認（セーブデータは消えない）
-      $('fcok').onclick=async()=>{if(!o.qr||busy)return;keep();busy=true;draw();
+      if($('fcdel'))$('fcdel').onclick=()=>{keep();askTrash('このWebフレンドコードを ごみ箱に入れる？',row.thumb||(row.qr?qrDataUrl(row.qr):''),[row.id],()=>editFc(ch,row,preChara,lockChara))};   // 25a 消す前に 確認（セーブデータは消えない）
+      $('fcok').onclick=async()=>{if(!(o.qr||o.thumb)||busy)return;keep();busy=true;draw();
         const accMatch=accs.find(x=>x.name===o.chara);
         const saveName=accMatch?accMatch.name:(row&&row.name?row.name:(accs[0]&&accs[0].name)||o.chara||'マイキャラ');
         const pay={series:CHARA_SER,name:saveName,coord:o.coord,part:'フレコ',chara:o.chara,link:'',qr:o.qr,photo:'',thumb:o.thumb,group:'',ch:false};
         try{if(row){pay.id=row.id;await gs('addQr',pay);Object.assign(row,pay)}else{const id=await gs('addQr',pay);S.added=[...(S.added||[]),{...pay,id,created:Date.now()}]}
-          cacheAdded();build();closeSheet();refresh();toast('保存しました')}catch(err){busy=false;draw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}};
+          cacheAdded();build();closeSheet();refresh();toast('保存しました')}catch(err){busy=false;if(mine())draw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}};
     })};
   draw();
 }
@@ -72,10 +110,11 @@ function openCharaQr(i,kind){
 }
 // アイコンを丸く切りぬく（ドラッグで位置、2本指かバーで大きさ）
 function bindCrop(box,cr){
-  const im=cr.im,W=im.naturalWidth,H=im.naturalHeight,S0=box.clientWidth||240,base=Math.max(S0/W,S0/H);
-  if(cr.S&&cr.S!==S0){const r=S0/cr.S;cr.x*=r;cr.y*=r}cr.S=S0;cr.base=base;
+  // 30a たて長の わく（Webフレンドコードの 切りぬき .fcrop）でも使う：高さは box の高さ（丸い アイコンは 同じ＝R 1）
+  const im=cr.im,W=im.naturalWidth,H=im.naturalHeight,S0=box.clientWidth||240,Sh=box.clientHeight||S0,base=Math.max(S0/W,Sh/H);
+  if(cr.S&&cr.S!==S0){const r=S0/cr.S;cr.x*=r;cr.y*=r}cr.S=S0;cr.R=Sh/S0;cr.base=base;
   const img=box.querySelector('img');img.src=im.src;
-  const fit=()=>{const s=base*cr.z,hw=W*s/2,hh=H*s/2;cr.x=Math.min(hw-S0/2,Math.max(S0/2-hw,cr.x));cr.y=Math.min(hh-S0/2,Math.max(S0/2-hh,cr.y));
+  const fit=()=>{const s=base*cr.z,hw=W*s/2,hh=H*s/2;cr.x=Math.min(hw-S0/2,Math.max(S0/2-hw,cr.x));cr.y=Math.min(hh-Sh/2,Math.max(Sh/2-hh,cr.y));
     img.style.width=W*s+'px';img.style.height=H*s+'px';img.style.transform=`translate(${cr.x-W*s/2}px,${cr.y-H*s/2}px)`};
   const zoomTo=z=>{z=Math.min(4,Math.max(1,z));cr.x*=z/cr.z;cr.y*=z/cr.z;cr.z=z;fit();const r=$('svzoom');if(r)r.value=z};
   const pts=new Map();let last=0;
@@ -88,11 +127,13 @@ function bindCrop(box,cr){
   box.onpointerup=box.onpointercancel=e=>{pts.delete(e.pointerId);last=0};
   fit();return zoomTo;
 }
-function cropOut(cr){
-  const O=240,k=O/cr.S,s=cr.base*cr.z*k,W=cr.im.naturalWidth,H=cr.im.naturalHeight;
-  const cv=document.createElement('canvas');cv.width=cv.height=O;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,O,O);g.imageSmoothingQuality='high';
-  g.drawImage(cr.im,O/2+cr.x*k-W*s/2,O/2+cr.y*k-H*s/2,W*s,H*s);
-  let q=0.86,u=cv.toDataURL('image/jpeg',q);while(u.length>30000&&q>0.4){q-=0.1;u=cv.toDataURL('image/jpeg',q)}
+// opt：w＝出す絵の よこ（たては わくと 同じ比）、max＝文字数の上限（サーバーは 45000 未満しか のこさない）。入らなければ 小さくして もう一度
+function cropOut(cr,opt){opt=opt||{};
+  const O=opt.w||240,Oh=Math.round(O*(cr.R||1)),max=opt.max||30000,k=O/cr.S,s=cr.base*cr.z*k,W=cr.im.naturalWidth,H=cr.im.naturalHeight;
+  const cv=document.createElement('canvas');cv.width=O;cv.height=Oh;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,O,Oh);g.imageSmoothingQuality='high';
+  g.drawImage(cr.im,O/2+cr.x*k-W*s/2,Oh/2+cr.y*k-H*s/2,W*s,H*s);
+  let q=0.86,u=cv.toDataURL('image/jpeg',q);while(u.length>max&&q>0.4){q-=0.1;u=cv.toDataURL('image/jpeg',q)}
+  if(u.length>max&&opt.w&&O>200)return cropOut(cr,{w:Math.round(O*0.8),max});
   return u;
 }
 // フレコのカードは、QRの上にキャラの絵がある。その絵のあたりを、アイコンの切りぬきの始めの位置にする
@@ -140,7 +181,7 @@ function openCharaEdit(ch,first){
       <div class="svform">${svIcon({name:st.name,thumb:st.thumb},idx)}
         <div class="icbtns"><label class="slbtn">${ic('camera')}${st.thumb?'アイコンをかえる':'アイコンの画像をえらぶ'}<input type="file" accept="image/&#42;" id="svicon"></label>
           ${fcArt?`<button class="slbtn" id="svart">${ic('cards')}カードの絵から</button>`:''}</div></div>
-      <h4>キャラの名前</h4><input class="field" type="text" id="svname" maxlength="16" value="${esc(st.name)}" placeholder="例：ゆーたん" aria-label="キャラの名前">
+      <h4>キャラの名前</h4><input autocomplete="off" class="field" type="text" id="svname" maxlength="16" value="${esc(st.name)}" placeholder="例：ゆーたん" aria-label="キャラの名前">
       ${slotBox('save')}${slotBox('fc')}
       ${st.msg?`<p class="svmsg">${esc(st.msg)}</p>`:''}
       <div class="row"><button id="svx">やめる</button><button class="ok" id="svsave" ${st.busy||st.reading?'disabled style="opacity:.4"':''}>${st.busy?'保存中…':'保存する'}</button></div>
