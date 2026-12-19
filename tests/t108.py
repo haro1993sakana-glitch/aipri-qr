@@ -4,6 +4,7 @@ LIB=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'lib')
 TMP=_os.environ.get('TMPDIR') or _os.environ.get('TEMP') or '/tmp'
 CHROME={'executable_path':'/usr/bin/google-chrome'} if _os.path.exists('/usr/bin/google-chrome') else {}
 # 32a（2026-12-19a）：セーブデータの QR が 大きくて ゲーム機で 読めない → セーブデータの QR だけ ふつうの 半分の大きさ
+#  32b（2026-12-19b）：半分でも まだ大きい → その 7割（ふつうの 35%）
 #  （Webフレンドコード・コーデの QR は そのまま）。小さくしても QR として 読めること。390×844・タッチあり
 import asyncio,json
 from playwright.async_api import async_playwright
@@ -48,14 +49,14 @@ async def main():
         # セーブデータ：キャラの画面の 右上の QR
         await pg.tap('#mcsv');await pg.wait_for_timeout(400)
         sv=await E(IN)
-        ck('セーブデータの QR は 半分の大きさ（板 173px くらい）',165<=sv[0]<=180 and sv[0]==sv[1] and abs(sv[0]*2-fc[0])<=8,[sv,fc])
+        ck('32b セーブデータの QR は ふつうの 35%（板 121px くらい）',115<=sv[0]<=128 and sv[0]==sv[1] and abs(sv[0]-fc[0]*0.35)<=6,[sv,fc])
         ck('セーブデータの QR も 画面に入る',sv[2]>=0 and sv[3]<=844,sv)
         ck('小さくしても QR として 読める（入れたものと 同じ）',await E(READ))
         await pg.screenshot(path=_os.path.join(TMP,'t108_save.png'))
         await E("closeZoom()");await pg.wait_for_timeout(200)
         # ヘッダー右上の セーブデータ（#svtop）も 同じ
         await pg.tap('#svtop');await pg.wait_for_timeout(400)
-        r=await E(IN);ck('右上の セーブデータ（#svtop）も 半分',r[0]==sv[0],r)
+        r=await E(IN);ck('右上の セーブデータ（#svtop）も 同じ 小ささ',r[0]==sv[0],r)
         await E("closeZoom()");await pg.wait_for_timeout(200)
         # セーブデータのあとに Webフレンドコード・コーデの QR を出しても 大きさが もどる
         await pg.tap(f'#mcbox .card[data-i="{i}"]');await pg.wait_for_timeout(400)
