@@ -1,7 +1,7 @@
 // ==== src/js/11-mychara-edit.js：QR を1つ大きく出す・Webフレンドコード・マイキャラの編集（スクショ読みとり・切りぬき） ====
 // ⑭ QRは1つだけ大きく出す（となりのQRをまちがえて読ませないよう、ほかは出さない）
 function openOneQr(ch,i,a,qrOn){
-  dropUndo();const kind=kindOf(a),z=$('zoom');z.classList.add('svmode');
+  dropUndo();const kind=kindOf(a),z=$('zoom');z.classList.add('svmode');z.classList.toggle('svsave',kind==='save');   // 32a セーブデータの QR は 半分の大きさ（大きいと ゲーム機で 読めない）
   const who=kind==='fc'?fcWho(a):(ch&&ch.name||'');
   const accs=myCharas(),accMap=new Map(accs.map((x,j)=>[x.name,{ch:x,i:j}]));
   const icon=kind==='fc'?charaChipIcon(who,accMap):svIcon(ch,i);
@@ -108,10 +108,10 @@ function editFc(ch,row,preChara,lockChara){
 // QRを出しているあいだは、画面が暗くならないようにする（できる機種だけ）
 let wakeLock=null;
 async function keepAwake(on){try{if(on){if(!wakeLock&&navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen')}else if(wakeLock){const w=wakeLock;wakeLock=null;await w.release()}}catch(e){wakeLock=null}}
-function closeZoom(){TZ=null;$('zoom').classList.remove('open','svmode','tz');keepAwake(false)}
+function closeZoom(){TZ=null;$('zoom').classList.remove('open','svmode','svsave','tz');keepAwake(false)}
 function openCharaQr(i,kind){
   const l=myCharas(),ch=l[i];if(!ch)return;if(!ch[kind])kind=ch.save?'save':'fc';const a=ch[kind];if(!a)return;
-  dropUndo();const z=$('zoom');z.classList.add('svmode');
+  dropUndo();const z=$('zoom');z.classList.add('svmode');z.classList.toggle('svsave',kind==='save');
   z.innerHTML=`<div class="svzh">${svIcon(ch,i)}<div><b>${esc(ch.name||'マイキャラ')}</b><small>${kind==='fc'?'Webフレンドコード':'セーブカード'}</small></div></div>
     ${ch.save&&ch.fc?`<div class="zseg" role="group" aria-label="出すQR">${['save','fc'].map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${KIND[k].label}</button>`).join('')}</div>`:''}
     <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="${esc(ch.name||'')}の${KIND[kind].label}のQR"></div></div>

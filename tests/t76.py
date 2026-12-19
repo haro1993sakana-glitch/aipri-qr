@@ -142,7 +142,9 @@ async def main():
         await pg.click('#fccok');await pg.wait_for_selector('#sheet .fcqp');await pg.click('#sheet .fcqp');   # 30b QR が 2つ → フレンドコードの QR を えらぶ
         await pg.wait_for_function("!!document.querySelector('#sheet .fcqr img')",timeout=30000)   # 読みおわるまで（4つ同時だと おそい）
         await pg.fill('#fcn','グミの服');await pg.click('#fcw .opt >> text=いのり');await pg.click('#fcok')
-        await pg.wait_for_function("S.added.some(a=>a.qr===btoa('T76-FC'))&&!$('scrim').classList.contains('open')",timeout=30000);await pg.wait_for_timeout(300)   # 4つ同時だと 保存が おそい
+        try:await pg.wait_for_function("S.added.some(a=>a.qr===btoa('T76-FC'))&&!$('scrim').classList.contains('open')",timeout=30000)
+        except Exception as e:print('DEBUG',await E("[$('scrim').classList.contains('open'),(document.querySelector('#sheet h3')||{}).textContent,($('fcok')||{}).textContent,($('fcok')||{}).disabled,(document.querySelector('#toast')||{}).textContent,S.added.filter(a=>a.part==='フレコ').map(a=>[a.coord,a.qr])]"));raise
+        await pg.wait_for_timeout(300)   # 4つ同時だと 保存が おそい
         fc=await E("S.added.filter(a=>a.qr===btoa('T76-FC')).map(a=>[a.part,a.coord,a.chara])")
         ck('Webフレンドコードをたす（公式キャラ）',fc==[['フレコ','グミの服','いのり']],fc)
         # 21a 公式キャラ（いのり）に着せたものは、マイキャラではなく 公式キャラ（数つき）。24a タイルに

@@ -81,7 +81,7 @@ function bindHSwipe(el,ok,go){let x0=null,y0=0,hz=false;
     if(ok()&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true})}
 bindHSwipe($('view'),()=>true,d=>{const b=$(d>0?'vnext':'vprev');if(b&&!b.disabled)b.click()});
 let zc=null,zi=0;
-function openZoom(c,i,asCard){dropUndo();zc=c;zi=i;if(asCard!==undefined)zCard=!!asCard;$('zoom').classList.remove('svmode');renderZoom();$('zoom').classList.add('open');keepAwake(true)}
+function openZoom(c,i,asCard){dropUndo();zc=c;zi=i;if(asCard!==undefined)zCard=!!asCard;$('zoom').classList.remove('svmode','svsave');renderZoom();$('zoom').classList.add('open');keepAwake(true)}
 let zCard=false;
 // 19a「きょう使う」の順に QR を出す（TZ）。コーデは QR のあるものを上から ぜんぶ、Webフレンドコードは1つ。
 // 拡大を とじずに［前へ］［つぎへ］か 左右スワイプで つぎの QR へ。上に「きょう使う 2 / 5」。QR だけ・白い板（padding 9%）は ふだんと同じ
