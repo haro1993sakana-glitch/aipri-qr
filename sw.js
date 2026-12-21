@@ -1,9 +1,11 @@
 // アイプリQR：電波がなくても開けるように、画面と道具をスマホに保存しておく
-const SHELL = 'aipri-shell-v5';
-const IMGS = 'aipri-img-v2';
+const SHELL = 'aipri-shell-v6';
+// 33a 絵の保存先の名前をかえた：前の aipri-img-v2（最大 3000 まい・300MB くらい）は activate で消える
+const IMGS = 'aipri-img-v3';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
-const IMG_MAX = 3000;
+// 33a スマホの容量をつかいすぎていた（3000 まい＝300MB くらい）。一覧の小さい絵はデータに入っているので、ためる絵は 200 まい（20MB くらい）まで
+const IMG_MAX = 200;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all(SHELL_FILES.map(u =>
