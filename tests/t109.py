@@ -61,8 +61,8 @@ async def main():
         ck('一覧にも QR の印',dict(map(tuple,await E(FCP)))['グミの服'])
         # ---- 2. 関連：同じ衣装のフレンドコード が先・コーデ名の一致
         r=await E("[...document.querySelectorAll('#zoom .rel')].map(s=>[s.querySelector('b').textContent,[...s.querySelectorAll('.relc')].map(b=>b.dataset.rel)])")
-        ck('先頭に「同じ衣装のフレンドコード」：空白・さいごの「コーデ」の ちがいは 同じ・ひらがなの べつ名は 入らない',r[0][0]=='同じ衣装のフレンドコード' and sorted(r[0][1])==['FC:t9b','FC:t9d'],r)
-        ck('マイコーデは 下の「関連」',len(r)>1 and r[1][0]=='関連' and not any(k.startswith('FC:t9b') for k in r[1][1]),r)
+        ck('先頭に「同じ衣装のフレンドコード」：空白・さいごの「コーデ」の ちがいは 同じ・ひらがなの べつ名は 入らない',r[0][0]=='関連キャラ（同じコーデ）' and sorted(r[0][1][:2])==['FC:t9b','FC:t9d'],r)
+        ck('36a 同じコーデの マイコーデも 関連キャラに（フレンドコードの あと）',len(r[0][1])==3 and r[0][1][2].startswith('MC:'),r)
         await E("document.querySelector('#zoom .relfc').scrollIntoView({block:'end'})");await pg.screenshot(path=_os.path.join(TMP,'t109_rel.png'))
         await pg.tap('#zoom .relfc [data-rel="FC:t9b"]');await pg.wait_for_timeout(300)
         ck('おすと そのキャラの QR',await E("$('zoom').dataset.fc==='t9b'&&!!document.querySelector('#zoom .holo')"));await E("closeZoom()")
@@ -70,7 +70,7 @@ async def main():
         await E("(()=>{const c=COORDS.find(c=>c.series==='マイコーデ'&&c.name==='グミの服');shown=[c];openView(0)})()");await pg.wait_for_timeout(300)
         ck('コーデ画面にも「同じ衣装のフレンドコード」3人',await E("document.querySelectorAll('#view .relfc .relc').length")==3);await E("closeView()")
         await E("(()=>{const c=fcCoords().length;window.__n=relSectionHtml(fcPseudo(S.added.find(a=>a.id==='t9e'),null))})()")
-        ck('コーデ名が 空なら 同じ衣装は 出さない',await E("!window.__n.includes('同じ衣装')"))
+        ck('コーデ名が 空なら 同じ衣装は 出さない',await E("!window.__n.includes('同じコーデ')"))
         # ---- 3. まちがった QR を おぼえない（アイテムの QR・セーブデータ・2つ以上・保存に失敗）
         await E("window.__d=window.decodeAllPlus;window.__gs=[]")
         async def tryq(js,fid):

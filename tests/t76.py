@@ -156,9 +156,9 @@ async def main():
         ck('いのりのタブにコーデ',await E("[...document.querySelectorAll('#mcbox .card:has(.fcb) .nm')].map(x=>x.textContent)")==['グミの服'])
         await pg.screenshot(path='/tmp/t76_mc.png')
         await pg.click('#mcbox .card:has(.fcb) >> nth=-1');await pg.wait_for_timeout(300)
-        ck('35a 画像のある Webフレンドコードも まず QR',await E("!!document.querySelector('#zoom.open .holo')&&!document.querySelector('#zoom .fczimg')&&$('fczsw').textContent.includes('画像を見る')"))
+        ck('36a おすと 画像と QR',await E("!!document.querySelector('#zoom.open.scan .holo')&&!!document.querySelector('#scpic img')"))
         ck('QRは1つだけ',await E("document.querySelectorAll('#zoom.open img[alt=QR]').length")==1)
-        ck('Webフレンドコードの名前',await E("document.querySelector('#zoom .svzh small').textContent.startsWith('Webフレンドコード')"))
+        ck('コーデ名・キャラ名',await E("[document.querySelector('#zoom .scnm b').textContent,document.querySelector('#zoom .scnm small').textContent]")==['グミの服','いのり'])
         await pg.screenshot(path='/tmp/t76_chara.png');await E("closeZoom()")
         await pg.click('#tabs [data-t="coords"]');await E("U.ser='おねがいアイプリ';refresh()");await pg.wait_for_timeout(300);await pg.screenshot(path='/tmp/t76_list.png')
         bad=[n for n,o in OK if not o]

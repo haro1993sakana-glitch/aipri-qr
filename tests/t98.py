@@ -87,13 +87,14 @@ async def main():
         await E("U.mcSel='__all';renderMain()");await pg.wait_for_timeout(200)
         i=await E("shown.findIndex(x=>x.key==='FC:t98f')")
         await pg.tap(f'#mcbox .card[data-i="{i}"]');await pg.wait_for_timeout(300)
+        await pg.tap('#zmore');await pg.wait_for_timeout(200)   # 36a ⋮ の中
         r=await E("(()=>{const b=$('zpin');if(!b)return null;const x=b.getBoundingClientRect();return [$('zoom').classList.contains('open'),b.getAttribute('aria-pressed'),Math.round(x.height),x.right<=innerWidth&&x.left>=0]})()")
         ck('Webフレンドコードの QR に［きょう使う］（44px・画面の中）',r and r[0] and r[1]=='false' and r[2]>=44 and r[3],r)
         await pg.screenshot(path=_os.path.join(TMP,'t98_fcpin.png'))
         await pg.tap('#zpin');await pg.wait_for_timeout(200)
         r=await E("[$('zpin').getAttribute('aria-pressed'),JSON.parse(localStorage.getItem('aipri5-today'))]")
         ck('Webフレンドコードも まぜて入る（FC:…）',r[0]=='true' and r[1]==[A,B,'FC:t98f'],r)
-        await E("closeZoom()")
+        await E("closeSheet();closeZoom()")
         # ---- 4. お気に入りの上の「きょう使う」
         await pg.click('#tabs [data-t="fav"]');await pg.wait_for_timeout(400)
         r=await E("[[...document.querySelectorAll('#tdbox .tdc')].map(b=>b.dataset.k),[...document.querySelectorAll('#tdbox .tdn')].map(x=>x.textContent),!document.querySelector('#list .tdnone')]")
@@ -133,7 +134,7 @@ async def main():
         for _ in range(N):
             if await E("$('zn').disabled"):break
             await pg.tap('#zn');await pg.wait_for_timeout(150)
-        r=await E(f"[{CNT},$('zoom').classList.contains('svmode'),$('zn').disabled,!$('zpin'),!$('zed'),!document.querySelector('#zoom .rel')]")
+        r=await E(f"[{CNT},$('zoom').classList.contains('svmode'),$('zn').disabled,!document.querySelector('#zoom #zpin'),!document.querySelector('#zoom #zed'),!document.querySelector('#zoom .rel')]")
         ck(f'さいご＝Webフレンドコード（{N} / {N}・QRだけ・つぎへ はおせない）',f'{N} / {N}' in r[0] and r[1] and r[2] and r[3] and r[4] and r[5],r)
         await E("toast('t98てすと',3000)");await swipe(-160);await pg.wait_for_timeout(250)
         r=await E(f"[{CNT},(()=>{{const t=$('toast');if(!t.classList.contains('show'))return true;const a=t.getBoundingClientRect(),z=document.querySelector('#zoom .tzs').getBoundingClientRect();return a.bottom<=z.top||a.top>=z.bottom}})()]")

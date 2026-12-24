@@ -923,13 +923,6 @@
   .fcqrst svg.i{width:16px;height:16px;flex:none;color:var(--accent)}
   .fcqr .ph small{font-weight:600}
   #fcnc .citem{min-height:44px}   /* 35a コーデ名の候補（絵のない 名前も 44px） */
-  /* 30a QR を大きく出すとき、Webフレンドコードの画像を QR の上に（画像だけのときは 大きく） */
-  .fczimg{display:block;max-width:min(100%,360px);max-height:min(22vh,200px);border-radius:12px;box-shadow:0 0 0 1px var(--rule),0 8px 18px -10px rgba(80,30,80,.4);object-fit:contain;background:#fff}
-  @supports (height:1dvh){.fczimg{max-height:min(22dvh,200px)}}
-  /* 30b おすと 画像だけ（画面いっぱいに近く）。QR を えらんであれば 下に 切りかえボタン。QR が いくつもある画像の「どれ？」は 2列 */
-  .fczimg.only{max-height:calc(100vh - 260px);max-height:calc(100dvh - 260px);max-width:100%}
-  .fczsw{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 18px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pink-soft);color:var(--accent);font-size:14px;font-weight:800}
-  .fczsw svg.i{width:18px;height:18px}
   .fcqpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .fcqp{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:6px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule);font-size:12.5px;font-weight:800;color:var(--ink2)}
   .fcqp img{width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:8px}
@@ -980,6 +973,39 @@
   /* 32a→32b セーブデータの QR は ふつうの 35%（半分でも まだ 大きくて ゲーム機の カメラに 入りきらず 読めなかった → その 7割）。390 はばで 板の一辺 121px */
   #zoom.svmode.svsave{--qs:min(calc(35vw - 15px),calc(18vh + 11px),165px)}
   @supports (height:1dvh){#zoom.svmode.svsave{--qs:min(calc(35vw - 15px),calc(18dvh + 11px),165px)}}
+  /* 36a スキャン用の画面：.scfv が 開いた直後に見える 1画面ぶん（下に 関連の 見出しが 少し見える高さを のこす）。
+     QR の大きさを 先にきめ（--qs）、のこりの高さに 画像を おさめる */
+  #zoom.svmode.scan{--sf:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));--qs:min(calc(100vw - 44px),calc(100vh - 370px - var(--sf)),472px);gap:0;padding-top:calc(env(safe-area-inset-top) + 8px);overscroll-behavior:contain}
+  #zoom.svmode.scan.many{--qs:min(calc(100vw - 44px),calc(100vh - 424px - var(--sf)),472px)}
+  .scfv{width:100%;max-width:520px;height:calc(100vh - 92px - var(--sf));display:flex;flex-direction:column;align-items:center;gap:10px}
+  @supports (height:1dvh){
+    #zoom.svmode.scan{--qs:min(calc(100vw - 44px),calc(100dvh - 370px - var(--sf)),472px)}
+    #zoom.svmode.scan.many{--qs:min(calc(100vw - 44px),calc(100dvh - 424px - var(--sf)),472px)}
+    .scfv{height:calc(100dvh - 92px - var(--sf))}
+  }
+  .scfv>*{flex:none}
+  .schd{width:100%;display:flex;align-items:center;gap:8px}
+  .schd>button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pink-soft);display:grid;place-items:center;color:var(--ink2)}
+  .schd svg.i{width:20px;height:20px}#zmore svg.i{transform:rotate(90deg)}
+  .scnm{flex:1;min-width:0;text-align:center}
+  .scnm b{display:block;font-size:16px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scnm small{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
+  .scfv .scpic{flex:1 1 0;min-height:0;width:100%;position:relative;border:0;padding:0;background:none}
+  .scpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .scan.pic .holo,.scan.pic .scparts{display:none}
+  .scfv:not(:has(.scpic)) .schd,.scfv:not(:has(.scpic))>:last-child{margin-bottom:auto}
+  .holo .ngmark[hidden]{display:none}   /* .ngmark の display が hidden に かつ → QR の まんなかに 空の わくが 出ていた */
+  .scparts{max-width:100%;display:flex;gap:6px;overflow-x:auto;padding:0 2px;-webkit-overflow-scrolling:touch}
+  .scparts button{flex:none;min-width:44px;height:44px;padding:0 14px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pink-soft);font-size:13px;font-weight:800;color:var(--ink2)}
+  .scparts button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:none}
+  #screl{width:100%;max-width:520px;min-height:60px}#zoom.svmode.scan .rel{max-width:none;margin:8px 0 14px}
+  /* よこ向き：左に 画像・右に QR */
+  @media (orientation:landscape) and (max-height:560px){
+    #zoom.svmode.scan,#zoom.svmode.scan.many{--qs:min(calc(100vh - 124px - var(--sf)),50vw)}
+    #zoom.svmode.scan.many{--qs:min(calc(100vh - 176px - var(--sf)),50vw)}
+    .scfv{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 48px - var(--sf));max-width:760px;justify-items:center;align-items:center}
+    .schd,.scparts{grid-column:1/-1}.scfv .scpic{height:100%}.scan.pic .scpic,.scan.noqr .scpic{grid-column:1/-1}
+  }
   #zoom .holo{padding:6px;border-radius:14px}
   #zoom .holo .in{box-sizing:border-box;width:var(--qs);height:var(--qs);padding:calc(var(--qs) * .09);border-radius:6px;background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center}
   #zoom .holo .in img{width:100%;height:100%;object-fit:contain}

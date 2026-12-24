@@ -60,8 +60,8 @@ async def main():
         await pg.fill('#q2','みどり');await pg.wait_for_timeout(300)
         ck('検索：マイコーデ',await E("document.querySelectorAll('#mcbox .card:not(:has(.fcb))').length")==1 and await E("document.querySelectorAll('#mcbox .card:has(.fcb)').length")==0)
         await pg.click('#mcbox .card:not(:has(.fcb))');await pg.wait_for_timeout(300)
-        ck('マイコーデを開ける',await E("$('view').classList.contains('open')&&U.vkey&&COORD_BY[U.vkey].series==='マイコーデ'"))
-        await E("closeView()");await pg.fill('#q2','');await pg.wait_for_timeout(200)
+        ck('36a マイコーデも すぐ QR',await E("!!document.querySelector('#zoom.open.scan .holo')&&SCAN.series==='マイコーデ'&&!$('view').classList.contains('open')"))
+        await E("closeZoom()");await pg.fill('#q2','');await pg.wait_for_timeout(200)
         # すべての検索にマイコーデが入る
         await pg.click('#tabs [data-t="coords"]');await pg.wait_for_timeout(200)
         ck('図鑑にもどる（5シリーズのどれか）',await E("SERIES_TOP.some(x=>x.key===U.ser)"),await E("U.ser"))

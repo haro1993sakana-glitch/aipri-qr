@@ -1,28 +1,63 @@
 // ==== src/js/11-mychara-edit.js：QR を1つ大きく出す・Webフレンドコード・マイキャラの編集（スクショ読みとり・切りぬき） ====
 // ⑭ QRは1つだけ大きく出す（となりのQRをまちがえて読ませないよう、ほかは出さない）
-function openOneQr(ch,i,a,picOn){
-  dropUndo();const kind=kindOf(a),z=$('zoom');z.classList.add('svmode');z.classList.toggle('svsave',kind==='save');   // 32a セーブデータの QR は 半分の大きさ（大きいと ゲーム機で 読めない）
+// Webフレンドコードは 36a から openScan（画像＋QR）。ここは セーブデータと「きょう使う」の中（TZ：上に何まいめか・下に［前へ］［とじる］［つぎへ］・QR だけ）
+function openOneQr(ch,i,a){
+  const kind=kindOf(a),tz=!!TZ&&kind==='fc',z=$('zoom');
+  if(kind==='fc'&&!tz){openScan(fcPseudo(a,ch));return}
+  dropUndo();z.classList.remove('scan','pic');z.classList.add('svmode');z.classList.toggle('svsave',kind==='save');   // 32a セーブデータの QR は 小さく（大きいと ゲーム機で 読めない）
   const who=kind==='fc'?fcWho(a):(ch&&ch.name||'');
-  const accs=myCharas(),accMap=new Map(accs.map((x,j)=>[x.name,{ch:x,i:j}]));
-  const icon=kind==='fc'?charaChipIcon(who,accMap):svIcon(ch,i);
-  const fcObj=kind==='fc'?fcCoords().find(x=>x.key==='FC:'+a.id):null;
-  // 19a「きょう使う」の中（TZ）：上に何まいめか・下に［前へ］［とじる］［つぎへ］。QR だけ（関連・なおす は出さない）
-  const tz=!!TZ&&kind==='fc',pin=kind==='fc'&&!tz?'FC:'+a.id:'';
-  // 35a Webフレンドコードは おすと QR が先（30b の「まず画像だけ」は やめた）。画像は［画像を見る］で。QR が まだない行は 画像を出して、うらで その画像から読む
-  const img=kind==='fc'&&!!a.thumb&&!tz&&(!!picOn||!a.qr),look=img&&!a.qr&&!FC_TRIED.has(fcTryKey(a));
+  const icon=kind==='fc'?charaChipIcon(who,new Map(myCharas().map((x,j)=>[x.name,{ch:x,i:j}]))):svIcon(ch,i);
   z.innerHTML=`${tz?tzCount():''}<div class="svzh">${icon}<div><b>${esc(kind==='fc'?(a.coord||who||''):(ch.name||'マイキャラ'))}</b><small>${kind==='fc'?'Webフレンドコード'+(who?'・'+esc(who):''):'セーブデータ'}</small></div></div>
-    ${img?`<img class="fczimg only" src="${esc(a.thumb)}" alt="Webフレンドコードの画像">`:a.qr?`<div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>`:''}
-    ${img&&a.qr?`<button class="fczsw" id="fczsw">${ic('qr')}QRにもどる</button>`:kind==='fc'&&a.thumb&&a.qr&&!tz?`<button class="fczsw" id="fczsw">${ic('cards')}画像を見る</button>`:''}
-    ${img&&!a.qr?`<p class="fcqrst" id="fczst">${look?FCZ_READ:FCZ_NG}</p>`:''}
-    ${tz?tzNav():`<div class="zs">${kind==='fc'?`<button id="zed">${ic('pen')}なおす</button>`:''}${pin?`<button class="zpin" id="zpin" aria-pressed="${isToday(pin)}">${todayBtnIn(isToday(pin))}</button>`:''}<button id="zx">${ic('x')}とじる</button></div>
-    ${fcObj?relSectionHtml(fcObj):''}`}`;
-  z.classList.add('open');z.scrollTop=0;keepAwake(true);z.dataset.fc=kind==='fc'?a.id:'';
-  if(look)fcReadThumb(ch,i,a);
+    ${a.qr?`<div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="QR"></div></div>`:''}
+    ${tz?tzNav():`<div class="zs"><button id="zx">${ic('x')}とじる</button></div>`}`;
+  z.classList.add('open');z.scrollTop=0;z.dataset.fc='';keepAwake(true);
   if(tz){bindTzNav();return}
-  if($('fczsw'))$('fczsw').onclick=()=>openOneQr(ch,i,a,!picOn);
-  $('zx').onclick=closeZoom;if($('zed'))$('zed').onclick=()=>{closeZoom();editFc(ch,a)};bindTodayBtn($('zpin'),pin);
-  z.querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
+  $('zx').onclick=closeZoom;
 }
+// ---------- 36a スキャン用の画面（マイキャラの一覧・関連から 1タップ）----------
+// 上から：× 名前 ⋮ → カードの画像 → 大きい QR（ここまで スクロールなし）→ 下に 関連（おすと とじずに その場で 入れかわる）。
+// x＝Webフレンドコード（fcPseudo）か コーデ（COORDS）。QR が いくつもある マイコーデは 1つだけ 大きく出し、下の チップで かえる（⑭ となりの QR を 読ませない）
+let SCAN=null;
+function scanQrs(x){return x._fc?(x._fc.qr?[{src:charaQrUrl(x._fc.qr),lbl:'',ng:''}]:[])
+  :qrs(x).filter(hasQr).map(it=>({src:qrSrc(it),ph:!!it.qp,lbl:x.cardQrs.includes(it)?cardLabel(it):(it.part?partLabel(it.part):(it.name||'QR')),ng:ngOf(x,it)}))}
+function openScan(x){
+  dropUndo();const fc=x._fc||null,z=$('zoom'),l=scanQrs(x),pic=picTag(x,'カードの画像'),who=String((fc?fcWho(fc):x.chara)||'').trim();
+  const nm=fc?String(fc.coord||'').trim():nameOf(x),look=!!fc&&!fc.qr&&!!fc.thumb&&!FC_TRIED.has(fcTryKey(fc));
+  SCAN=x;z.classList.remove('svsave','tz','pic');z.classList.add('svmode','scan');z.classList.toggle('noqr',!l.length);z.classList.toggle('many',l.length>1);
+  z.innerHTML=`<div class="scfv"><div class="schd"><button id="zx" aria-label="とじる">${ic('x')}</button>
+      <div class="scnm"><b>${esc(nm||who||'なまえなし')}</b>${who&&nm?`<small><i class="dot" style="${cvar(who)}"></i>${esc(who)}</small>`:''}</div>
+      <button id="zmore" aria-label="なおす・お気に入り などのメニュー">${ic('more')}</button></div>
+    ${pic?`<button class="scpic" id="scpic" aria-label="画像を大きく・もどす">${pic}</button>`:''}
+    ${l.length?`<div class="holo"><div class="in"><img id="scq" alt="QR"><span class="ngmark big" id="scng" hidden></span></div></div>`
+      :`<p class="fcqrst" id="fczst">${look?FCZ_READ:FCZ_NG}</p>`}
+    ${l.length>1?`<div class="scparts" id="scparts" role="group" aria-label="出す QR">${l.map((q,i)=>`<button data-q="${i}">${esc(q.lbl)}</button>`).join('')}</div>`:''}</div>
+    <div id="screl"></div>`;
+  const show=n=>{const q=l[n],im=$('scq');im.src=q.src;im.className=q.ph?'ph':'';z.querySelector('.holo').classList.toggle('ng',!!q.ng);
+    const m=$('scng');m.hidden=!q.ng;m.className='ngmark big'+(q.ng&&q.ng!=='商標'?' rd':'');m.textContent=q.ng==='商標'?'使用不可':q.ng?'読めなかった':'';
+    if($('scparts'))$('scparts').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);if(i===n){const p=b.parentNode;p.scrollLeft=b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2}})};
+  z.classList.add('open');z.scrollTop=0;z.dataset.fc=fc?fc.id:'';if(l.length)show(0);keepAwake(true);
+  $('zx').onclick=closeZoom;$('zmore').onclick=()=>scanMenu(x);
+  if($('scpic')&&l.length)$('scpic').onclick=()=>z.classList.toggle('pic');
+  if($('scparts'))$('scparts').onclick=e=>{const b=e.target.closest('[data-q]');if(b)show(+b.dataset.q)};
+  if(look)fcReadThumb(x._ch,0,fc);
+  // 関連は QR を出したあとで（さがす時間のぶん QR が おくれないように）
+  setTimeout(()=>{if(SCAN!==x||!$('screl'))return;$('screl').innerHTML=fc&&!nm?'':relSectionHtml(x);
+    $('screl').querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{const y=scanOf(b.dataset.rel);if(y)openScan(y)})},0);
+}
+const scanOf=k=>String(k).startsWith('FC:')?fcCoords().find(x=>x.key===k):COORD_BY[k];
+// ⋮：QR を見せるのに いらないものは ぜんぶ ここ
+function scanMenu(x){const fc=x._fc||null,my=!fc&&x.series==='マイコーデ',ids=fc?[fc.id]:my?addedIdsOf([x]):[],b=(id,icon,t,more)=>`<button class="bact" id="${id}" ${more||''}>${ic(icon)}<span>${t}</span></button>`;
+  const favIn=on=>`${ic('heart')}<span>${on?'お気に入りから外す':'お気に入りに入れる'}</span>`,pinIn=on=>`${ic(on?'check':'pin')}<span>${on?'「きょう使う」から外す':'「きょう使う」に入れる'}</span>`;
+  sheet(`<h3>${esc(fc?(fc.coord||fcWho(fc)||'Webフレンドコード'):(nameOf(x)||'名前なし'))}</h3><div class="bacts">
+    ${fc?b('zed','pen','なおす'):b('zview','cards','くわしい画面（QR追加・名前・タグ）')}
+    ${fc?'':`<button class="bact" id="zfav" aria-pressed="${!!cstate(x).fav}">${favIn(cstate(x).fav)}</button>`}
+    <button class="bact" id="zpin" aria-pressed="${isToday(x.key)}">${pinIn(isToday(x.key))}</button>
+    ${ids.length?b('ztrash','trash','ごみ箱へ'):''}</div>`,()=>{
+    if($('zed'))$('zed').onclick=()=>{closeZoom();editFc(x._ch,(S.added||[]).find(a=>a.id===fc.id)||fc)};
+    if($('zview'))$('zview').onclick=()=>{closeSheet();closeZoom();if(!$('view').classList.contains('open'))shown=shown.filter(y=>!y._fc);openRelKey(x.key)};
+    if($('zfav'))$('zfav').onclick=()=>{const on=!cstate(x).fav;setC(x,{fav:on});$('zfav').setAttribute('aria-pressed',on);$('zfav').innerHTML=favIn(on)};
+    bindTodayBtn($('zpin'),x.key,pinIn);
+    if($('ztrash'))$('ztrash').onclick=()=>askTrash(fc?'このWebフレンドコードを ごみ箱に入れる？':'このマイコーデを ごみ箱に入れる？',coordImg(x)||(fc&&fc.qr?qrDataUrl(fc.qr):''),ids,null,closeZoom)})}
 // 35a 画像から読んだ QR のうち、フレンドコードかもしれないもの。
 // 公式アイテムの QR は 40バイトの バイナリ・フレンドコードは 文字だけ。登録ずみの セーブデータの QR も 入れない（まちがえて 人に見せないよう）
 const isTextQr=q=>{try{return /^[\x20-\x7e]+$/.test(atob(q))}catch(e){return false}};
@@ -30,7 +65,7 @@ const isSaveQr=q=>(S.added||[]).some(a=>isCharaRow(a)&&kindOf(a)==='save'&&a.qr=
 const fcQrsOf=got=>got.filter(g=>isTextQr(g.qr)&&!isSaveQr(g.qr));
 // 35a 前に 画像だけで入れた行：おしたとき 保存してある画像から QR を読む。1つに きまったときだけ 出して、その行に おぼえる。読めなければ 画像のまま（この起動中は もう読まない）
 const FC_TRIED=new Set(),fcTryKey=a=>a.id+':'+String(a.thumb||'').length;
-const FCZ_READ=`${ic('qr')}画像の QR を しらべています…`,FCZ_NG='QR は まだありません（［なおす］で 入れられます）';
+const FCZ_READ=`${ic('qr')}画像の QR を しらべています…`,FCZ_NG='QR は まだありません（右上の メニューから 入れられます）';
 async function fcReadThumb(ch,i,a){
   const k=fcTryKey(a);FC_TRIED.add(k);let got=[];
   try{const im=new Image();im.src=a.thumb;await im.decode();got=fcQrsOf(await decodeShot(im))}catch(e){got=[]}
@@ -150,10 +185,10 @@ function editFc(ch,row,preChara,lockChara){
 // QRを出しているあいだは、画面が暗くならないようにする（できる機種だけ）
 let wakeLock=null;
 async function keepAwake(on){try{if(on){if(!wakeLock&&navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen')}else if(wakeLock){const w=wakeLock;wakeLock=null;await w.release()}}catch(e){wakeLock=null}}
-function closeZoom(){TZ=null;$('zoom').classList.remove('open','svmode','svsave','tz');keepAwake(false)}
+function closeZoom(){TZ=null;SCAN=null;$('zoom').classList.remove('open','svmode','svsave','tz','scan','pic','noqr','many');keepAwake(false)}
 function openCharaQr(i,kind){
   const l=myCharas(),ch=l[i];if(!ch)return;if(!ch[kind])kind=ch.save?'save':'fc';const a=ch[kind];if(!a)return;
-  dropUndo();const z=$('zoom');z.classList.add('svmode');z.classList.toggle('svsave',kind==='save');
+  dropUndo();const z=$('zoom');z.classList.remove('scan','pic');z.classList.add('svmode');z.classList.toggle('svsave',kind==='save');
   z.innerHTML=`<div class="svzh">${svIcon(ch,i)}<div><b>${esc(ch.name||'マイキャラ')}</b><small>${kind==='fc'?'Webフレンドコード':'セーブカード'}</small></div></div>
     ${ch.save&&ch.fc?`<div class="zseg" role="group" aria-label="出すQR">${['save','fc'].map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${KIND[k].label}</button>`).join('')}</div>`:''}
     <div class="holo"><div class="in"><img src="${charaQrUrl(a.qr)}" alt="${esc(ch.name||'')}の${KIND[kind].label}のQR"></div></div>

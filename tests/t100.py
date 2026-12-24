@@ -119,11 +119,12 @@ async def main():
         # ---- 8. きょう使う：Webフレンドコードの QR 拡大の［きょう使う］・マイコーデの コーデ画面の［きょう使う］
         await E("localStorage.removeItem('aipri5-today')")
         await E("(()=>{const c=[...document.querySelectorAll('#mcbox .card')].find(c=>shown[+c.dataset.i].name==='グミの服');c.click()})()");await pg.wait_for_timeout(300)
-        ck('Webフレンドコードは QR を大きく',await E("$('zoom').classList.contains('open')&&!!$('zpin')"))
+        ck('Webフレンドコードは QR を大きく',await E("$('zoom').classList.contains('scan')&&!!$('zmore')"));await pg.click('#zmore');await pg.wait_for_timeout(200)
         await pg.click('#zpin');await pg.wait_for_timeout(200)
         ck('きょう使うに入る（Webフレンドコード）',await E("isToday('FC:t100f1')"))
-        await E("closeZoom()");await pg.wait_for_timeout(200)
+        await E("closeSheet();closeZoom()");await pg.wait_for_timeout(200)
         await E("(()=>{const c=[...document.querySelectorAll('#mcbox .card')].find(c=>shown[+c.dataset.i].name==='いのりのコーデ');c.click()})()");await pg.wait_for_timeout(400)
+        await pg.click('#zmore');await pg.click('#zview');await pg.wait_for_timeout(400)   # 36a ⋮ → くわしい画面
         ck('マイコーデは コーデ画面・［きょう使う］がある',await E("$('view').classList.contains('open')&&!!$('vtoday')&&shown.every(x=>!x._fc)"))
         await E("$('vtoday').scrollIntoView({block:'center'})");await pg.click('#vtoday');await pg.wait_for_timeout(200)
         ck('きょう使うに入る（マイコーデ）',await E("JSON.parse(localStorage.getItem('aipri5-today')).length")==2)

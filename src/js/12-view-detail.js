@@ -87,15 +87,15 @@ function itemIndex(){const n=COORDS.length+'|'+((S.added||[]).length);if(ITX&&IT
   COORDS.forEach(c=>{if(!c||c.series===CHARA_SER)return;qrs(c).forEach(it=>{const k=itemKeyOf(it);if(!k)return;let s=m.get(k);if(!s){s=new Set();m.set(k,s)}s.add(c.key)})});
   ITX=m;ITX_N=n;return m}
 function sameItemKeys(c){const m=itemIndex(),out=new Set();qrs(c).forEach(it=>{const s=m.get(itemKeyOf(it));if(s)s.forEach(k=>{if(k!==c.key)out.add(k)})});return out}
-// 35a 同じ衣装の フレンドコード＝コーデ名の一致（空白・全角半角・さいごの「コーデ」は 見ない）。ID は キャラ・弾ごとに ちがい、ミックスコーデには ない
-const sameFc=(c,x)=>!!x._fc&&!!relName(c)&&relName(x)===relName(c);
+// 35a→36a 同じコーデの 関連キャラ（Webフレンドコード・マイコーデ）＝コーデ名の一致（空白・全角半角・さいごの「コーデ」は 見ない）。ID は キャラ・弾ごとに ちがい、ミックスコーデには ない
+const sameFc=(c,x)=>(!!x._fc||x.series==='マイコーデ')&&!!relName(c)&&relName(x)===relName(c);
 function relatedOf(c){if(!c)return [];const n=relName(c),b=famBase(c),same=c._fc?new Set():sameItemKeys(c);if(!n&&!b&&!same.size)return [];
   const seen=new Set([c.key]);
   const nm=x=>!!n&&relName(x)===n,fam=x=>!!b&&famBase(x)===b,it=x=>same.has(x.key);
   return allRelPool().filter(x=>{if(!x||!x.key||seen.has(x.key))return false;
     const hit=nm(x)||fam(x)||it(x);
     if(hit)seen.add(x.key);return hit})
-    .sort((x,y)=>{const f=(sameFc(c,x)?0:1)-(sameFc(c,y)?0:1);if(f)return f;const ex=(nm(x)?0:it(x)?1:2)-(nm(y)?0:it(y)?1:2);if(ex)return ex;
+    .sort((x,y)=>{const f=(sameFc(c,x)?0:1)-(sameFc(c,y)?0:1);if(f)return f;if(sameFc(c,x)&&!x._fc!==!y._fc)return x._fc?-1:1;const ex=(nm(x)?0:it(x)?1:2)-(nm(y)?0:it(y)?1:2);if(ex)return ex;
       return (x.series===c.series?0:1)-(y.series===c.series?0:1)}).slice(0,same.size?80:36)}
 const serLabel=s=>{const o=SERIES.find(y=>y.key===s);return o?o.label:s};
 const grpTag=x=>{const sl=serLabel(x.series),g=String(x.group||'').trim();if(!g)return sl;return g.startsWith(sl)?g:(sl+' '+g)};
@@ -111,7 +111,7 @@ function relSectionHtml(c){
   const r=relatedOf(c);if(!r.length)return '';
   const one=(x,fc)=>{const m=fc?(x.chara||''):relMeta(c,x);return `<button class="relc" data-rel="${esc(x.key)}" style="${cvar(x.chara)}"><div class="sleeve ${x._fc?'card59 fcs':isLookImg(x)?'look':isItemImg(x)&&coordImg(x)?'':'card59'}">${picTag(x,'')||`<span class="ph">${esc(x.name)}</span>`}${x._fc?fcMark(x):''}</div><span>${esc(nameOf(x)||x.name)}</span>${m?`<small class="relm">${x.chara?`<i class="dot" style="${cvar(x.chara)}"></i>`:''}<em>${esc(m)}</em></small>`:''}</button>`};
   const fc=r.filter(x=>sameFc(c,x)),rest=r.filter(x=>!sameFc(c,x)),sec=(t,l,f)=>l.length?`<div class="rel ${f?'relfc':''}"><b>${t}</b><div class="relrow">${l.map(x=>one(x,f)).join('')}</div></div>`:'';
-  return sec('同じ衣装のフレンドコード',fc,true)+sec('関連',rest,false);
+  return sec('関連キャラ（同じコーデ）',fc,true)+sec('関連',rest,false);
 }
 function openRelKey(k){
   if(String(k).startsWith('FC:')){

@@ -68,6 +68,7 @@ async def main():
         # キャラなしのマイコーデ → くわしい画面から マイキャラをえらぶ
         await E("U.mcGrp='etc';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
         await E("(()=>{const i=[...document.querySelectorAll('#mcbox .card')].findIndex(c=>shown[+c.dataset.i].name==='なしのコーデ');document.querySelectorAll('#mcbox .card')[i].click()})()");await pg.wait_for_timeout(400)
+        await pg.click('#zmore');await pg.click('#zview');await pg.wait_for_timeout(400)   # 36a すぐ QR → ⋮ → くわしい画面
         ck('くわしい画面はマイコーデだけで左右',await E("$('view').classList.contains('open')&&!shown.some(x=>x._fc)"))
         ck('マイキャラをえらぶボタン',await E("!!$('vmych')&&$('vmych').textContent.includes('マイキャラをえらぶ')"))
         await pg.click('#vmych');await pg.wait_for_timeout(300)
