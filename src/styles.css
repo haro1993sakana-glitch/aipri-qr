@@ -533,7 +533,9 @@
   .own.none{background:rgba(255,255,255,.92);border:2px dashed color-mix(in srgb,var(--mute) 70%,white);color:var(--mute);font-size:10px;font-weight:900;padding:0 7px}
   .sleeve.card59{aspect-ratio:59/86}
   .sleeve.card59 img{width:100%;height:100%;object-fit:cover}
-  .sleeve.card59.fcs{aspect-ratio:3/4}   /* 35a Webフレンドコード：保存した画像（3:4）を 切らずに見せる */
+  /* 38a Webフレンドコード：わくは たて長 2:3 に そろえる。よこ長（.fcland、fcFit）は 切らずに 見せて、すきまは ぼかした 同じ絵 */
+  .sleeve.card59.fcs,#mcbox .grid .sleeve{aspect-ratio:2/3}.sleeve.card59.fcs img{object-position:center top}
+  .sleeve.card59.fcs.fcland{background:var(--fcbg) center/cover no-repeat}.sleeve.card59.fcs.fcland img{object-fit:contain;object-position:center}.sleeve.fcs.fcland::before{display:none}
   .sleeve.look img{width:100%;height:100%;object-fit:cover;object-position:center top}
   .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:8px;margin-top:12px;align-items:stretch}
   .board .bcol{display:flex;flex-direction:column;gap:8px;justify-content:space-around}
@@ -919,6 +921,21 @@
   .crop.fcrop{width:min(72vw,280px);height:auto;aspect-ratio:3/4;border-radius:14px}
   .svform:has(.fcrop) input[type=range]{width:min(72vw,280px)}
   .fcbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 4px}.fcbtns .slbtn{min-height:44px}
+  /* 38a スクショを まとめて入れる */
+  .blpick{position:relative;overflow:hidden;cursor:pointer}.blpick input{position:absolute;inset:0;opacity:0;font-size:0}
+  .sheet:has(>.blk){display:flex;flex-direction:column;overflow:hidden;height:calc(100vh - 24px);height:calc(100dvh - 24px);max-height:none;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px)}
+  .blk{flex:1;min-height:0;display:flex;flex-direction:column}.blk h3{margin:0 0 4px}.blk .row{margin-top:10px;flex:none}.blk .row .ok{flex:2}.blk .row button{min-height:48px}
+  .blst{margin:0;font-size:12.5px;font-weight:700;color:var(--ink2)}.blbar{height:4px;border-radius:2px;background:var(--rule);margin:6px 0 10px;overflow:hidden;flex:none}.blbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+  .blw{flex:none;margin-bottom:10px}.blw>b{display:block;font-size:13px;margin-bottom:6px}.blw small{margin-left:6px;font-size:11px;color:var(--mute)}.blw .opts{max-height:102px;overflow-y:auto;padding:2px}.blw .opt{min-height:44px;padding:7px 15px;font-size:14px}.blw .opt svg.i{width:14px;height:14px}
+  .bll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:2px}
+  .bli{position:relative;flex:none;display:flex;gap:10px;padding:8px;border-radius:16px;background:var(--paper)}.bli[data-st=check],.bli[data-st=noqr],.bli[data-st=bad]{box-shadow:inset 0 0 0 2px #F3A6BD}
+  .blp{flex:none;width:84px;height:126px;border:0;padding:0;border-radius:10px;overflow:hidden;background:#fff;display:grid;place-items:center;color:var(--mute)}.blp img{width:100%;height:100%;object-fit:contain}.blp svg.i{width:24px;height:24px}
+  .blm{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.bltags{display:flex;flex-wrap:wrap;gap:4px;min-height:24px;padding-right:38px;align-items:center}
+  .blt{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#fff;color:var(--ink2);display:inline-flex;align-items:center;gap:2px}.blt.ok{color:#1E8A66}.blt.ng{background:#FFE3EB;color:#B4245E}.blt svg.i{width:12px;height:12px}
+  .blm .field{min-height:44px;padding:8px 12px}.blc .clist{margin-top:0}.blc .citem{min-height:44px}
+  .blsel{min-height:44px;width:100%;border:0;border-radius:12px;padding:0 10px;font-size:16px;background:transparent;color:var(--ink2)}
+  .blx{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center}.blx svg.i{width:16px;height:16px}
+  .bltap{text-align:center}.bltap img{max-width:100%;max-height:54vh;max-height:54dvh;border-radius:12px;cursor:pointer}.bltap .blqp{width:220px;background:#fff}
   .fcqrst{min-height:1.6em;margin:0;display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink2);text-align:center}
   .fcqrst svg.i{width:16px;height:16px;flex:none;color:var(--accent)}
   .fcqr .ph small{font-weight:600}

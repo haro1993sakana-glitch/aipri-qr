@@ -134,7 +134,7 @@ async def main():
         ck('＋の よみあげ名は「いのりに追加」',await E("$('fab').getAttribute('aria-label')")=='いのりに追加')
         await pg.click('#fab');await pg.wait_for_timeout(250)
         r=await E("(()=>{const s=$('sheet'),bs=[...s.querySelectorAll('.bact')];return [s.querySelector('h3').textContent,bs.map(b=>b.id),bs[bs.length-1].classList.contains('dim'),s.querySelector('.bacth').textContent,Math.round(bs[bs.length-1].getBoundingClientRect().height)]})()")
-        ck('メニュー：いのりに追加・マイキャラ・セーブデータは さいごで うすく',r[0]=='いのりに追加' and r[1]==['fcadd','mixb','addqr','mcacc'] and r[2] and r[3]=='じぶんのマイキャラ' and r[4]>=44,r)
+        ck('メニュー：いのりに追加・マイキャラ・セーブデータは さいごで うすく',r[0]=='いのりに追加' and r[1]==['fcadd','','mixb','addqr','mcacc'] and r[2] and r[3]=='じぶんのマイキャラ' and r[4]>=44,r)
         await pg.click('#fcadd');await pg.wait_for_timeout(250)
         r=await E("[document.querySelector('#sheet .fclock')&&document.querySelector('#sheet .fclock').textContent,!!$('fcw')]")
         ck('Webフレンドコード：キャラは いのり（自動で紐づく）',r[0] and 'いのり' in r[0] and '自動で紐づきます' in r[0] and not r[1],r)

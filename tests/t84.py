@@ -15,7 +15,7 @@ async def route(r):
 OK=[]
 def ck(name,cond,info=''):
     OK.append((name,bool(cond)));print(('○ ' if cond else '× ')+name,info)
-FC="#mcbox .card:has(.fcb)";MY="#mcbox .card:not(:has(.fcb))"
+FC="#mcbox .card:has(.fcs)";MY="#mcbox .card:not(:has(.fcs))"
 NMS="(sel)=>[...document.querySelectorAll(sel+' .nm')].map(x=>x.textContent)"
 async def main():
     async with async_playwright() as p:

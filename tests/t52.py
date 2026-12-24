@@ -74,7 +74,7 @@ async def main():
         await pg.click('#fab');await pg.click('#mcacc');await pg.click('#mapnew');await put('#mf_fc',FY)
         m=await E("(document.querySelector('.svmsg')||{}).textContent||''");ck('同じQRはべつのキャラに入れられない','もう入っています' in m,m);await pg.click('#svx')
         # QRを出す（Webフレンドコード）：大きいQRを読むと、入れたものと同じ
-        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200);await pg.click('#mcbox .card:has(.fcb) >> nth=0');await pg.wait_for_timeout(400);await shot(pg,'05zoomfc')
+        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200);await pg.click('#mcbox .card:has(.fcs) >> nth=0');await pg.wait_for_timeout(400);await shot(pg,'05zoomfc')
         res=await E("""(async()=>{const im=document.querySelector('#zoom.open .holo img');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
           const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return {same:!!q&&myCharas().some(ch=>ch.fc&&btoa(String.fromCharCode(...q.binaryData))===ch.fc.qr),n:document.querySelectorAll('#zoom img[alt=QR]').length}})()""")
         ck('Webフレンドコードの大きいQRは読める・QRは1つだけ',res['same'] and res['n']==1,res)

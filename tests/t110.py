@@ -62,6 +62,8 @@ async def main():
         await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':195,'y':650}]})
         for y in range(630,330,-20):
             await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':195,'y':y}]});await pg.wait_for_timeout(16)
+        for _ in range(8):   # 指を とめてから はなす（いきおいが のこると、つぎの タップは スクロールを とめるだけに なる＝ブラウザの ふつうの 動き）
+            await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':195,'y':350}]});await pg.wait_for_timeout(30)
         await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(400)
         r=[await E("$('zoom').scrollTop"),await E(Z+"('.relfc .relc')")];ck('1回の スワイプで 関連キャラの 絵が ぜんぶ見える（うしろの一覧は うごかない）',r[0]>0 and await E('scrollY')==0 and r[1] and r[1][3]<=844,r)
         await pg.screenshot(path=_os.path.join(TMP,'t110_rel.png'))

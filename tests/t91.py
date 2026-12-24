@@ -129,7 +129,7 @@ async def main():
         ck('マイキャラの＋（FAB）',await E("[!$('fab').hidden,$('fab').dataset.a,!document.querySelector('.mcadds')]")==[True,'chara',True])
         await pg.click('#fab');await pg.wait_for_timeout(300)
         m=await E("[...document.querySelectorAll('#sheet .bact')].map(b=>b.textContent.trim())")
-        ck('マイキャラの＋のメニュー（4つ・44px以上）',len(m)==4 and m[0].startswith('Webフレンドコード') and 'コーデを作る' in m[1] and '画像から' in m[2] and 'セーブデータ' in m[3] and await E("['fcadd','mixb','addqr','mcacc'].every(id=>$(id)&&$(id).getBoundingClientRect().height>=44)"),m)
+        ck('マイキャラの＋のメニュー（5つ・44px以上）',len(m)==5 and m[0].startswith('Webフレンドコード') and 'まとめて' in m[1] and 'コーデを作る' in m[2] and '画像から' in m[3] and 'セーブデータ' in m[4] and await E("['fcadd','mixb','addqr','mcacc'].every(id=>$(id)&&$(id).getBoundingClientRect().height>=44)"),m)
         ck('チップの＋・上の3つのボタンはない',await E("!$('mcplus')&&!document.querySelector('.mcadds')"))
         await pg.screenshot(path=_os.path.join(TMP,'t91_chara_menu.png'))
         await pg.click('#sheet .bact[data-k="mix"]');await pg.wait_for_timeout(300)

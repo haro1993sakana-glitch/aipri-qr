@@ -18,7 +18,7 @@ function openOneQr(ch,i,a){
 // 上から：× 名前 ⋮ → カードの画像 → 大きい QR（ここまで スクロールなし）→ 下に 関連（おすと とじずに その場で 入れかわる）。
 // x＝Webフレンドコード（fcPseudo）か コーデ（COORDS）。QR が いくつもある マイコーデは 1つだけ 大きく出し、下の チップで かえる（⑭ となりの QR を 読ませない）
 let SCAN=null;
-function scanQrs(x){return x._fc?(x._fc.qr?[{src:charaQrUrl(x._fc.qr),lbl:'',ng:''}]:[])
+function scanQrs(x){return x._fc?(x._fc.qr?[{src:charaQrUrl(x._fc.qr),ph:x._fc.qr.startsWith('IMG:'),lbl:'',ng:''}]:[])
   :qrs(x).filter(hasQr).map(it=>({src:qrSrc(it),ph:!!it.qp,lbl:x.cardQrs.includes(it)?cardLabel(it):(it.part?partLabel(it.part):(it.name||'QR')),ng:ngOf(x,it)}))}
 function openScan(x){
   dropUndo();const fc=x._fc||null,z=$('zoom'),l=scanQrs(x),pic=picTag(x,'カードの画像'),who=String((fc?fcWho(fc):x.chara)||'').trim();
@@ -84,6 +84,8 @@ async function fcReadThumb(ch,i,a){
 // QR は 同じ画像から うらで自動で読む（読めたら いっしょに保存・読めなくても 画像だけで保存できる）。前の「写真」と「QRのスクショ」を べつべつに えらぶ形は やめた
 function fcCrop(im,q){const S0=280,R=4/3,Sh=S0*R,W=im.naturalWidth,H=im.naturalHeight,base=Math.max(S0/W,Sh/H);
   if(!q)return {im,S:S0,R,base,z:1,x:0,y:0};
+  // 38a 公式の画面の スクショなら カードだけに ぴったり
+  const b=fcCardBox(im,q);if(b&&b.sure)return fcBoxCrop(im,b);
   // フレコのカードは QR の上に キャラの絵。QR の 2.6こ分 上から QR の下までが 入るように
   const cy=(q.y-q.h*0.95)*H,z=Math.min(4,Math.max(1,Sh/(q.h*H*3.4*base))),s=base*z;
   return {im,S:S0,R,base,z,x:(W/2-q.x*W)*s,y:(H/2-cy)*s}}
@@ -92,6 +94,8 @@ function fcNameCands(v,chara){const w=norm(v);if(!w)return '';const seen=new Set
     .map((x,i)=>[x,(who&&charaKey(x.chara)===who?0:2)+(norm(x.name).startsWith(w)?0:1),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(a=>a[0])
     .filter(x=>{const k=norm(x.name);if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);
   return l.length?`<div class="clist">${l.map(x=>`<button class="citem" data-n="${esc(x.name)}">${picTag(x,'')||'<span></span>'}<span>${esc(x.name)}</span></button>`).join('')}</div>`:''}
+// 行の name（どの マイキャラの ものか）：キャラが マイキャラなら その名前、公式キャラなら はじめの マイキャラ
+const fcSaveName=(accs,who,row)=>accs.some(x=>x.name===who)?who:row&&row.name?row.name:(accs[0]&&accs[0].name)||who||'マイキャラ';
 function editFc(ch,row,preChara,lockChara){
   const accs=myCharas();
   const fcRows=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(fcWho).filter(Boolean);
@@ -119,7 +123,7 @@ function editFc(ch,row,preChara,lockChara){
       else{applyQr();draw()}})()};
   const keep=()=>{if(!$('fcn'))return;o.coord=$('fcn').value.trim();if($('fcwx')){const xv=$('fcwx').value.trim();if(xv)o.chara=xv}};
   const draw=()=>{const keepY=$('scrim').classList.contains('open')?$('sheet').scrollTop:0;
-    if(o.crop){sheet(`<h3 data-fcedit>画像を切りぬく</h3><div class="svform"><div class="crop fcrop" id="fccrop"><img alt=""></div>
+    if(o.crop){sheet(`<h3 data-fcedit>画像を切りぬく</h3><div class="svform"><div class="crop fcrop" id="fccrop" style="aspect-ratio:1/${o.crop.R}"><img alt=""></div>
         <input type="range" id="fczoom" min="1" max="4" step="0.01" value="${o.crop.z}" aria-label="画像の大きさ">
         <p class="hint" style="margin:0;text-align:center">ドラッグで位置、バー（2本指）で大きさを合わせてね</p>
         <p class="fcqrst" id="fcqrst">${qrLine()}</p></div>
@@ -128,7 +132,7 @@ function editFc(ch,row,preChara,lockChara){
       box.addEventListener('pointerdown',()=>{cr.moved=true});
       $('fczoom').oninput=e=>{cr.moved=true;zoomTo(+e.target.value)};
       $('fccc').onclick=()=>{o.crop=null;o.pick=null;if(o.back)Object.assign(o,o.back);o.back=null;draw()};
-      $('fccok').onclick=()=>{let u='';try{u=cropOut(cr,{w:420,max:42000})}catch(e){u=''}
+      $('fccok').onclick=()=>{let u='';try{u=cropOut(cr,{w:cr.R<1?520:420,max:42000})}catch(e){u=''}
         if(!u){toast('この画像は入れられませんでした');return}
         o.thumb=u;o.crop=null;o.back=null;applyQr();if(o.qrSt==='ok'&&o.got.length>1)o.ask=true;draw()}});return}
     if(o.old){sheet(`<h3 data-fcedit>この画像から QR を読めませんでした</h3>
@@ -174,9 +178,7 @@ function editFc(ch,row,preChara,lockChara){
       if($('fcdel'))$('fcdel').onclick=()=>{keep();askTrash('このWebフレンドコードを ごみ箱に入れる？',row.thumb||(row.qr?qrDataUrl(row.qr):''),[row.id],()=>editFc(ch,row,preChara,lockChara))};   // 25a 消す前に 確認（セーブデータは消えない）
       $('fcok').onclick=async()=>{if(!(o.qr||o.thumb)||busy)return;keep();busy=true;draw();
         if(o.qrSt==='reading'&&o.wait){await o.wait;if(!mine())return;if(o.ask||o.old){busy=false;draw();return}}   // QR を 読みおわってから 保存
-        const accMatch=accs.find(x=>x.name===o.chara);
-        const saveName=accMatch?accMatch.name:(row&&row.name?row.name:(accs[0]&&accs[0].name)||o.chara||'マイキャラ');
-        const pay={series:CHARA_SER,name:saveName,coord:o.coord,part:'フレコ',chara:o.chara,link:'',qr:o.qr,photo:'',thumb:o.thumb,group:'',ch:false};
+        const pay={series:CHARA_SER,name:fcSaveName(accs,o.chara,row),coord:o.coord,part:'フレコ',chara:o.chara,link:'',qr:o.qr,photo:'',thumb:o.thumb,group:'',ch:false};
         let saved=row;try{if(row){pay.id=row.id;await gs('addQr',pay);Object.assign(row,pay)}else{const id=await gs('addQr',pay);saved={...pay,id,created:Date.now()};S.added=[...(S.added||[]),saved]}
           cacheAdded();build();mcShow(fcPseudo(saved,null));closeSheet();refresh();toast('保存しました')}catch(err){busy=false;if(mine())draw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}};
     })};

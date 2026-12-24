@@ -25,6 +25,7 @@ const SV_COL=['#FF9CCB,#E8338B','#C9AEFF,#8B62E6','#9ADBFF,#4A9FE8','#FFD681,#FF
 function svIcon(a,i){return `<span class="svic" style="background:linear-gradient(135deg,${SV_COL[(i||0)%SV_COL.length]})">${a&&a.thumb?`<img src="${esc(a.thumb)}" alt="">`:esc([...((a&&a.name)||'？').trim()||'？'][0])}</span>`}
 // マイキャラのQR：作った絵はスマホにも残して、電波がなくても出せるようにする
 function charaQrUrl(b64){
+  if(b64&&b64.startsWith('IMG:'))return b64.slice(4);   // 38a 写真のままの QR
   if(!b64)return '';   // 30a 画像だけの Webフレンドコード（QR なし）
   const k='mc:'+b64;if(QR_CACHE[k])return QR_CACHE[k];
   const kept=ls.get('aipri5-svqr',{});
@@ -166,8 +167,11 @@ function openMcAdd(){const m=MC_ADD;if(!m)return;
   sheet(`<h3>${m.who?esc(m.who)+'に追加':'マイキャラに追加'}</h3><div class="bacts">
     ${m.top?accB+'<h4 class="bacth">Webフレンドコード・マイコーデ</h4>':''}
     <button class="bact" data-k="fc" id="fcadd">${ic('qr')}<span>Webフレンドコード<small>画像のまま入れる・QRも読む</small></span></button>
+    ${BULK&&BULK.items.length?`<button class="bact" id="fcgo">${ic('undo')}<span>まとめて入れる つづき<small>${BULK.items.length}まい のこっています</small></span></button>`
+      :`<label class="bact blpick">${ic('camera')}<span>スクショを まとめて入れる<small>なんまいでも えらべる・カードと QR に 自動で わける</small></span><input type="file" accept="image/&#42;" multiple id="fcbulk"></label>`}
     <button class="bact" data-k="mix" id="mixb">${ic('cards')}<span>コーデを作る（パーツをえらぶ）</span></button>
     <button class="bact" data-k="img" id="addqr">${ic('camera')}<span>画像から追加（マイコーデ）</span></button>
     ${m.top?'':`<h4 class="bacth">${m.off?'じぶんのマイキャラ':'マイキャラ'}</h4>${accB}`}</div>
     <div class="row"><button id="mac">とじる</button></div>`,()=>{
-    $('sheet').querySelectorAll('.bact[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeSheet();m[k]()});$('mac').onclick=closeSheet})}
+    $('sheet').querySelectorAll('.bact[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeSheet();m[k]()});$('mac').onclick=closeSheet;
+    if($('fcgo'))$('fcgo').onclick=()=>{drawBulk();if(BULK)bulkRead(BULK)};if($('fcbulk'))$('fcbulk').onchange=e=>openBulk(e.target.files,m.who)})}

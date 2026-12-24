@@ -8,8 +8,8 @@ function ownBadge(c,n){
   if(!c.ownIds.length||c.series!=='おねがいアイプリ')return '';
   if(c.ownIds.length===1)return n?`<span class="own">${ic('check')}</span>`:'';
   const o=ownN(c),t=c.ownIds.length;return `<span class="own ${o===t?'':o?'part':'none'}">${o===t?ic('check'):''}${o}/${t}</span>`}
-// 35a Webフレンドコードの 印：QR が 入っているときだけ 角に 小さな QR
-const fcMark=c=>c._fc.qr?`<span class="qrn fcb" title="おすと QR">${ic('qr')}</span>`:'';
+// 38a Webフレンドコードの 印：QR が ない ときだけ（あるのが ふつうなので。35a は 逆に あるときに 出していた）
+const fcMark=c=>c._fc.qr?'':'<span class="qrn fcb none">QRなし</span>';
 function tile(c,i){
   const s=cstate(c),nm=nameOf(c),img=coordImg(c),pend=!img&&pendingArt(c),n=c.ownIds.length===1?cnt(c.ownIds[0]):0,qn=qrCount(c);
   const off=c.series==='おねがいアイプリ'&&c.ownIds.length&&!owned(c)&&!qrMode(c);

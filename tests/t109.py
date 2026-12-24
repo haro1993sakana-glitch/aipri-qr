@@ -51,14 +51,14 @@ async def main():
           {id:'t9m',series:'マイコーデ',name:'グミの服 トップス',coord:'グミの服',part:'トップス',chara:'テストA',link:'',qr:btoa('MY-9'),created:4,group:'マイコーデ'}];
           cacheAdded();build();U.tab='coords';U.ser='マイキャラ';mcGo('onegai','o:いのり');refresh();window.__gs=[];const run0=google.script.run,mk=(r,ng)=>new Proxy({},{get:(_,f)=>f==='withSuccessHandler'?h=>mk(r.withSuccessHandler(h),ng):f==='withFailureHandler'?h=>mk(r.withFailureHandler(h),h):(...x)=>{
             if(/^addQr/.test(f)){window.__gs.push([f,x[0].id,!!x[0].thumb,x[0].coord,x[0].chara]);if(window.__fail){setTimeout(()=>ng&&ng(new Error('x')),0);return}}return r[f](...x)}});google.script.run=mk(run0,null)})()""");await pg.wait_for_timeout(300)
-        r=dict(map(tuple,await E(FCP)));ck('QR の印は QR のある行だけ',r=={'グミの服':False,'なまえなし':True},r)
-        rt=await E("(()=>{const x=document.querySelector('#mcbox .card .sleeve').getBoundingClientRect();return x.height/x.width})()");ck('カードは たて長 3:4',abs(rt-4/3)<.03,rt)
+        r=dict(map(tuple,await E(FCP)));ck('「QRなし」の印は QR のない行だけ',r=={'グミの服':True,'なまえなし':False},r)
+        rt=await E("(()=>{const x=document.querySelector('#mcbox .card .sleeve').getBoundingClientRect();return x.height/x.width})()");ck('カードは たて長 2:3',abs(rt-1.5)<.03,rt)
         await pg.screenshot(path=_os.path.join(TMP,'t109_list.png'))
         i=await E("shown.findIndex(x=>x._fc&&x._fc.id==='t9a')")
         await pg.tap(f'#mcbox .card[data-i="{i}"]');await pg.wait_for_function("!!document.querySelector('#zoom.open .holo')",timeout=60000);await pg.wait_for_timeout(300)
         r=await E("[S.added.find(a=>a.id==='t9a').qr===window.__T.qr,window.__gs]")
         ck('画像だけの行 → おすと QR が出て その行に 保存（画像も いっしょに送る）',r[0] and len(r[1])==1 and r[1][0][1:]==['t9a',True,'グミの服','いのり'],r)
-        ck('一覧にも QR の印',dict(map(tuple,await E(FCP)))['グミの服'])
+        ck('一覧の「QRなし」が きえる',not dict(map(tuple,await E(FCP)))['グミの服'])
         # ---- 2. 関連：同じ衣装のフレンドコード が先・コーデ名の一致
         r=await E("[...document.querySelectorAll('#zoom .rel')].map(s=>[s.querySelector('b').textContent,[...s.querySelectorAll('.relc')].map(b=>b.dataset.rel)])")
         ck('先頭に「同じ衣装のフレンドコード」：空白・さいごの「コーデ」の ちがいは 同じ・ひらがなの べつ名は 入らない',r[0][0]=='関連キャラ（同じコーデ）' and sorted(r[0][1][:2])==['FC:t9b','FC:t9d'],r)
