@@ -100,8 +100,8 @@ function editFc(ch,row,preChara,lockChara){
         const accMatch=accs.find(x=>x.name===o.chara);
         const saveName=accMatch?accMatch.name:(row&&row.name?row.name:(accs[0]&&accs[0].name)||o.chara||'マイキャラ');
         const pay={series:CHARA_SER,name:saveName,coord:o.coord,part:'フレコ',chara:o.chara,link:'',qr:o.qr,photo:'',thumb:o.thumb,group:'',ch:false};
-        try{if(row){pay.id=row.id;await gs('addQr',pay);Object.assign(row,pay)}else{const id=await gs('addQr',pay);S.added=[...(S.added||[]),{...pay,id,created:Date.now()}]}
-          cacheAdded();build();closeSheet();refresh();toast('保存しました')}catch(err){busy=false;if(mine())draw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}};
+        let saved=row;try{if(row){pay.id=row.id;await gs('addQr',pay);Object.assign(row,pay)}else{const id=await gs('addQr',pay);saved={...pay,id,created:Date.now()};S.added=[...(S.added||[]),saved]}
+          cacheAdded();build();mcShow(fcPseudo(saved,null));closeSheet();refresh();toast('保存しました')}catch(err){busy=false;if(mine())draw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}};
     })};
   draw();
 }
@@ -242,6 +242,7 @@ function openCharaEdit(ch,first){
         if(ch)for(const a of ch.rows){if(a===st.slots.save.row||a===st.slots.fc.row||!S.added.includes(a))continue;
           const pay={series:CHARA_SER,name:nm,coord:'',part:a.part,chara:'',link:'',qr:a.qr,photo:'',thumb:st.thumb,group:'',ch:false,id:a.id,...keepDressed(a,nm)};await gs('addQr',pay);Object.assign(a,pay)}
         if(ch&&U.mcSel==='c:'+String(ch.name||'').trim()){U.mcSel='c:'+nm.trim();ls.set('aipri5-mcsel',U.mcSel)}   // 24a 名前をかえても そのキャラの画面のまま
+        if(!ch&&U.tab==='coords'&&U.ser==='マイキャラ')mcGo('mine','');   // 34a 新しいマイキャラは［マイキャラ］のタブで見せる
         cacheAdded();if(mine())closeSheet();refresh();toast(ch?'保存しました':`「${nm}」を入れました`);
       }catch(err){console.error(err);logErr('save',err&&err.message||err,'マイキャラの保存');st.busy=false;cacheAdded();st.msg='保存できませんでした。電波を確認して、もう一度ためしてください。';if(mine())draw();else toast('保存できませんでした')}};
   };

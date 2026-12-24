@@ -213,7 +213,7 @@ ${ctx.chara?charaLock(ctx.chara):''}`:''}
           if(ctx.replaceId&&saved)setTrash([ctx.replaceId],[]);   // 18a QR変更・撮り直し：前の QR はごみ箱へ（もどせる）
           cacheAdded();build();closeSheet();
           if(!c&&!item){const lastId=S.added[S.added.length-1].id;const at=COORDS.find(x=>qrs(x).some(q=>q.addId===lastId)||x.addCard===lastId);
-            if(at){shown=[at];openView(0);U.revealKey=at.key}}
+            if(at){if(at.series==='マイコーデ')mcShow(at);shown=[at];openView(0);U.revealKey=at.key}}
           toast((recs.length>1?`QRを${saved}こ保存しました`:'保存しました')+(toChara.length?`。${toChara.join('・')}のWebフレンドコードはマイキャラにも入れました`:''));refresh();
         }catch(err){console.error(err);logErr('save',err&&err.message||err,'QRの保存 '+saved+'こ目のあと');busy=false;if(saved){build();refresh()}draw();toast(saved?`${saved}こまで保存できました。のこりは電波を確認して、もう一度ためしてください`:'保存できませんでした。電波を確認して、もう一度ためしてください')}};
     })};

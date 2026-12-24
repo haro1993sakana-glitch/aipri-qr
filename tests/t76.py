@@ -130,12 +130,13 @@ async def main():
         await pg.click('#atclean');await pg.wait_for_timeout(2500);ck('クリーニングしても落ちない',await E("!!$('atclean')||document.querySelectorAll('#sheet .qpick').length>0"))
         await E("closeSheet()")
         # ① マイキャラ：タブ・Webフレンドコード
+        await E("window.pull=async()=>{}")   # 行をモックに通さず入れるので、45秒ごとの読みなおしで消えないように（t103 と同じ）
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
         await E("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［マイキャラ］のタブ
-        if await E("!document.querySelector('.mct[data-k^=\"c:\"]')"):
+        if await E("!document.querySelector('.chchip[data-k^=\"c:\"]')"):
             await E("S.added=[...S.added,{id:'t76s',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-A'),created:1},{id:'t76t',series:'マイキャラ',name:'テストB',coord:'',part:'フレコ',chara:'',link:'',qr:btoa('FC-B'),created:2}];build();refresh()")
         await pg.wait_for_timeout(300)
-        ck('マイキャラのタイル（24a）',await E("document.querySelectorAll('.mct[data-k^=\"c:\"]').length")>=1)
+        ck('マイキャラのタイル（24a）',await E("document.querySelectorAll('.chchip[data-k^=\"c:\"]').length")>=1)
         await pg.click('#fab');await pg.click('#fcadd');await pg.wait_for_timeout(200)
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T76-FC'),x:.5,y:.5,w:.3,h:.3},{qr:btoa('T76-X'),x:.5,y:.9,w:.1,h:.1}]")
         await pg.set_input_files('#fcp3',FIX+'/mycoord.jpg');await pg.wait_for_function("!!$('fcqrst')&&$('fcqrst').textContent.includes('2こ')",timeout=30000)   # 30a 画像1まい → 切りぬき（QR は うらで読む）
@@ -149,9 +150,9 @@ async def main():
         ck('Webフレンドコードをたす（公式キャラ）',fc==[['フレコ','グミの服','いのり']],fc)
         # 21a 公式キャラ（いのり）に着せたものは、マイキャラではなく 公式キャラ（数つき）。24a タイルに
         await E("U.mcGrp='off';ls.set('aipri5-mcgrp','off');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［公式キャラ］のタブ
-        oc=await E("(b=>b&&(b.querySelector('.tbadge')||{}).textContent)(document.querySelector('.mct[data-k=\"o:いのり\"]'))")
-        ck('公式キャラのタイル（いのり・1）',oc=='1' and await E("!document.querySelector('.mct[data-k=\"c:いのり\"]')"),oc)
-        await pg.click('.mct[data-k="o:いのり"]');await pg.wait_for_timeout(200)
+        oc=await E("(b=>b&&(b.querySelector('small')||{}).textContent)(document.querySelector('.chchip[data-k=\"o:いのり\"]'))")
+        ck('公式キャラのタイル（いのり・1）',oc=='1' and await E("!document.querySelector('.chchip[data-k=\"c:いのり\"]')"),oc)
+        await pg.click('.chchip[data-k="o:いのり"]');await pg.wait_for_timeout(200)
         ck('いのりのタブにコーデ',await E("[...document.querySelectorAll('#mcbox .card:has(.fcb) .nm')].map(x=>x.textContent)")==['グミの服'])
         await pg.screenshot(path='/tmp/t76_mc.png')
         await pg.click('#mcbox .card:has(.fcb) >> nth=-1');await pg.wait_for_timeout(300)

@@ -132,14 +132,15 @@ async def main():
         ck('マイキャラの見出しと1まいめが重ならない',r and r[0]<=r[1],r)
         await pg.screenshot(path=_os.path.join(TMP,'t97_mychara.png'))
         # 24a 公式キャラは キャラの一覧（第1階層）の タイル。0件のキャラは「未登録の公式キャラを見る」の中
-        await pg.click('#mcback');await pg.wait_for_timeout(300);await E("U.mcGrp='off';U.mcSel='';renderMain()");await pg.wait_for_timeout(300)
-        r=await E("[...document.querySelectorAll('.mct[data-k^=\"o:\"]')].map(b=>[b.dataset.k.slice(2),Math.round(b.getBoundingClientRect().height)])")
+        r=[]
+        for t in ('onegai','himitsu'):
+            await pg.click(f'#mcseg [data-g="{t}"]');await pg.wait_for_timeout(300)
+            r+=await E("[...document.querySelectorAll('#mcchips .chchip')].map(b=>b.dataset.k)")
         nofc=await E("offCharas().length")   # 21a 同じ名前は1つ
-        ck('公式キャラのタイル（おねがい・ひみつの ぜんぶ）・44px',len(r)==nofc and len(r)>=15 and all(h>=44 for t,h in r) and r[0][0]=='いのり',[len(r)]+[t for t,h in r])
-        ck('31a 公式キャラの タブには マイキャラを出さない',await E("!document.querySelector('.mct[data-k^=\"c:\"]')"))
+        ck('34a おねがい・ひみつの チップを あわせると 公式キャラ ぜんぶ（マイキャラは まざらない）',len(set(r))==len(r)==nofc and nofc>=15 and all(k.startswith('o:') for k in r),[len(r),r])
         # 21a 公式キャラは マイキャラの画面のまま そのキャラを えらぶ。図鑑へは 上の行の［図鑑で見る ›］
-        await E("document.querySelector('.mct[data-k=\"o:ひまり\"]').scrollIntoView({block:'center'})");await pg.wait_for_timeout(200)
-        await pg.click('.mct[data-k="o:ひまり"]');await pg.wait_for_timeout(400)
+        await E("document.querySelector('.chchip[data-k=\"o:ひまり\"]').scrollIntoView({block:'center'})");await pg.wait_for_timeout(200)
+        await pg.click('.chchip[data-k="o:ひまり"]');await pg.wait_for_timeout(400)
         r=await E("[U.tab,U.ser,U.mcSel,!!$('mcdex')]")
         ck('公式キャラ → マイキャラのまま そのキャラを えらぶ（21a）',r==['coords','マイキャラ','o:ひまり',True],r)
         await pg.click('#mcdex');await pg.wait_for_timeout(400)

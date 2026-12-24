@@ -100,7 +100,7 @@ async def main():
           {id:'t91f2',series:'マイキャラ',name:'テストA',coord:'ももの服',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC-B'),created:3}];build();refresh()})()""")
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(400)
         await E("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［マイキャラ］のタブ
-        await pg.click('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(400)   # 24a キャラのタイル → テストA
+        await pg.click('.chchip[data-k="c:テストA"]');await pg.wait_for_timeout(400)   # 24a キャラのタイル → テストA
         await E("ls.set('aipri5-cols',4);applyView()")
         gb=await E("Math.round(document.querySelector('#list .grid').getBoundingClientRect().bottom)")
         ck('一覧は短い（下に空白がある）',gb<560,gb)

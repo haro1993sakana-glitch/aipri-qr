@@ -103,12 +103,11 @@ async def main():
         ck('えらんだ カードは 外がわに ピンクの 輪（ほかの カードとは ちがう）',r and r['pressed']=='true' and 'rgb(194, 45, 97) 0px 0px 0px 5.5px' in r['sh'] and r['ol']=='none' and r['sh']!=r['other'],r)
         await pg.screenshot(path=_os.path.join(TMP,'t106_picked.png'))
         await E("U.picking=false;U.pick.clear();refresh()");await pg.wait_for_timeout(300)
-        # ---- マイキャラ（タイル → ゆめ）
+        # ---- マイキャラ（チップ → ゆめ）
         await pg.tap('#tabs [data-t="chara"]');await pg.wait_for_timeout(500)
         await E("U.mcGrp='mine';U.mcSel='';ls.set('aipri5-mcsel','');refresh()");await pg.wait_for_timeout(400)
-        await chk('マイキャラ（キャラのタイル）')
-        ck('マイキャラの アイコンは レース（点々の ふち）',await E("getComputedStyle(document.querySelector('.mct .svic')).outlineStyle")=='dotted')
-        await pg.tap('.mct[data-k="c:ゆめ"]');await pg.wait_for_timeout(500)
+        await chk('マイキャラ（タブ・チップ）')
+        await pg.tap('.chchip[data-k="c:ゆめ"]');await pg.wait_for_timeout(500)
         await chk('マイキャラ（ゆめ）')
         await pg.tap('#fab');await pg.wait_for_timeout(400)
         await chk('＋の シート','#sheet')

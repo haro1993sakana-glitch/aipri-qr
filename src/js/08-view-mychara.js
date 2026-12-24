@@ -55,9 +55,6 @@ function mcAutoIcons(){if(MC_AUTO)return MC_AUTO;const m=new Map(),names=new Set
   (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').forEach(a=>{const w=String(fcWho(a)||'').trim();if(w&&a.thumb&&!m.has(w))m.set(w,a.thumb)});
   poolOf('マイコーデ').forEach(c=>{const w=names.has(norm(c.chara||''))?String(c.chara).trim():'';if(w&&!m.has(w)){let u='';try{u=coordImg(c)}catch(e){}if(u)m.set(w,u)}});
   return m}
-// 24a マイキャラの画面は2だん：第1階層＝キャラのタイル（マイキャラ・公式キャラ）→ タップで 第2階層＝そのキャラの Webフレンドコード・マイコーデ（図鑑と同じ .grid）
-// U.mcSel：''＝第1階層、'__all'＝ぜんぶ、'c:名前'＝マイキャラ、'o:名前'＝公式キャラ（この端末の aipri5-mcsel。下のメニューの「マイキャラ」をおすと 第1階層）
-// 公式キャラ（おねがい・ひみつ）は 登録のあるキャラを先に（多い順）、0件のキャラは その下に「未登録の公式キャラ」の見出しで いつも出す（30c：前は たたんでいたが、ひらく1タップが おしい）
 const OFF_SERS=['おねがいアイプリ','ひみつのアイプリ'];
 // 公式キャラの一覧（同じ名前は1つ。図鑑で見るときのシリーズは さきに出てきたほう）
 function offCharas(){const seen=new Set(),l=[];
@@ -76,43 +73,77 @@ function offPicCoord(name){
 // 21a キャラが自動で決まるときの1行（Webフレンドコード・コーデを作る・画像から追加 の シートで同じ形）
 const charaLock=nm=>`<div class="fclock"><span>キャラ：<b>${esc(nm)}</b></span><small>自動で紐づきます</small></div>`;
 function goOffChara(ser,nm){U.tab='coords';U.ser=ser;ls.set('aipri4-ser',ser);serChanged();U.grp='__all';U.q='';clearF(U.f);U.f.chara=[charaKey(nm)];scrollTo(0,0);refresh()}
-function renderCharas(el){
-  const accs=myCharas();accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
-  const accMap=new Map(accs.map((ch,i)=>[ch.name,{ch,i}])),noAcc=new Map();
-  const fcs=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(a=>{const who=fcWho(a);
-    const ch=accs.find(x=>x.rows.includes(a))||accs[0]||{name:a.name||who||'マイキャラ',thumb:a.thumb||'',rows:[a]};return {a,ch,who}});
-  const mys=poolOf('マイコーデ');
-  // 21a 公式キャラ（おねがい・ひみつ）の名前の Webフレンドコード・マイコーデは、マイキャラではなく 公式キャラに入れる
-  // （同じ名前のセーブデータがあるときは マイキャラのほう）
-  const offL=offCharas(),offBy=new Map(offL.map(o=>[norm(o.name),o])),saveNames=new Set(accs.filter(ch=>ch.save).map(ch=>norm(ch.name)));
+// 34a いちばん上に［マイキャラ｜おねがい｜ひみつ｜その他］、その下に キャラ名だけの チップ（顔のアイコンなし・折り返し）、すぐ下に カードの一覧（図鑑と同じ .grid）。
+// 前の［すべて］と キャラのタイル（第1階層）は なくした。チップを えらんでいないときは そのタブの ぜんぶ。もう一度おすと 外れる
+// U.mcGrp（aipri5-mcgrp）＝タブ、U.mcSel（aipri5-mcsel）＝チップ：''＝えらんでいない、'c:名前'＝マイキャラ、'o:名前'＝公式キャラ（おねがい・ひみつ）、'e:名前'＝その他（'e:' だけ＝キャラなし）
+const MC_TABS=[['mine','マイキャラ'],['onegai','おねがい'],['himitsu','ひみつ'],['etc','その他']];
+const MC_SER_TAB={'おねがいアイプリ':'onegai','ひみつのアイプリ':'himitsu'};
+// どの コード・コーデが どのチップ・どのタブか。公式キャラの名前のものは 公式キャラへ（21a 同じ名前のセーブデータがあるときだけ マイキャラ）。
+// その他＝プリマジのキャラ・キャラなし・一覧にない名前の マイコーデ（ここに入れないと どこからも 見えなくなる）
+function mcCx(){
+  const accs=myCharas(),offL=offCharas(),offBy=new Map(offL.map(o=>[norm(o.name),o])),saveNames=new Set(accs.filter(ch=>ch.save).map(ch=>norm(ch.name)));
   const offOf=n=>{const o=offBy.get(norm(baseChara(n)));return o&&!saveNames.has(norm(n))?o:null};
-  const names=new Set(myCharaNames().filter(n=>!offOf(n)).map(norm));
-  const rawWho=x=>String((x._fc?fcWho(x._fc):x.chara)||'').trim();
-  const whoOf=x=>{const w=rawWho(x);return !w||offOf(w)?'':x._fc||names.has(norm(w))?w:''};
-  const offWho=x=>{const o=offOf(rawWho(x));return o?o.name:''};
-  const all=mcOrdered([...fcs.map(x=>fcPseudo(x.a,x.ch)),...mys]);
+  const isPri=n=>!saveNames.has(norm(n))&&CHARA_BY['ワッチャプリマジ'].includes(baseChara(n));
+  const names=new Map();myCharaNames().forEach(n=>{const k=norm(n);if(!names.has(k)&&!offOf(n)&&!isPri(n))names.set(k,n)});
+  const keyOfName=w=>{const o=offOf(w);return o?'o:'+o.name:isPri(w)?'e:'+baseChara(w):w&&names.has(norm(w))?'c:'+names.get(norm(w)):'e:'+w};
+  const keyOf=x=>keyOfName(String((x._fc?fcWho(x._fc):x.chara)||'').trim());
+  const tabOf=k=>k.startsWith('c:')?'mine':k.startsWith('o:')?MC_SER_TAB[(offBy.get(norm(k.slice(2)))||{}).ser]||'etc':'etc';
+  return {accs,offL,names,keyOf,keyOfName,tabOf}}
+function mcGo(tab,sel){U.mcGrp=tab;U.mcSel=sel;ls.set('aipri5-mcgrp',tab);ls.set('aipri5-mcsel',sel)}
+// 入れた・なおした コード・コーデが いまの タブ・チップで 見えないときは、見える タブへ うつる（34a：［すべて］がないので）
+function mcShow(x){if(!x||U.tab!=='coords'||U.ser!=='マイキャラ')return;const cx=mcCx(),k=cx.keyOf(x),t=cx.tabOf(k);if(U.mcGrp!==t||(U.mcSel&&U.mcSel!==k))mcGo(t,'')}
+function renderCharas(el){
+  const cx=mcCx(),{accs,offL,names,keyOf,tabOf}=cx;accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
+  const fcs=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(a=>
+    ({a,ch:accs.find(x=>x.rows.includes(a))||accs[0]||{name:a.name||fcWho(a)||'マイキャラ',thumb:a.thumb||'',rows:[a]}}));
+  const all=mcOrdered([...fcs.map(x=>fcPseudo(x.a,x.ch)),...poolOf('マイコーデ')]),kOf=new Map(all.map(x=>[x,keyOf(x)]));
   const fq=qWords(U.qs.chara);
-  const hit=x=>x._fc?(!fq.length||fq.every(w=>[x._fc.coord,x._fc.chara,x._fc.name,whoOf(x)].join(' ').includes(w))):qHit(x,U.qs.chara);
-  const cntMap=new Map(),autoIc=new Map(),offCnt=new Map();
-  all.forEach(x=>{const w=whoOf(x),ow=offWho(x);if(w)cntMap.set(w,(cntMap.get(w)||0)+1);if(ow)offCnt.set(ow,(offCnt.get(ow)||0)+1);
-    if(w&&!autoIc.has(w)){let u='';try{u=(x._fc&&x._fc.thumb)||coordImg(x)}catch(e){}if(u)autoIc.set(w,u)}});
-  MC_AUTO=autoIc;
-  // セーブデータだけのマイキャラ（コード0件）もタイルに出す（名前の変更・削除の入口をなくさない）
-  accs.forEach(ch=>{const n=String(ch.name||'').trim();if(n&&!cntMap.has(n)&&!offOf(n))cntMap.set(n,0)});
-  const charaList=[...cntMap.entries()].map(([name,count])=>({name,count,k:'c:'+name,acc:accMap.get(name)||null}))
-    .sort((a,b)=>(b.count-a.count)||((a.acc?0:1)-(b.acc?0:1))||a.name.localeCompare(b.name,'ja'));
-  let sel=U.mcSel||'';
-  // 21a 前は マイキャラのほうだった 公式キャラ（Webフレンドコードのキャラ）を えらんでいたら、公式キャラへ
-  if(sel.startsWith('c:')&&!charaList.some(x=>x.k===sel)&&offOf(sel.slice(2))){sel='o:'+offOf(sel.slice(2)).name;U.mcSel=sel;ls.set('aipri5-mcsel',sel)}
-  const active=charaList.find(x=>x.k===sel)||null;
-  const offAct=!active&&sel.startsWith('o:')?offL.find(o=>'o:'+o.name===sel)||null:null,offN=offAct?offCnt.get(offAct.name)||0:0;
-  // 24a えらんでいたキャラが なくなった（名前をかえた・消した）ら キャラの一覧（第1階層）へ
-  // （GAS で 起動してすぐ＝まだ行を読んでいないときは おぼえているキャラを けさない）
-  if(sel&&sel!=='__all'&&!active&&!offAct){sel='';if((S.added||[]).length){U.mcSel='';ls.set('aipri5-mcsel','')}}
-  // 24a タイル → そのキャラ → ［‹ キャラ一覧へ］で、タイルの スクロールの位置に もどる（下のメニューから来たときは いちばん上）
-  // 上の部分が小さくなっていた（body.mini）ときは 小さくしてから もどす（19 の スクロールで 小さくする しくみが 位置を ずらさないように）
-  const setSel=k=>{if(!U.mcSel)U.mcY=[scrollY,document.body.classList.contains('mini')];U.mcSel=k;ls.set('aipri5-mcsel',k);U.reorder='';renderMain();
-    if(k||!U.mcY){scrollTo(0,0);return}if(U.mcY[1])document.body.classList.add('mini');scrollTo(0,U.mcY[0])};
+  const hit=x=>x._fc?fq.every(w=>[x._fc.coord,x._fc.chara,x._fc.name].join(' ').includes(w)):qHit(x,U.qs.chara);
+  const hits=fq.length?all.filter(hit):all,count=l=>{const m=new Map();l.forEach(x=>{const k=kOf.get(x);m.set(k,(m.get(k)||0)+1)});return m};
+  const cnt=count(all),hitN=fq.length?count(hits):cnt;
+  // 右上のセーブデータのシート・コーデを作る の キャラえらびで使う アイコンの自動の絵
+  const autoIc=new Map();all.forEach(x=>{const k=kOf.get(x),w=k.slice(2);if(k.startsWith('c:')&&!autoIc.has(w)){let u='';try{u=(x._fc&&x._fc.thumb)||coordImg(x)}catch(e){}if(u)autoIc.set(w,u)}});MC_AUTO=autoIc;
+  // チップ：多い順。マイキャラは セーブデータだけ（0件）の キャラも出す（なおす・消す の入口）。公式キャラの 0件は うしろに うすく（そこから 追加できる）
+  const byCnt=(a,b)=>b.n-a.n,hasEtc=[...cnt.keys()].some(k=>tabOf(k)==='etc');
+  const chipsOf=t=>(t==='mine'?[...names.values()].map(n=>({k:'c:'+n,name:n})).sort((a,b)=>a.name.localeCompare(b.name,'ja'))
+    :t==='etc'?[...cnt.keys()].filter(k=>tabOf(k)==='etc').map(k=>({k,name:k.slice(2)||'キャラなし'}))
+    :offL.map(o=>({k:'o:'+o.name,name:o.name,ser:o.ser})).filter(o=>tabOf(o.k)===t)).map(o=>({...o,n:cnt.get(o.k)||0})).sort(byCnt);
+  // えらんでいる チップ。前の版の おぼえ：'__all'＝なし、マイキャラだった 公式キャラ 'c:いのり' → 'o:いのり'
+  let sel=U.mcSel||'';if(sel==='__all')sel='';
+  if(sel.startsWith('c:')&&!names.has(norm(sel.slice(2))))sel=cx.keyOfName(sel.slice(2));
+  const act=sel?chipsOf(tabOf(sel)).find(x=>x.k===sel||(sel.startsWith('c:')&&x.k.startsWith('c:')&&norm(x.name)===norm(sel.slice(2))))||null:null;
+  let grp=act?tabOf(act.k):U.mcGrp||ls.get('aipri5-mcgrp','');if(grp==='off')grp='onegai';   // 前の版の［公式キャラ］
+  const tabN=t=>[...hitN].reduce((s,[k,n])=>s+(tabOf(k)===t?n:0),0);
+  const tabs=MC_TABS.filter(([t])=>t!=='etc'||hasEtc);
+  if(!tabs.some(([t])=>t===grp))grp=names.size?'mine':(tabs.find(([t])=>tabN(t))||tabs[0])[0];
+  sel=act?act.k:'';
+  // えらんでいたキャラが なくなった（名前をかえた・消した）ら そのタブの ぜんぶへ（起動してすぐ＝まだ行を読んでいないときは おぼえを けさない）
+  if((S.added||[]).length&&(sel!==(U.mcSel||'')||(act&&U.mcGrp!==grp)))mcGo(grp,sel);
+  const chips=chipsOf(grp).filter(x=>!fq.length||hitN.get(x.k)||x.k===sel||fq.every(w=>x.name.includes(w)));
+  const rows=hits.filter(x=>sel?kOf.get(x)===sel:tabOf(kOf.get(x))===grp);
+  if(fq.length&&U.reorder)U.reorder='';const ro=U.reorder==='mc';
+  const accI=grp==='mine'&&act?accs.findIndex(ch=>ch.key===norm(act.name)):-1,acc=accI<0?null:accs[accI];
+  // さがしているときは タブにも 見つかった数（ほかの タブに あることが わかるように）
+  const segH=`<div class="mcseg" id="mcseg" role="tablist" aria-label="マイキャラの 見かた">${tabs.map(([t,l])=>`<button role="tab" data-g="${t}" aria-selected="${t===grp}">${l}${fq.length&&tabN(t)?`<small>${tabN(t)}</small>`:''}</button>`).join('')}</div>`;
+  const chipH=!ro&&chips.length?`<div class="chchips" id="mcchips" role="group" aria-label="キャラをえらぶ">${chips.map(x=>{const n=fq.length?hitN.get(x.k)||0:x.n;
+    return `<button class="chchip${n?'':' zero'}" data-k="${esc(x.k)}" aria-pressed="${x.k===sel}">${esc(x.name)}${n?`<small>${n}</small>`:''}${x.k===sel?ic('x'):''}</button>`}).join('')}</div>`:'';
+  // 見出しの右：マイキャラは セーブデータの QR・えんぴつ、公式キャラは［図鑑］（ならべかえの あいだは出さない）
+  const btns=ro?'':`${acc&&acc.save?`<button class="mcsv" id="mcsv" aria-label="セーブデータのQR">${ic('qr')}</button>`:''}${acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}${act&&act.ser?`<button class="mcdex" id="mcdex" aria-label="図鑑で見る">${ic('book')}図鑑</button>`:''}`;
+  const rbar=fq.length?'':reorderBar('mc',rows.length);
+  const none=fq.length?noHit:`<p class="mcnone">${grp!=='mine'?'まだ登録がありません。右下の＋から追加できます':names.size?'右下の＋から入れられます':'マイキャラはまだいません。右下の＋から入れられます'}</p>`;
+  el.innerHTML=`${segH}${chipH}${act||rows.length?`<div class="mchead">${act?`<b>${esc(act.name)}</b>`:''}${rows.length?`<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>`:''}<span class="mcact">${btns}${rbar}</span></div>`:''}
+    ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:none}`;
+  if(!rows.length)shown=[];
+  const go=(t,k)=>{mcGo(t,k);U.reorder='';renderMain();scrollTo(0,0)},tapOk=()=>Date.now()-(U._noClick||0)>=400;   // ピンチの直後の タップは とらない
+  $('mcseg').onclick=e=>{const b=e.target.closest('[data-g]');if(b&&tapOk())go(b.dataset.g,'')};   // 同じタブを もう一度おすと そのタブの ぜんぶ
+  if($('mcchips'))$('mcchips').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&tapOk())go(grp,b.dataset.k===sel?'':b.dataset.k)};
+  if($('mcsv'))$('mcsv').onclick=()=>openOneQr(acc,accI,acc.save);
+  if($('mcdex'))$('mcdex').onclick=()=>goOffChara(act.ser,act.name);
+  if($('mced'))$('mced').onclick=()=>openCharaEdit(acc);
+  bindReorderBtns(el);
+  if(ro)bindReorder($('mcbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('mc',all.map(x=>x.key),keys,moved);renderMain()});
+  // 長おし：Webフレンドコードは「なおす」、マイコーデは「ならべかえ」
+  else if(!fq.length)bindLongReorder($('mcbox'),'mc',card=>{const x=shown[+card.dataset.i];if(!x||!x._fc)return false;const r=fcs.find(y=>y.a===x._fc);if(r)editFc(r.ch,r.a);return true});
   // セーブデータ・マイキャラをたすのは、右下の＋（FAB）のメニューから。なおす・消すは キャラをえらんで えんぴつ
   const openAccAdd=()=>sheet(`<h3>マイキャラ・セーブデータ追加</h3><div class="mcplist">
     <button class="mcpi" id="mapnew">${ic('plus')}<span>新しいマイキャラ・セーブデータ</span></button>
@@ -120,83 +151,15 @@ function renderCharas(el){
     <div class="row"><button id="mapc">とじる</button></div>`,()=>{
     $('mapnew').onclick=()=>{closeSheet();openCharaEdit(null)};$('mapc').onclick=closeSheet;
     $('sheet').querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];closeSheet();if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}})});
-  const offIc=o=>charaChipIcon(o.name,noAcc,'',offPicCoord(o.name));
-  // 31a いちばん上に［すべて｜マイキャラ｜公式キャラ］（使う人の要望：ふだんは すべて で 画像を見わたし、キャラごとに 見たいときだけ タブ）。
-  // すべて＝U.mcSel '__all'（下のメニューから来たときも ここ）、マイキャラ・公式キャラ＝U.mcSel '' と U.mcGrp（aipri5-mcgrp）の キャラのタイル
-  const grpOf=k=>String(k).startsWith('o:')?'off':'mine';
-  let grp=U.mcGrp||ls.get('aipri5-mcgrp','');if(grp!=='mine'&&grp!=='off')grp=charaList.length?'mine':'off';
-  const segH=cur=>`<div class="mcseg" id="mcseg" role="tablist" aria-label="マイキャラの 見かた">${[['all','すべて'],['mine','マイキャラ'],['off','公式キャラ']].map(([k,l])=>`<button role="tab" data-g="${k}" aria-selected="${k===cur}">${l}</button>`).join('')}</div>`;
-  const bindSeg=()=>{const sg=$('mcseg');if(!sg)return;sg.onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.getAttribute('aria-selected')==='true')return;const g=b.dataset.g;
-    if(g!=='all'){U.mcGrp=g;ls.set('aipri5-mcgrp',g)}U.mcY=null;U.mcSel=g==='all'?'__all':'';ls.set('aipri5-mcsel',U.mcSel);U.reorder='';renderMain();scrollTo(0,0)}};
-  // ---------- 第1階層：キャラのタイル（マイキャラ か 公式キャラ） ----------
-  if(!sel){
-    shown=[];U.reorder='';
-    const tc=mcTileCols(),grid2=h=>`<div class="mctiles" data-c="${tc}" style="--tc:${tc}">${h}</div>`;
-    // さがしているときは、名前が合う か ヒットした コード・コーデ のある キャラだけ。数は ヒットした数
-    const hitN=new Map(),offHit=new Map(),hits=fq.length?all.filter(hit):all;
-    if(fq.length)hits.forEach(x=>{const w=whoOf(x),ow=offWho(x);if(w)hitN.set(w,(hitN.get(w)||0)+1);if(ow)offHit.set(ow,(offHit.get(ow)||0)+1)});
-    const nameHit=n=>fq.every(w=>String(n).includes(w));
-    const mineL=fq.length?charaList.filter(x=>nameHit(x.name)||hitN.get(x.name)):charaList;
-    const nOf=o=>fq.length?offHit.get(o.name)||0:offCnt.get(o.name)||0;
-    const offShow=fq.length?offL.filter(o=>nameHit(o.name)||offHit.get(o.name)):offL;
-    const offHas=offShow.filter(o=>offCnt.get(o.name)).sort((a,b)=>nOf(b)-nOf(a)),offRest=offShow.filter(o=>!offCnt.get(o.name));
-    const tile=(k,name,icon,n)=>`<button class="mct" data-k="${esc(k)}" aria-label="${esc(name)}${n===null?'':'（'+n+'）'}">${icon}<b>${esc(name)}</b>${n===null?'':`<small class="tbadge${n?'':' zero'}">${n}</small>`}</button>`;
-    const body=grp==='mine'
-      ?(mineL.length?grid2(mineL.map(x=>tile(x.k,x.name,charaChipIcon(x.name,accMap,autoIc.get(x.name)),fq.length?hitN.get(x.name)||0:x.count)).join(''))
-        :fq.length?noHit:'<p class="mcnone">マイキャラはまだいません。右下の＋から入れられます</p>')
-      :!offShow.length?noHit
-      :`${offHas.length?`<h4 class="mcsh">登録のある公式キャラ<small>${offHas.length}人</small></h4>`+grid2(offHas.map(o=>tile('o:'+o.name,o.name,offIc(o),nOf(o))).join('')):''}
-      ${offRest.length?`<h4 class="mcsh mcsh-un">未登録の公式キャラ<small>${offRest.length}人</small></h4>`+grid2(offRest.map(o=>tile('o:'+o.name,o.name,offIc(o),null)).join('')):''}`;
-    el.innerHTML=`${segH(grp)}<div class="mcl">${body}</div>`;
-    bindSeg();
-    el.querySelectorAll('.mcl [data-k]').forEach(b=>b.onclick=()=>{if(Date.now()-(U._noClick||0)<400)return;setSel(b.dataset.k)});   // ピンチの直後の タップは とらない
-    MC_ADD={who:'',off:false,top:true,fc:()=>editFc(accs[0]||null,null,'',false),mix:()=>openMix({chara:''}),img:()=>openAdd({series:'マイコーデ',chara:''}),acc:openAccAdd};
-    syncFab();return}
-  const isAll=!active&&!offAct;
-  // ---------- 第2階層：えらんだキャラ（または ぜんぶ）の Webフレンドコード・マイコーデ ----------
-  const rows=(active?all.filter(x=>norm(whoOf(x))===norm(active.name)):offAct?all.filter(x=>offWho(x)===offAct.name):all).filter(hit);
-  if(fq.length&&U.reorder)U.reorder='';const ro=U.reorder==='mc';
-  const acc=active&&active.acc?active.acc:null;
-  // 上の行：［‹ キャラ一覧へ］と、右に マイキャラは セーブデータの QR・えんぴつ、公式キャラは［図鑑で見る ›］（セーブデータ・📷 はない）
-  // （ならべかえの あいだは 図鑑へ行かない＝［図鑑で見る］を出さない）
-  const icon=active?`<span class="mcic">${charaChipIcon(active.name,accMap,autoIc.get(active.name))}${acc?`<button class="icbadge" id="mcicb" aria-label="アイコンの画像をえらぶ">${ic('camera')}</button>`:''}</span>`
-    :offAct?`<span class="mcic">${offIc(offAct)}</span>`:'';
-  // 30a 第2階層の上に キャラのタブ（30c：1行6つで 折り返して ぜんぶ見える）：一覧へ もどらずに となりのキャラへ（使う人の要望「タブがないと選びづらい」）
-  // 出すのは ぜんぶ・マイキャラ・登録のある公式キャラだけ（未登録の公式キャラまで ならべると 長すぎる＝24a の理由）。ならべかえ中・さがし中は出さない
-  const offTabs=offL.filter(o=>offCnt.get(o.name)).sort((a,b)=>offCnt.get(b.name)-offCnt.get(a.name));
-  // 31a キャラのタブは 同じ なかま（マイキャラ／公式キャラ）だけ。すべて は いちばん上の タブ（すべての 画面では キャラのタブを出さない）
-  const tabL=active?charaList.map(x=>({k:x.k,name:x.name,icon:charaChipIcon(x.name,accMap,autoIc.get(x.name))}))
-    :offAct?[...offTabs.map(o=>({k:'o:'+o.name,name:o.name,icon:offIc(o)})),...(!offCnt.get(offAct.name)?[{k:'o:'+offAct.name,name:offAct.name,icon:offIc(offAct)}]:[])]:[];
-  const tabsH=!ro&&!fq.length&&tabL.length>1?`<div class="chtabs" id="mctabs" role="tablist" aria-label="キャラをえらぶ">${tabL.map(t=>`<button class="chtab" role="tab" data-k="${esc(t.k)}" aria-selected="${t.k===sel}">${t.icon}<span>${esc(t.name)}</span></button>`).join('')}</div>`:'';
-  el.innerHTML=isAll?`${segH('all')}<div class="mchead"><b>すべて</b><small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>${fq.length?'':reorderBar('mc',rows.length)}</div>
-    ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:fq.length?noHit:'<p class="mcnone">右下の＋から入れられます</p>'}`
-  :`<div class="mcnav"><button class="mcback" id="mcback">${ic('back')}${active?'マイキャラ':'公式キャラ'}の一覧へ</button>
-      ${acc&&acc.ch.save?`<button class="mcsv" id="mcsv" aria-label="セーブデータのQR">${ic('qr')}</button>`:''}${acc?`<button class="sved" id="mced" aria-label="へんしゅう">${ic('pen')}</button>`:''}${offAct&&!ro?`<button class="mcdex" id="mcdex">${ic('book')}図鑑で見る${ic('next')}</button>`:''}</div>
-    ${tabsH}<div class="mchead">${icon}<b>${esc(active?active.name:offAct?offAct.name:'ぜんぶ')}</b>${offAct&&!offN?'':`<small>${ro?'ドラッグでならべかえ':rows.length+'コーデ'}</small>`}${fq.length?'':reorderBar('mc',rows.length)}</div>
-    ${rows.length?`<div class="rbox ${ro?'reorder':''}" id="mcbox">${grid(rows,'')}</div>`:offAct&&!offN?'<p class="mcnone">まだ登録がありません。右下の＋から追加できます</p>':fq.length?noHit:'<p class="mcnone">右下の＋から入れられます</p>'}
-`;
-  if(!rows.length)shown=[];
-  bindSeg();
-  if($('mcback'))$('mcback').onclick=()=>{const g=grpOf(sel);if(g!==grp){U.mcY=null}U.mcGrp=g;ls.set('aipri5-mcgrp',g);setSel('')};
-  if($('mctabs')){const tb=$('mctabs');   // 30c 1行6つで 折り返す（よこスクロールしない）
-    tb.onclick=e=>{const b=e.target.closest('.chtab');if(!b||b.dataset.k===sel)return;setSel(b.dataset.k)}}
-  if($('mcsv'))$('mcsv').onclick=()=>openOneQr(acc.ch,acc.i,acc.ch.save);
-  if($('mcdex'))$('mcdex').onclick=()=>goOffChara(offAct.ser,offAct.name);
-  if($('mced'))$('mced').onclick=()=>openCharaEdit(acc.ch);
-  if($('mcicb'))$('mcicb').onclick=()=>{openCharaEdit(acc.ch);const f=$('svicon');if(f)f.click()};
-  bindReorderBtns(el);
-  if(ro)bindReorder($('mcbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('mc',all.map(x=>x.key),keys,moved);renderMain()});
-  // 長おし：Webフレンドコードは「なおす」、マイコーデは「ならべかえ」
-  else if(!fq.length)bindLongReorder($('mcbox'),'mc',card=>{const x=shown[+card.dataset.i];if(!x||!x._fc)return false;const r=fcs.find(y=>y.a===x._fc);if(r)editFc(r.ch,r.a);return true});
   // 14a ついかは右下の＋（FAB）から。えらんでいるキャラにつける（21a 公式キャラも同じ）
-  const pick=active?active.name:offAct?offAct.name:'';
-  MC_ADD={who:pick,off:!!offAct,top:isAll,fc:()=>active?editFc(acc?acc.ch:accs[0]||null,null,active.name,true):editFc(accs[0]||null,null,pick,!!pick),
+  const pick=act?act.k.slice(2):'';
+  MC_ADD={who:pick,off:!!pick&&grp!=='mine',top:!pick,fc:()=>editFc(acc||accs[0]||null,null,pick,!!pick),
     mix:()=>openMix({chara:pick}),img:()=>openAdd({series:'マイコーデ',chara:pick}),acc:openAccAdd};
   syncFab();   // ＋の よみあげ名（「いのりに追加」）を えらんだキャラに
 }
 // 14a マイキャラの＋：えらんでいるキャラに Webフレンドコード／コーデを作る／画像から追加、と マイキャラ・セーブデータ追加
 // 21a 公式キャラを えらんでいるときは、マイキャラ・セーブデータは「じぶんのマイキャラ」として うすく（いのりの ものではないので）
-// 24a 第1階層（キャラの一覧）では マイキャラ・セーブデータを いちばん上に
+// 24a キャラを えらんでいないときは マイキャラ・セーブデータを いちばん上に
 let MC_ADD=null;
 function openMcAdd(){const m=MC_ADD;if(!m)return;
   const accB=`<button class="bact${m.off?' dim':''}" data-k="acc" id="mcacc">${ic('me')}<span>マイキャラ・セーブデータ</span></button>`;

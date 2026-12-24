@@ -154,7 +154,7 @@ function openMix(opts){opts=opts||{};
       const ids=new Set([...Object.values(E.rows),...E.extra].map(a=>a.id)),c=COORDS.find(x=>x.series==='マイコーデ'&&addedIdsOf([x]).some(id=>ids.has(id)));
       //  名前は 表示の名前（editName と同じ S.items）で かえる。行の キャラに そろえたので、前に えらんだキャラの 上書きは 消す
       if(c){const o=st(c.key),pt={};if(norm(nameOf(c))!==n||(o.name&&name===c.name))pt.name=name===c.name?undefined:name;if('chara' in o)pt.chara=undefined;if(Object.keys(pt).length)setState(c.key,pt)}
-      refresh();stopIo();closeSheet();toast(`「${name}」を${E.auto?'作りました':'上書きしました'}`);if(c)openRelKey(c.key)}
+      if(c)mcShow(c);refresh();stopIo();closeSheet();toast(`「${name}」を${E.auto?'作りました':'上書きしました'}`);if(c)openRelKey(c.key)}
     catch(e){busy=false;if(E.auto&&!Object.keys(E.rows).length&&!E.extra.length)m.edit=src;cacheAdded();build();refresh();redraw();toast('保存できませんでした。電波を確認して、もう一度ためしてください')}}
   drawBoard();
 }

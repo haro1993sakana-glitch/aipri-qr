@@ -34,7 +34,7 @@ async def main():
         await E("""S.added=[...S.added.filter(a=>!isCharaRow(a)),
           {id:'t78s1',series:'マイキャラ',name:'テストA',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-A'),created:1},
           {id:'t78f1',series:'マイキャラ',name:'テストA',coord:'レモンの服',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC-A'),created:2},
-          {id:'t78m1',series:'マイコーデ',name:'みどりのコーデ トップス',coord:'みどりのコーデ',part:'トップス',chara:'',link:'',qr:btoa('MY-1'),created:3,group:'マイコーデ'}];build();refresh()""")
+          {id:'t78m1',series:'マイコーデ',name:'みどりのコーデ トップス',coord:'みどりのコーデ',part:'トップス',chara:'テストA',link:'',qr:btoa('MY-1'),created:3,group:'マイコーデ'}];build();refresh()""")
         await pg.wait_for_timeout(300)
         # 右上のセーブデータ（1つ）→ すぐ大きく
         ck('右上のセーブボタン',await E("!$('svtop').hidden"))
@@ -51,7 +51,7 @@ async def main():
         # マイキャラにマイコーデ・検索
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
         ck('マイキャラに上のタブは出ない',await E("!$('seg')"))
-        await E("U.mcSel='__all';renderMain()");await pg.wait_for_timeout(300)   # 24a キャラのタイル → ［ぜんぶ］
+        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(300)   # 34a ［マイキャラ］のタブの ぜんぶ
         ck('マイキャラにマイコーデ',await E("!!document.querySelector('#mcbox')&&[...document.querySelectorAll('#mcbox .card:not(:has(.fcb)) .nm')].some(x=>x.textContent.includes('みどり'))"))
         ck('マイキャラの検索バー',await E("!!$('q2')&&$('q2').dataset.k==='chara'"))
         await pg.fill('#q2','レモン');await pg.wait_for_timeout(300)

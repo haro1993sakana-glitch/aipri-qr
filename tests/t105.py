@@ -46,7 +46,7 @@ async def main():
         await E(SETUP);await pg.wait_for_timeout(300)
         await pg.tap('#tabs [data-t="chara"]');await pg.wait_for_timeout(400)
         await E("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250)   # 31a ［マイキャラ］のタブ
-        await pg.tap('.mct[data-k="c:テストA"]');await pg.wait_for_timeout(400)
+        await pg.tap('.chchip[data-k="c:テストA"]');await pg.wait_for_timeout(400)
         async def pinch(cx,cy,a,c,steps=8):
             pts=lambda d:[{'x':cx-d/2,'y':cy,'id':1},{'x':cx+d/2,'y':cy,'id':2}]
             cdp=await ctx.new_cdp_session(pg)
@@ -215,6 +215,8 @@ async def main():
         ck('別名：もとは そのまま・新しいほうは いのり',r[0]==4 and len(r[1])==4 and all(x=='いのり' for x in r[1]) and r[2]=='ボードテスト いのり',r)
         ck('公式キャラの マイコーデも キャラ名が出る（マイキャラをえらぶ にならない）',r[3]=='いのり' and r[4]=='true',r[3:])
         await E("closeView()");await pg.wait_for_timeout(300)
+        ck('34a いのりで 別名保存 → おねがいの タブに うつって 見える',await E("[U.mcGrp,U.mcSel,shown.some(x=>nameOf(x)==='ボードテスト いのり')]")==['onegai','',True])
+        await E("U.mcSel='c:テストA';renderMain()");await pg.wait_for_timeout(200)
         # 27a マイキャラの コーデの タイルは ⚙️ で 名前を かくしていても 名前を出す
         r=await E("[document.body.classList.contains('notitle'),U.mcSel,[...document.querySelectorAll('#mcbox .card>.nm')].filter(x=>getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().height>8).map(x=>x.textContent)]")
         ck('マイキャラの コーデの タイルに 名前（⚙️ は かくす のまま）',r[0] and r[1]=='c:テストA' and 'ボードテスト2' in r[2],r)

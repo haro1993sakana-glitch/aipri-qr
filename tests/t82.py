@@ -74,9 +74,9 @@ async def main():
         # マイキャラ：Webフレンドコード・マイコーデ
         await E("""S.added=[...S.added.filter(a=>!isCharaRow(a)&&a.series!=='マイコーデ'),
           ...['あ','い','う'].map((x,i)=>({id:'t82f'+i,series:'マイキャラ',name:'テストA',coord:x+'のふく',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC'+i),created:i+1})),
-          ...['か','き','く'].map((x,i)=>({id:'t82m'+i,series:'マイコーデ',name:x+'コーデ トップス',coord:x+'コーデ',part:'トップス',chara:'',link:'',qr:btoa('MY'+i),created:10+i,group:'マイコーデ'}))];build();refresh()""")
+          ...['か','き','く'].map((x,i)=>({id:'t82m'+i,series:'マイコーデ',name:x+'コーデ トップス',coord:x+'コーデ',part:'トップス',chara:'テストA',link:'',qr:btoa('MY'+i),created:10+i,group:'マイコーデ'}))];build();refresh()""")
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
-        await E("U.mcSel='__all';renderMain()");await pg.wait_for_timeout(200)
+        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
         K="[...document.querySelectorAll('#mcbox .card')].map(c=>shown[+c.dataset.i].key)"
         mb=await E(K)
         await pg.click('[data-reorder="mc"]');await pg.wait_for_timeout(200)

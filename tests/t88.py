@@ -68,12 +68,14 @@ async def main():
         ck('どのセーブデータ？に「ゲーム機でログイン」がない',await E("!!document.querySelector('#sheet .mcpi')&&!$('sheet').innerText.includes('ゲーム機でログイン')"))
         await E("closeSheet()")
         await E("(()=>{U.mcSel='c:テストA';refresh()})()");await pg.wait_for_timeout(300)
-        r=await E("[!!document.querySelector('.mchead .mcic .svic'),!!$('mcicb')]")
-        ck('キャラのアイコンに画像バッジ',r[0] and r[1],r)
+        r=await E("[!!$('mced'),!document.querySelector('#list .svic')]")
+        ck('34a 見出しに えんぴつ（アイコンも ここから）・画面に 顔のアイコンは出さない',r[0] and r[1],r)
         # マイコーデの1まいめの絵がアイコンに出る
         await E("""(()=>{const c=COORDS.find(c=>c.series!=='マイコーデ'&&coordImg(c));const pay={id:'t88m',series:'マイコーデ',name:'M88 トップス',coord:'M88',part:'トップス',chara:'テストB',link:'',qr:btoa('T88MIX'),photo:'',thumb:'',group:'マイコーデ',created:3};
           S.added=[...S.added,pay];build();const m=COORDS.find(x=>x.name==='M88');window.__img=coordImg(m);U.mcGrp='mine';U.mcSel='';refresh()})()""");await pg.wait_for_timeout(300)
-        r=await E("[window.__img||'',(document.querySelector('.mct[data-k=\"c:テストB\"] .svic img')||{}).src||'',(document.querySelector('.mct[data-k=\"c:テストA\"] .svic')||{}).textContent]")
+        await pg.click('#svtop');await pg.wait_for_timeout(300)
+        r=await E("(()=>{const f=n=>[...document.querySelectorAll('#sheet .mcpi')].find(b=>b.textContent.includes(n)).querySelector('.svic');return [window.__img||'',(f('テストB').querySelector('img')||{}).src||'',f('テストA').textContent]})()")
+        await E("closeSheet()");await pg.wait_for_timeout(200)
         ck('アイコン未設定・絵なしは文字',r[2]=='テ',r[2])
         if r[0]: ck('アイコン未設定はマイコーデの絵',r[1]!='',r[:2])
         await pg.screenshot(path=_os.path.join(TMP,'t88_chara.png'))
