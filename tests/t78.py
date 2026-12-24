@@ -27,7 +27,7 @@ async def main():
         seg=await E("[...document.querySelectorAll('#seg button')].map(b=>b.textContent.trim())")
         ck('上のタブは6つ',seg==['すべて','ひみつ','おねがい','プリマジ','バース','ついか'],seg)
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニュー（14a：＋は右下）',nav==['お気に入り','図鑑','マイキャラ','タグ'],nav)
+        ck('下のメニュー（14a：＋は右下）',nav==['お気に入り','図鑑','Web','コーデ','タグ'],nav)
         # スワイプの行き先に マイキャラ・マイコーデ が入らない
         ck('スワイプは5シリーズだけ',await E("!swipeSteps().some(s=>s[0]==='マイキャラ'||s[0]==='マイコーデ')"))
         # マイコーデ・マイキャラ・セーブデータを用意
@@ -52,12 +52,14 @@ async def main():
         await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
         ck('マイキャラに上のタブは出ない',await E("!$('seg')"))
         await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(300)   # 34a ［マイキャラ］のタブの ぜんぶ
-        ck('マイキャラにマイコーデ',await E("!!document.querySelector('#mcbox')&&[...document.querySelectorAll('#mcbox .card:not(:has(.fcs)) .nm')].some(x=>x.textContent.includes('みどり'))"))
+        ck('40a Web に マイコーデは まざらない',await E("shown.length>0&&shown.every(x=>x._fc)"))
         ck('マイキャラの検索バー',await E("!!$('q2')&&$('q2').dataset.k==='chara'"))
         await pg.fill('#q2','レモン');await pg.wait_for_timeout(300)
         ck('検索：Webフレンドコード',await E("[...document.querySelectorAll('#mcbox .card:has(.fcs) .nm')].map(x=>x.textContent).join()")=='レモンの服')
         ck('検索：マイコーデは0',await E("document.querySelectorAll('#mcbox .card:not(:has(.fcs))').length")==0)
         await pg.fill('#q2','みどり');await pg.wait_for_timeout(300)
+        ck('40a Web の検索に マイコーデは 出ない',await E("document.querySelectorAll('#mcbox .card').length")==0);await pg.fill('#q2','')
+        await pg.click('#tabs [data-t="mix"]');await pg.wait_for_timeout(300);await pg.fill('#q2','みどり');await pg.wait_for_timeout(300)
         ck('検索：マイコーデ',await E("document.querySelectorAll('#mcbox .card:not(:has(.fcs))').length")==1 and await E("document.querySelectorAll('#mcbox .card:has(.fcs)').length")==0)
         await pg.click('#mcbox .card:not(:has(.fcs))');await pg.wait_for_timeout(300)
         ck('36a マイコーデも すぐ QR',await E("!!document.querySelector('#zoom.open.scan .holo')&&SCAN.series==='マイコーデ'&&!$('view').classList.contains('open')"))

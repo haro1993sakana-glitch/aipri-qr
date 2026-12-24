@@ -329,7 +329,7 @@
   .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 
   /* ---------- bottom bar ---------- */
-  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
     background:color-mix(in srgb,var(--sleeve) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-top:1px solid var(--rule);padding:4px 5px calc(env(safe-area-inset-bottom) + 4px)}
   nav.bottom button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px 4px;
@@ -999,11 +999,9 @@
   /* 36a スキャン用の画面：.scfv が 開いた直後に見える 1画面ぶん（下に 関連の 見出しが 少し見える高さを のこす）。
      QR の大きさを 先にきめ（--qs）、のこりの高さに 画像を おさめる */
   #zoom.svmode.scan{--sf:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));--qs:min(calc(100vw - 44px),calc(100vh - 370px - var(--sf)),472px);gap:0;padding-top:calc(env(safe-area-inset-top) + 8px);overscroll-behavior:contain}
-  #zoom.svmode.scan.many{--qs:min(calc(100vw - 44px),calc(100vh - 424px - var(--sf)),472px)}
   .scfv{width:100%;max-width:520px;height:calc(100vh - 92px - var(--sf));display:flex;flex-direction:column;align-items:center;gap:10px}
   @supports (height:1dvh){
     #zoom.svmode.scan{--qs:min(calc(100vw - 44px),calc(100dvh - 370px - var(--sf)),472px)}
-    #zoom.svmode.scan.many{--qs:min(calc(100vw - 44px),calc(100dvh - 424px - var(--sf)),472px)}
     .scfv{height:calc(100dvh - 92px - var(--sf))}
   }
   .scfv>*{flex:none}
@@ -1024,8 +1022,7 @@
   #screl{width:100%;max-width:520px;min-height:60px}#zoom.svmode.scan .rel{max-width:none;margin:8px 0 14px}
   /* よこ向き：左に 画像・右に QR */
   @media (orientation:landscape) and (max-height:560px){
-    #zoom.svmode.scan,#zoom.svmode.scan.many{--qs:min(calc(100vh - 124px - var(--sf)),50vw)}
-    #zoom.svmode.scan.many{--qs:min(calc(100vh - 176px - var(--sf)),50vw)}
+    #zoom.svmode.scan{--qs:min(calc(100vh - 124px - var(--sf)),50vw)}
     .scfv{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 48px - var(--sf));max-width:760px;justify-items:center;align-items:center}
     .schd,.scparts{grid-column:1/-1}.scfv .scpic{height:100%}.scan.pic .scpic,.scan.noqr .scpic{grid-column:1/-1}
   }
@@ -1357,3 +1354,24 @@
   @media (prefers-reduced-motion:reduce){nav.bottom button[aria-current="page"]::after,.fab::before,.fab::after{animation:none}}
   /* 39a コーデ画面・拡大・シートは それぞれが スクロールする 入れものなので、ここにも（html の きまりは 中まで とどかない） */
   #view,#zoom,.sheet{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
+  /* 40a 検索の × */
+  input[type=search]::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+  .sx{position:relative;flex:none;width:44px;height:44px;margin:0 -14px 0 -6px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--mute)}.sx[hidden]{display:none}
+  .search .sx svg.i,.sx svg.i{width:22px;height:22px;padding:5px;box-sizing:border-box;border-radius:50%;background:#F3DCE6;color:var(--ink2);stroke-width:3}
+  .sxw{position:relative;display:block;min-width:0}.mxsr .sxw{flex:1}.sxw .field{width:100%;padding-right:46px}.sxw .sx{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
+  /* 40a つづけて スキャン：QR は 1つだけ 大きく。下に 小さい絵と T字の ボタン、いちばん下に 大きい［つぎへ］。--rr＝ボタンの だんの数 */
+  #zoom.svmode.scan.run{--h:100vh;--qs:min(calc(100vw - 44px),calc(var(--h) - max(352px,176px + var(--rr,3)*49px) - var(--sf)),472px)}
+  @supports (height:1dvh){#zoom.svmode.scan.run{--h:100dvh}}
+  .run .scfv{height:calc(var(--h) - 20px - var(--sf));gap:8px}
+  .runc{margin:0;font-size:17px;font-weight:900;line-height:24px;font-variant-numeric:tabular-nums}.runc b{color:var(--accent);font-size:22px}
+  .runrow{width:100%;flex:1 1 0!important;min-height:0;display:flex;gap:10px;align-items:center;justify-content:center}
+  .scfv .runrow .scpic{flex:none;width:76px;height:min(100%,128px);align-self:center}
+  .runmap{flex:1;min-width:0;max-width:300px;flex-direction:column;gap:5px;overflow:visible;padding:0}.runmap>div{display:flex;gap:5px;justify-content:center}
+  .runmap button{flex:0 1 calc((100% - 10px)/3);min-width:0;padding:0 2px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.runmap button.done{background:#FFE9F0;color:#9E2150;box-shadow:none}
+  .runn{width:100%;min-height:60px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}.runn small{font-size:13px;font-weight:800}.runn svg.i{width:20px;height:20px}
+  .runn.end{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+  .run.pic .runmap{display:none}.run.pic .runrow .scpic{flex:1;width:100%;height:100%}
+  @media (orientation:landscape) and (max-height:560px){
+    #zoom.svmode.scan.run{--qs:min(calc(var(--h) - 90px - var(--sf)),46vw)}
+    .run .scfv{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto}.run .schd{grid-area:1/1/2/3}.runc{grid-area:2/1}.runrow{grid-area:3/1}.runn{grid-area:4/1;min-height:52px}.run .holo{grid-area:2/2/5/3}.run.pic .holo{display:none}
+  }

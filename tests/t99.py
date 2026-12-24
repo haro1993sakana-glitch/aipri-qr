@@ -37,9 +37,9 @@ async def main():
         ck('前に フレンドカードのタブを開いていても エラーなく お気に入りで開く',r==['fav','fav'],r)
         # ---- 1. 下のメニューは4つ・左から お気に入り・図鑑・マイキャラ・タグ・4つ同じはば・44px 以上
         r=await E("[...document.querySelectorAll('#tabs button')].map(b=>{const x=b.getBoundingClientRect();return [b.dataset.t,b.textContent.trim(),Math.round(x.width),Math.round(x.height),b.scrollWidth<=b.clientWidth+1]})")
-        ck('下のメニューは4つ：お気に入り｜図鑑｜マイキャラ｜タグ',[x[0] for x in r]==['fav','coords','chara','tags'] and [x[1] for x in r]==['お気に入り','図鑑','マイキャラ','タグ'],r)
+        ck('下のメニューは5つ：お気に入り｜図鑑｜Web｜コーデ｜タグ',[x[0] for x in r]==['fav','coords','chara','mix','tags'] and [x[1] for x in r]==['お気に入り','図鑑','Web','コーデ','タグ'],r)
         ws=[x[2] for x in r]
-        ck('4つ同じはば・80px 以上・高さ 44px 以上・文字が切れない',max(ws)-min(ws)<=1 and min(ws)>=80 and all(x[3]>=44 and x[4] for x in r),r)
+        ck('5つ同じはば・66px 以上・高さ 44px 以上・文字が切れない',max(ws)-min(ws)<=1 and min(ws)>=66 and all(x[3]>=44 and x[4] for x in r),r)
         ck('フレンドカードのタブ・その検索はない',await E("!document.querySelector('#tabs [data-t=\"friend\"]')&&!('friend' in U.qs)"))
         await pg.screenshot(path=_os.path.join(TMP,'t99_nav.png'))
         # ---- 2. 図鑑の しぼる → フレンドカードだけ

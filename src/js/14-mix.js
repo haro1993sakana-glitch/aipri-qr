@@ -111,7 +111,7 @@ function openMix(opts){opts=opts||{};
       $('mxtabs').onclick=e=>{const b=e.target.closest('.mxt');if(b&&!pinched())setAct(b.dataset.p)};
       $('mxtop').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;m.chara=b.dataset.ch;m.showCh=false;paint()});
       $('sheet').querySelector('.mxb').addEventListener('click',e=>{if(!e.target.closest('#mxchars,#mxch'))closeCh()});   // キャラの欄は 外を押すと とじる
-      $('mpq').oninput=e=>{m.q=e.target.value;fillList()};
+      $('mpq').oninput=e=>{m.q=e.target.value;fillList()};bindClear($('mpq'));
       $('mxqr').onclick=()=>{m.qrOnly=!m.qrOnly;$('mxqr').setAttribute('aria-pressed',m.qrOnly);fillList()};
       $('mplist').onclick=e=>{const b=e.target.closest('.mpi');if(!b||Date.now()-(U._noClick||0)<400)return;const v=all[+b.dataset.i];if(v)pickV(v)}})};
   const askLeave=()=>sheet(`<h3>作りかけのコーデを すてますか？</h3><p class="hint">えらんだパーツは 保存されません。</p>

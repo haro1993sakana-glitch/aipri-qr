@@ -92,18 +92,19 @@ function mcCx(){
   return {accs,offL,names,keyOf,keyOfName,tabOf}}
 function mcGo(tab,sel){U.mcGrp=tab;U.mcSel=sel;ls.set('aipri5-mcgrp',tab);ls.set('aipri5-mcsel',sel)}
 // 入れた・なおした コード・コーデが いまの タブ・チップで 見えないときは、見える タブへ うつる（34a：［すべて］がないので）
-function mcShow(x){if(!x||U.tab!=='coords'||U.ser!=='マイキャラ')return;const cx=mcCx(),k=cx.keyOf(x),t=cx.tabOf(k);if(U.mcGrp!==t||(U.mcSel&&U.mcSel!==k))mcGo(t,'')}
+function mcShow(x){if(x&&!x._fc&&U.tab==='mix'){if(U.mixSel&&U.mixSel!==mcCx().keyOf(x))U.mixSel='';return}
+  if(!x||!x._fc||U.tab!=='coords'||U.ser!=='マイキャラ')return;const cx=mcCx(),k=cx.keyOf(x),t=cx.tabOf(k);if(U.mcGrp!==t||(U.mcSel&&U.mcSel!==k))mcGo(t,'')}
 function renderCharas(el){
   const cx=mcCx(),{accs,offL,names,keyOf,tabOf}=cx;accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
   const fcs=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(a=>
     ({a,ch:accs.find(x=>x.rows.includes(a))||accs[0]||{name:a.name||fcWho(a)||'マイキャラ',thumb:a.thumb||'',rows:[a]}}));
-  const all=mcOrdered([...fcs.map(x=>fcPseudo(x.a,x.ch)),...poolOf('マイコーデ')]),kOf=new Map(all.map(x=>[x,keyOf(x)]));
+  const all=mcOrdered(fcs.map(x=>fcPseudo(x.a,x.ch))),kOf=new Map(all.map(x=>[x,keyOf(x)]));
   const fq=qWords(U.qs.chara);
   const hit=x=>x._fc?fq.every(w=>[x._fc.coord,x._fc.chara,x._fc.name].join(' ').includes(w)):qHit(x,U.qs.chara);
   const hits=fq.length?all.filter(hit):all,count=l=>{const m=new Map();l.forEach(x=>{const k=kOf.get(x);m.set(k,(m.get(k)||0)+1)});return m};
   const cnt=count(all),hitN=fq.length?count(hits):cnt;
   // 右上のセーブデータのシート・コーデを作る の キャラえらびで使う アイコンの自動の絵
-  const autoIc=new Map();all.forEach(x=>{const k=kOf.get(x),w=k.slice(2);if(k.startsWith('c:')&&!autoIc.has(w)){let u='';try{u=(x._fc&&x._fc.thumb)||coordImg(x)}catch(e){}if(u)autoIc.set(w,u)}});MC_AUTO=autoIc;
+  MC_AUTO=null;   // mcAutoIcons が つくりなおす
   // チップ：多い順。マイキャラは セーブデータだけ（0件）の キャラも出す（なおす・消す の入口）。公式キャラの 0件は うすく（そこから 追加できる）
   const byCnt=(a,b)=>b.n-a.n,hasEtc=[...cnt.keys()].some(k=>tabOf(k)==='etc');
   const chipsOf=t=>(t==='mine'?[...names.values()].map(n=>({k:'c:'+n,name:n})).sort((a,b)=>a.name.localeCompare(b.name,'ja'))
@@ -154,8 +155,7 @@ function renderCharas(el){
     $('sheet').querySelectorAll('[data-sva]').forEach(b=>b.onclick=()=>{const ch=accs[+b.dataset.sva];closeSheet();if(ch){openCharaEdit(ch);const f=$('mf_save');if(f)f.click()}})});
   // 14a ついかは右下の＋（FAB）から。えらんでいるキャラにつける（21a 公式キャラも同じ）
   const pick=act?act.k.slice(2):'';
-  MC_ADD={who:pick,off:!!pick&&grp!=='mine',top:!pick,fc:()=>editFc(acc||accs[0]||null,null,pick,!!pick),
-    mix:()=>openMix({chara:pick}),img:()=>openAdd({series:'マイコーデ',chara:pick}),acc:openAccAdd};
+  MC_ADD={who:pick,off:!!pick&&grp!=='mine',top:!pick,fc:()=>editFc(acc||accs[0]||null,null,pick,!!pick),acc:openAccAdd};
   syncFab();   // ＋の よみあげ名（「いのりに追加」）を えらんだキャラに
 }
 // 14a マイキャラの＋：えらんでいるキャラに Webフレンドコード／コーデを作る／画像から追加、と マイキャラ・セーブデータ追加
@@ -164,13 +164,11 @@ function renderCharas(el){
 let MC_ADD=null;
 function openMcAdd(){const m=MC_ADD;if(!m)return;
   const accB=`<button class="bact${m.off?' dim':''}" data-k="acc" id="mcacc">${ic('me')}<span>マイキャラ・セーブデータ</span></button>`;
-  sheet(`<h3>${m.who?esc(m.who)+'に追加':'マイキャラに追加'}</h3><div class="bacts">
-    ${m.top?accB+'<h4 class="bacth">Webフレンドコード・マイコーデ</h4>':''}
+  sheet(`<h3>${m.who?esc(m.who)+'に追加':'Webに追加'}</h3><div class="bacts">
+    ${m.top?accB+'<h4 class="bacth">Webフレンドコード</h4>':''}
     <button class="bact" data-k="fc" id="fcadd">${ic('qr')}<span>Webフレンドコード<small>画像のまま入れる・QRも読む</small></span></button>
     ${BULK&&BULK.items.length?`<button class="bact" id="fcgo">${ic('undo')}<span>まとめて入れる つづき<small>${BULK.items.length}まい のこっています</small></span></button>`
       :`<label class="bact blpick">${ic('camera')}<span>スクショを まとめて入れる<small>なんまいでも えらべる・カードと QR に 自動で わける</small></span><input type="file" accept="image/&#42;" multiple id="fcbulk"></label>`}
-    <button class="bact" data-k="mix" id="mixb">${ic('cards')}<span>コーデを作る（パーツをえらぶ）</span></button>
-    <button class="bact" data-k="img" id="addqr">${ic('camera')}<span>画像から追加（マイコーデ）</span></button>
     ${m.top?'':`<h4 class="bacth">${m.off?'じぶんのマイキャラ':'マイキャラ'}</h4>${accB}`}</div>
     <div class="row"><button id="mac">とじる</button></div>`,()=>{
     $('sheet').querySelectorAll('.bact[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeSheet();m[k]()});$('mac').onclick=closeSheet;

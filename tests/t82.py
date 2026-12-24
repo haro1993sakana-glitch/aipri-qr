@@ -75,21 +75,20 @@ async def main():
         await E("""S.added=[...S.added.filter(a=>!isCharaRow(a)&&a.series!=='マイコーデ'),
           ...['あ','い','う'].map((x,i)=>({id:'t82f'+i,series:'マイキャラ',name:'テストA',coord:x+'のふく',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC'+i),created:i+1})),
           ...['か','き','く'].map((x,i)=>({id:'t82m'+i,series:'マイコーデ',name:x+'コーデ トップス',coord:x+'コーデ',part:'トップス',chara:'テストA',link:'',qr:btoa('MY'+i),created:10+i,group:'マイコーデ'}))];build();refresh()""")
-        await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(300)
-        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
+        await pg.click('#tabs [data-t="mix"]');await pg.wait_for_timeout(300)   # 40a マイコーデは コーデのタブ
         K="[...document.querySelectorAll('#mcbox .card')].map(c=>shown[+c.dataset.i].key)"
         mb=await E(K)
         await pg.click('[data-reorder="mc"]');await pg.wait_for_timeout(200)
         ck('マイキャラのならべかえ',await E("$('mcbox').classList.contains('reorder')&&!$('fcadd')"))
         await E("$('mcbox').scrollIntoView({block:'center'})");await pg.wait_for_timeout(200)
-        await drag(pg,'#mcbox .card',4,0)
+        await drag(pg,'#mcbox .card',2,0)
         ma=await E(K)
-        ck('マイコーデを Webフレンドコードの前へ',ma[0]==mb[4] and ma[1:]==mb[:4]+mb[5:],(mb,ma))
-        ck('順の記録（mc）・v1 では見えないタグで送る',await E("typeof (st('"+mb[4]+"').ord||{}).mc==='number'&&legacyEncode(st('"+mb[4]+"')).tags.some(t=>t.startsWith('順:mc:'))&&!(st('"+mb[4]+"').tags||[]).length"))
+        ck('さいごの コーデを いちばん前へ',len(mb)==3 and ma[0]==mb[2] and ma[1:]==mb[:2],(mb,ma))
+        ck('順の記録（mc）・v1 では見えないタグで送る',await E("typeof (st('"+mb[2]+"').ord||{}).mc==='number'&&legacyEncode(st('"+mb[2]+"')).tags.some(t=>t.startsWith('順:mc:'))&&!(st('"+mb[2]+"').tags||[]).length"))
         await pg.screenshot(path=SHOT+'_chara.png')
         await pg.click('[data-reorder="mc"]');await pg.wait_for_timeout(200)
         await E("U.ser='すべて';U.tab='coords';refresh()");await pg.wait_for_timeout(300)
-        await E("U.ser='マイキャラ';refresh()");await pg.wait_for_timeout(300)
+        await E("U.tab='mix';refresh()");await pg.wait_for_timeout(300)
         ck('もどってきても同じ順',await E(K)==ma)
         bad=[n for n,o in OK if not o]
         print('ng',bad)

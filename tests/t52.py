@@ -100,6 +100,7 @@ async def main():
         # マイコーデ：右下の＋ → 画像からたす。Webフレンドコードを自動で見つける
         fz=await E("myCharas().find(c=>c.name==='あいこ').fc.qr")
         await pg.click('#tabs [data-t="chara"]');await E("U.mcGrp='mine';ls.set('aipri5-mcgrp','mine');U.mcSel='';ls.set('aipri5-mcsel','');renderMain()");await pg.wait_for_timeout(250);await pg.click('.chchip[data-k="c:あいこ"]');await pg.wait_for_timeout(200)
+        await pg.click('#tabs [data-t="mix"]');await E("MIX_WHO='あいこ'")   # 40a マイコーデは コーデのタブの ＋
         await pg.click('#fab');await pg.click('#addqr');await pg.wait_for_timeout(200)
         await E("(fz=>{window.decodeAll=im=>[{qr:btoa('my1'),x:.7,y:.2,w:.2,h:.2},{qr:btoa('my2'),x:.7,y:.5,w:.2,h:.2},{qr:fz,x:.2,y:.8,w:.25,h:.25}]})('%s')"%fz);await E("window.decodeAllPlus=async im=>window.decodeAll(im)")
         await pg.set_input_files('#afile',FIX+'/mycoord.jpg');await pg.wait_for_function("document.querySelectorAll('.qpick').length===3",timeout=20000)

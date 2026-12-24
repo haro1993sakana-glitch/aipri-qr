@@ -56,8 +56,9 @@ async def main():
             await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(450)
         # ---- 1. 入口：マイキャラ（テストA）の ＋ → コーデを作る → テストA が はじめから
         ck('マイキャラ テストA の画面',await E("U.mcSel")=='c:テストA')
+        await pg.tap('#tabs [data-t="mix"]');await pg.wait_for_timeout(300);await E("MIX_WHO='テストA'")   # 40a 入口は コーデのタブの ＋（チップで えらんだ キャラ）
         await pg.tap('#fab');await pg.wait_for_timeout(300)
-        await pg.tap('#sheet .bact[data-k="mix"]');await pg.wait_for_timeout(500)
+        await pg.tap('#mixb');await pg.wait_for_timeout(500)
         r=await E("[!!document.querySelector('#sheet>.mxb'),$('mxch').querySelector('b').textContent,$('mxok').disabled,$('mxrs').disabled]")
         ck('ボードが開く・キャラは テストA・保存／リセットは まだ押せない',r==[True,'テストA',True,True],r)
         r=await E(SLOTS)
@@ -215,7 +216,7 @@ async def main():
         ck('別名：もとは そのまま・新しいほうは いのり',r[0]==4 and len(r[1])==4 and all(x=='いのり' for x in r[1]) and r[2]=='ボードテスト いのり',r)
         ck('公式キャラの マイコーデも キャラ名が出る（マイキャラをえらぶ にならない）',r[3]=='いのり' and r[4]=='true',r[3:])
         await E("closeView()");await pg.wait_for_timeout(300)
-        ck('34a いのりで 別名保存 → おねがいの タブに うつって 見える',await E("[U.mcGrp,U.mcSel,shown.some(x=>nameOf(x)==='ボードテスト いのり')]")==['onegai','',True])
+        ck('40a いのりで 別名保存 → コーデのタブで 見える',await E("[U.tab,U.mixSel,shown.some(x=>nameOf(x)==='ボードテスト いのり')]")==['mix','',True])
         await E("U.mcSel='c:テストA';renderMain()");await pg.wait_for_timeout(200)
         # 27a マイキャラの コーデの タイルは ⚙️ で 名前を かくしていても 名前を出す
         r=await E("[document.body.classList.contains('notitle'),U.mcSel,[...document.querySelectorAll('#mcbox .card>.nm')].filter(x=>getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().height>8).map(x=>x.textContent)]")

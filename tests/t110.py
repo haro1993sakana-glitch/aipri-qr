@@ -41,7 +41,7 @@ async def main():
           cacheAdded();build();U.tab='coords';U.ser='マイキャラ';mcGo('mine','');refresh()})()""");await pg.wait_for_timeout(400)
         idx=lambda k:E("k=>shown.findIndex(x=>x.key===k||(k==='MC'&&x.series==='マイコーデ'))",k)
         async def tap(k):
-            i=await idx(k);await E("i=>document.querySelector(`#mcbox .card[data-i='${i}']`).scrollIntoView({block:'center'})",i);await pg.tap(f'#mcbox .card[data-i="{i}"]')
+            await E("k=>{if(k==='MC')U.tab='mix';else{U.tab='coords';U.ser='マイキャラ'}refresh()}",k);i=await idx(k);await E("i=>document.querySelector(`#mcbox .card[data-i='${i}']`).scrollIntoView({block:'center'})",i);await pg.tap(f'#mcbox .card[data-i="{i}"]')
         READ="""(async()=>{const im=$('scq');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0);const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return q?String.fromCharCode(...q.binaryData):''})()"""
         async def fits(name,vh,minqr):
             r=[await E(Z+"('%s')"%s) for s in ('.schd','#scpic','#zoom .holo','#scparts','#screl')]

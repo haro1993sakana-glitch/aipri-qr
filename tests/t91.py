@@ -50,7 +50,7 @@ async def main():
 
         # ---- 5. 下のメニューは4つ、右下の＋（FAB）----
         nav=await E("[...document.querySelectorAll('#tabs button')].map(b=>b.textContent.trim())")
-        ck('下のメニューは4つ（20a・＋なし）',nav==['お気に入り','図鑑','マイキャラ','タグ'],nav)
+        ck('下のメニューは5つ（40a・＋なし）',nav==['お気に入り','図鑑','Web','コーデ','タグ'],nav)
         r=await E("(()=>{const l=[...document.querySelectorAll('#tabs button')];return [l.every(b=>b.scrollWidth<=b.clientWidth+1),Math.round($('tabs').getBoundingClientRect().height),!document.querySelector('#tabs .navadd')]})()")
         ck('ラベル1行・細い',r[0] and r[1]<=64 and r[2],r)
         fab=await E(rect('#fab'));tabs=await E(rect('#tabs'))
@@ -129,10 +129,13 @@ async def main():
         ck('マイキャラの＋（FAB）',await E("[!$('fab').hidden,$('fab').dataset.a,!document.querySelector('.mcadds')]")==[True,'chara',True])
         await pg.click('#fab');await pg.wait_for_timeout(300)
         m=await E("[...document.querySelectorAll('#sheet .bact')].map(b=>b.textContent.trim())")
-        ck('マイキャラの＋のメニュー（5つ・44px以上）',len(m)==5 and m[0].startswith('Webフレンドコード') and 'まとめて' in m[1] and 'コーデを作る' in m[2] and '画像から' in m[3] and 'セーブデータ' in m[4] and await E("['fcadd','mixb','addqr','mcacc'].every(id=>$(id)&&$(id).getBoundingClientRect().height>=44)"),m)
+        ck('Web の＋のメニュー（3つ・44px以上）',len(m)==3 and m[0].startswith('Webフレンドコード') and 'まとめて' in m[1] and 'セーブデータ' in m[2] and await E("['fcadd','mcacc'].every(id=>$(id)&&$(id).getBoundingClientRect().height>=44)"),m)
         ck('チップの＋・上の3つのボタンはない',await E("!$('mcplus')&&!document.querySelector('.mcadds')"))
         await pg.screenshot(path=_os.path.join(TMP,'t91_chara_menu.png'))
-        await pg.click('#sheet .bact[data-k="mix"]');await pg.wait_for_timeout(300)
+        await E("closeSheet()");await pg.click('#tabs [data-t="mix"]');await pg.wait_for_timeout(200);await pg.click('#fab');await pg.wait_for_timeout(300)
+        m=await E("[...document.querySelectorAll('#sheet .bact')].map(b=>b.textContent.trim())")
+        ck('40a コーデの＋のメニュー（2つ・44px以上）',len(m)==2 and 'コーデを作る' in m[0] and '画像から' in m[1] and await E("['mixb','addqr'].every(id=>$(id).getBoundingClientRect().height>=44)"),m)
+        await pg.click('#mixb');await pg.wait_for_timeout(300)
         ck('コーデを作るがひらく（26a 全身ボード）',await E("!!document.querySelector('#sheet>.mxb')"))
 
         # ---- 2. パーツえらび：絵の一覧（QRの絵は出さない）・ピンチで列 ----

@@ -2,11 +2,12 @@
 // 下のメニュー：「マイキャラ」は内部では U.ser='マイキャラ' の画面（上のタブには出さない）。「図鑑」は、マイキャラの前に見ていたシリーズへもどる
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
   U.editing=false;U.picking=false;U.reorder='';
-  if(t==='chara'){U.tab='coords';rememberSer();U.ser='マイキャラ';ls.set('aipri4-ser',U.ser);U.mcSel='';ls.set('aipri5-mcsel','')}   // 34a さいごに見ていた タブの ぜんぶ
+  if(t==='chara'){U.tab='coords';rememberSer();U.ser='マイキャラ';ls.set('aipri4-ser',U.ser);U.mcSel='';ls.set('aipri5-mcsel','')}
+  else if(t==='mix'){U.tab='mix';U.mixSel=''}   // 34a さいごに見ていた タブの ぜんぶ
   else{U.tab=t;if(t==='coords'&&!topSer(U.ser)){U.ser=topSer(U.prevSer)?U.prevSer:'すべて';ls.set('aipri4-ser',U.ser)}}
   scrollTo(0,0);refresh()};
 // 19a 起動したときは お気に入り（いちばん上に「きょう使う」）。1時間以内に開きなおしたとき（新しい版への入れかえ・iPhone がアプリを とじた）だけ、前の画面にもどす
-const TAB_KEEP=60*60*1000,BOOT_TABS=['coords','chara','fav','tags'];   // 20a 前の「friend」（フレンドカードのタブ）は ここにないので お気に入りで開く
+const TAB_KEEP=60*60*1000,BOOT_TABS=['coords','chara','mix','fav','tags'];   // 20a 前の「friend」（フレンドカードのタブ）は ここにないので お気に入りで開く
 function bootTab(){const v=ls.get('aipri5-tab',null),ok=!!v&&typeof v==='object'&&BOOT_TABS.includes(v.t)&&Date.now()-(+v.at||0)<TAB_KEEP,t=ok?v.t:'fav';
   if(t==='chara'){U.tab='coords';U.ser='マイキャラ';return}
   U.tab=t}   // 図鑑は おぼえている シリーズのまま（前と同じ。U.ser がマイキャラなら マイキャラ）
@@ -14,16 +15,17 @@ function syncNav(){const cur=U.tab==='coords'&&U.ser==='マイキャラ'?'chara'
   $('tabs').querySelectorAll('button').forEach(x=>{if(x.dataset.t===cur)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});syncFab()}
 // 14a 右下の＋（FAB）：図鑑・お気に入り＝カード追加、マイキャラ＝えらんでいるキャラに追加（メニュー）。20a 図鑑を「フレンドカードだけ」でしぼっているときは フレンドカード追加（前のフレンドカードのタブと同じ）
 // ならべかえ中・マイリスト・こまったときの記録では出さない（シート・コーデ画面・QR・えらぶ中は CSS でかくす）
-function fabAct(){if(U.reorder||$('list').querySelector('.loading,.setup'))return '';if(U.tab==='coords')return U.ser==='マイキャラ'?'chara':U.f.fc?'friend':'card';return U.tab==='fav'?'card':''}
-const FAB_LABEL={card:'カード追加',chara:'マイキャラに追加',friend:'フレンドカード追加'};
+function fabAct(){if(U.reorder||$('list').querySelector('.loading,.setup'))return '';if(U.tab==='coords')return U.ser==='マイキャラ'?'chara':U.f.fc?'friend':'card';return U.tab==='fav'?'card':U.tab==='mix'?'mix':''}
+const FAB_LABEL={card:'カード追加',chara:'Webに追加',mix:'コーデを追加',friend:'フレンドカード追加'};
 function syncFab(){const b=$('fab'),a=fabAct();b.hidden=!a;b.dataset.a=a;b.setAttribute('aria-label',a==='chara'&&MC_ADD&&MC_ADD.who?MC_ADD.who+'に追加':FAB_LABEL[a]||'ついか');document.body.classList.toggle('hasfab',!!a)}   // 21a マイキャラは えらんだキャラ（公式キャラも）の名前
 $('fab').onclick=()=>{const a=fabAct();
   if(a==='card')openAdd({series:U.tab==='coords'&&SER_OF[U.ser]?U.ser:'おねがいアイプリ'});
   else if(a==='friend')openAdd({part:'カード',title:'フレンドカード追加'});
-  else if(a==='chara')openMcAdd()};
+  else if(a==='chara')openMcAdd();
+  else if(a==='mix')openMixAdd()};
 $('list').onclick=e=>{const pb=e.target.closest('.gh .pall');if(pb){pickGroup(pb);return}const ab=e.target.closest('.gh .all');if(ab){groupAll(ab);return}const t=e.target.closest('.card');if(!t)return;const c=shown[+t.dataset.i];if(!c)return;
   if(U.reorder||Date.now()-(U._noClick||0)<400)return;
-  if(c._fc||(U.tab==='coords'&&U.ser==='マイキャラ'&&!U.picking)){openScan(c);return}   // 36a マイキャラは コーデ画面を はさまず すぐ QR
+  if(c._fc||U.tab==='mix'||(U.tab==='coords'&&U.ser==='マイキャラ'&&!U.picking)){openScan(c);return}   // 36a マイキャラは コーデ画面を はさまず すぐ QR
   if(U.picking&&U.tab==='coords'){
     if(U.pick.has(c.key))U.pick.delete(c.key);else U.pick.add(c.key);const on=U.pick.has(c.key);t.classList.toggle('picked',on);t.setAttribute('aria-pressed',on);syncPick();return}
   if(U.editing&&U.tab==='coords'){if(!c.ownIds.length){toast('このコーデには「もってる」がありません');return}setOwned(c,!owned(c));return}
@@ -71,7 +73,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-25b';
+const APP_VER='2026-12-25c';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

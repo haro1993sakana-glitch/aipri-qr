@@ -81,7 +81,7 @@ function bindHSwipe(el,ok,go){let x0=null,y0=0,hz=false;
     if(ok()&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true})}
 bindHSwipe($('view'),()=>true,d=>{const b=$(d>0?'vnext':'vprev');if(b&&!b.disabled)b.click()});
 let zc=null,zi=0;
-function openZoom(c,i,asCard){dropUndo();zc=c;zi=i;if(asCard!==undefined)zCard=!!asCard;$('zoom').classList.remove('svmode','svsave','scan','pic');renderZoom();$('zoom').classList.add('open');keepAwake(true)}
+function openZoom(c,i,asCard){dropUndo();zc=c;zi=i;if(asCard!==undefined)zCard=!!asCard;$('zoom').classList.remove('svmode','svsave','scan','run','pic');renderZoom();$('zoom').classList.add('open');keepAwake(true)}
 let zCard=false;
 // 19a「きょう使う」の順に QR を出す（TZ）。コーデは QR のあるものを上から ぜんぶ、Webフレンドコードは1つ。
 // 拡大を とじずに［前へ］［つぎへ］か 左右スワイプで つぎの QR へ。上に「きょう使う 2 / 5」。QR だけ・白い板（padding 9%）は ふだんと同じ
@@ -100,7 +100,7 @@ function todayGo(d){if(!TZ)return false;const n=TZ.at+d;if(n<0||n>=TZ.seq.length
 const tzCount=()=>`<div class="tzc" aria-live="polite">${ic('pin')}きょう使う <b>${TZ.at+1}</b> / ${TZ.seq.length}</div>`;
 const tzNav=()=>`<div class="zs tzs"><button id="zp" ${TZ.at<=0?'disabled':''}>${ic('back')}前へ</button><button id="zx">${ic('x')}とじる</button><button id="zn" ${TZ.at>=TZ.seq.length-1?'disabled':''}>つぎへ${ic('next')}</button></div>`;
 function bindTzNav(){$('zx').onclick=closeZoom;$('zp').onclick=()=>todayGo(-1);$('zn').onclick=()=>todayGo(1)}
-bindHSwipe($('zoom'),()=>!!TZ,todayGo);
+bindHSwipe($('zoom'),()=>!!TZ||runOn(),d=>TZ?todayGo(d):RUN(d));
 function renderZoom(){
   const l=qrs(zc).filter(hasQr),all=qrs(zc);const it=all[zi];const k=l.indexOf(it);
   const isC=zc.cardQrs.includes(it),lbl=isC?cardLabel(it):(it.part?partLabel(it.part):(it.name||'QR'));
@@ -124,7 +124,7 @@ function renderZoom(){
   $('zn').onclick=()=>{if(k<l.length-1){zi=all.indexOf(l[k+1]);renderZoom()}};
 }
 document.addEventListener('keydown',e=>{
-  if($('zoom').classList.contains('open')){if(e.key==='Escape')closeZoom();else if(TZ&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))todayGo(e.key==='ArrowRight'?1:-1);return}
+  if($('zoom').classList.contains('open')){if(e.key==='Escape')closeZoom();else if(TZ&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))todayGo(e.key==='ArrowRight'?1:-1);else if(runOn()&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))RUN(e.key==='ArrowRight'?1:-1);return}
   if(!$('view').classList.contains('open')||$('scrim').classList.contains('open'))return;
   if(e.key==='ArrowRight')$('vnext').click();else if(e.key==='ArrowLeft')$('vprev').click();else if(e.key==='Escape')closeView()});
 

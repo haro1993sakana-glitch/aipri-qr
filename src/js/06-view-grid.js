@@ -87,10 +87,10 @@ function renderHeader(){
   const hd=$('hd');document.body.classList.toggle('editing',U.editing&&U.tab==='coords');
   const qk=U.tab==='coords'&&U.ser==='マイキャラ'?'chara':U.tab;
   if(U.qs&&qk in U.qs){
-    const ph={fav:'お気に入りをさがす',chara:'マイキャラ・マイコーデをさがす'}[qk];
+    const ph={fav:'お気に入りをさがす',chara:'Webフレンドコードをさがす',mix:'マイコーデをさがす'}[qk];
     if(!$('q2')||$('q2').dataset.k!==qk){
       hd.innerHTML=`<label class="search wide-s">${ic('search')}<input id="q2" data-k="${qk}" type="search" placeholder="${ph}" value="${esc(U.qs[qk])}" autocomplete="off" aria-label="${ph}"></label>`;
-      $('q2').oninput=e=>{U.qs[qk]=e.target.value;renderMain()}}
+      $('q2').oninput=e=>{U.qs[qk]=e.target.value;renderMain()};bindClear($('q2'))}
     return}
   if(U.tab!=='coords'){hd.innerHTML='';return}
   const segHtml=`<div class="seg" id="seg">${SERIES_TOP.map(s=>`<button data-k="${s.key}" aria-pressed="${s.key===U.ser}">${s.label}</button>`).join('')}</div>`;
@@ -116,7 +116,7 @@ function renderHeader(){
     ${af.length?`<div class="afs">${af.map(([k,v,l])=>`<button class="af" data-k="${k}" data-v="${esc(v)}">${k==='chara'?`<span class="dot" style="${cvar(v)}"></span>`:''}${esc(l)}${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</button>`).join('')}</div>`:''}`;
   if($('grpbtn'))$('grpbtn').onclick=()=>openGrp(chips);
   bindSeg();
-  $('q').oninput=e=>{U.q=e.target.value;renderMain();if($('grpbtn'))$('grpbtn').innerHTML=grpInner(chips)};
+  $('q').oninput=e=>{U.q=e.target.value;renderMain();if($('grpbtn'))$('grpbtn').innerHTML=grpInner(chips)};bindClear($('q'));
   $('fbtn').onclick=openFilter;
   $('sbtn').onclick=openSort;
   $('chbtn').onclick=toggleChance;
@@ -201,6 +201,7 @@ function renderMain(){
     if(ro)bindReorder($('favbox'),'.card',n=>shown[+n.dataset.i].key,(keys,moved)=>{saveMove('fav',all.map(c=>c.key),keys,moved);renderMain()});
     else if(!q)bindLongReorder($('favbox'),'fav');
     $('tohelp').onclick=()=>{U.tab='help';scrollTo(0,0);refresh()};
-  }else if(U.tab==='tags')renderTags(el);
+  }else if(U.tab==='mix')renderMixTab(el);
+  else if(U.tab==='tags')renderTags(el);
   armMore();syncFab();
 }

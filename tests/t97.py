@@ -30,7 +30,7 @@ async def main():
         E=pg.evaluate
         # ---- リストはもうない・下のメニューは5つ（タグ）
         r=await E("[document.querySelectorAll('nav.bottom button').length,!!document.querySelector('nav.bottom [data-t=\"tags\"]'),!document.querySelector('#pickbar [data-a=\"list\"]'),typeof renderLists,typeof pickLists]")
-        ck('下のメニューに「タグ」・リストの処理はない',r[0]==4 and r[1] and r[2] and r[3]=='undefined' and r[4]=='undefined',r)
+        ck('下のメニューに「タグ」・リストの処理はない',r[0]==5 and r[1] and r[2] and r[3]=='undefined' and r[4]=='undefined',r)
         r=await E("[...document.querySelectorAll('nav.bottom button')].map(b=>{const x=b.getBoundingClientRect();return [Math.round(x.width),Math.round(x.height),b.scrollWidth<=b.clientWidth+1]})")
         ck('下のメニュー：5つとも 44px 以上・文字が切れない',all(w>=44 and h>=44 and fit for w,h,fit in r),r)
         # ---- タグの一覧 → そのタグのカード
@@ -127,12 +127,13 @@ async def main():
         # ---- マイキャラ：見出しと1まいめが重ならない・公式キャラのチップ・セーブデータのシートのアイコン
         await E("""(()=>{S.added=[...S.added,{id:'t97s',series:'マイキャラ',name:'テスト97',coord:'',part:'セーブ',chara:'',link:'',qr:btoa('SAVE-97'),created:1},
           {id:'t97m',series:'マイコーデ',name:'コーデ97',coord:'コーデ97',part:'フルコーデ',chara:'テスト97',link:'',qr:btoa('MY97'),photo:'',thumb:qrDataUrl('MY97PIC'),group:'',ch:false,created:2}];cacheAdded();build();
-          U.tab='coords';U.ser='マイキャラ';U.mcSel='c:テスト97';refresh()})()""");await pg.wait_for_timeout(500)
+          U.tab='mix';refresh()})()""");await pg.wait_for_timeout(500)
         r=await E("(()=>{const h=document.querySelector('.mchead'),c=document.querySelector('#list .grid .card');if(!h||!c)return null;return [Math.round(h.getBoundingClientRect().bottom),Math.round(c.getBoundingClientRect().top)]})()")
         ck('マイキャラの見出しと1まいめが重ならない',r and r[0]<=r[1],r)
         await pg.screenshot(path=_os.path.join(TMP,'t97_mychara.png'))
         # 24a 公式キャラは キャラの一覧（第1階層）の タイル。0件のキャラは「未登録の公式キャラを見る」の中
         r=[]
+        await pg.click('#tabs [data-t="chara"]');await pg.wait_for_timeout(200)
         for t in ('onegai','himitsu'):
             await pg.click(f'#mcseg [data-g="{t}"]');await pg.wait_for_timeout(300)
             r+=await E("[...document.querySelectorAll('#mcchips .chchip')].map(b=>b.dataset.k)")

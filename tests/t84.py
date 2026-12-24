@@ -34,24 +34,26 @@ async def main():
           {id:'t84m2',series:'マイコーデ',name:'なしのコーデ トップス',coord:'なしのコーデ',part:'トップス',chara:'',link:'',qr:btoa('MY-2'),created:5,group:'マイコーデ'},
           {id:'t84m3',series:'マイコーデ',name:'公式キャラのコーデ トップス',coord:'公式キャラのコーデ',part:'トップス',chara:'みつき',link:'',qr:btoa('MY-3'),created:6,group:'マイコーデ'}];build();refresh()})"""+"('"+off[1]+"')")
         await pg.click('#tabs [data-t="chara"]');await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(300)
-        ck('［マイキャラ］のタブ：テストAの Webフレンドコード2・マイコーデ1',await E("document.querySelectorAll('"+FC+"').length")==2 and await E("document.querySelectorAll('"+MY+"').length")==1)
+        ck('［マイキャラ］のタブ：テストAの Webフレンドコード2（40a マイコーデは コーデのタブ）',await E("document.querySelectorAll('"+FC+"').length")==2 and await E("document.querySelectorAll('"+MY+"').length")==0)
         ck('下のマイコーデ欄はない',await E("!document.querySelector('.mycsec')"))
         ck('図鑑と同じ一覧',await E("!!document.querySelector('#mcbox .grid')&&!document.querySelector('.fcgrid')"))
         ck('大きい＋のわくはない',await E("!document.querySelector('.fcc.add')&&!document.querySelector('.mcadds')&&$('fab').dataset.a==='chara'"))
         await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)   # 24a キャラのタイル（第1階層）
         chip=await E("(b=>b&&b.querySelector('small').textContent)(document.querySelector('.chchip[data-k=\"c:テストA\"]'))")
-        ck('キャラの数にマイコーデも入る',chip=='3',chip)
-        r=await E("(()=>{const o={};['himitsu','etc','mine'].forEach(t=>{U.mcGrp=t;U.mcSel='';renderMain();o[t]=shown.map(x=>x.name)});return o})()")
-        ck('34a ほかの2つは ひみつ（みつき）と その他（キャラなし）で見える',r['himitsu']==['公式キャラのコーデ'] and r['etc']==['なしのコーデ'] and len(r['mine'])==3,r)
+        ck('キャラの数は Webフレンドコードだけ',chip=='2',chip)
+        await E("U.tab='mix';U.mixSel='';refresh()");r=[await E("shown.map(x=>x.name)"),await E("[...document.querySelectorAll('#mcchips [data-k]')].map(b=>b.dataset.k)")]
+        ck('40a コーデのタブ：マイコーデ 3つ・チップは キャラ3しゅるい（キャラなしは さいご）',sorted(r[0])==sorted(['Aのコーデ','なしのコーデ','公式キャラのコーデ']) and sorted(r[1])==['c:テストA','e:','o:みつき'] and r[1][-1]=='e:',r)
+        await E("U.tab='coords';U.ser='マイキャラ';U.mcGrp='mine';U.mcSel='';refresh()")
         await pg.click('.chchip[data-k="c:テストA"]');await pg.wait_for_timeout(300)
         n=await E("("+NMS+")('#mcbox .card')")
-        ck('テストA：Webフレンドコード＋テストAのマイコーデ',sorted(n)==sorted(['レモンの服','ミントの服','Aのコーデ']),n)
+        ck('テストA：Webフレンドコードだけ',sorted(n)==sorted(['レモンの服','ミントの服']),n)
         # ⚙️ の列数がきく
         await E("ls.set('aipri5-cols',5);applyView()")
         ck('⚙️ の列数（5）',await E("getComputedStyle(document.querySelector('#mcbox .grid')).gridTemplateColumns.split(' ').length")==5)
         await E("ls.set('aipri5-cols',0);applyView()")
         # えらんでいるキャラにつけて作る
         await E("window.__o=[];window.openMix=o=>window.__o.push(['mix',o&&o.chara]);window.openAdd=o=>{window.__o.push(['add',o&&o.chara,o&&o.series]);if(!o)window.__st=new Error().stack};0")
+        await E("U.tab='mix';refresh()");await pg.click('.chchip[data-k="c:テストA"]')
         await pg.click('#fab');await pg.click('#mixb');await pg.click('#fab');await pg.click('#addqr')
         ck('コーデを作る・画像からたすはテストAに',await E("window.__o")==[['mix','テストA'],['add','テストA','マイコーデ']],[await E("window.__o"),await E("window.__st")])
         await pg.reload();await pg.wait_for_function("COORDS.length>0&&!document.querySelector('#list .loading')",timeout=120000);await pg.wait_for_timeout(1500)   # 24a マイキャラは キャラのタイルで ひらくことがある（.card を待たない）
@@ -66,7 +68,7 @@ async def main():
         ck('Webフレンドコードは QR を大きく',await E("$('zoom').classList.contains('open')&&!$('view').classList.contains('open')"))
         await E("closeZoom()");await pg.wait_for_timeout(200)
         # キャラなしのマイコーデ → くわしい画面から マイキャラをえらぶ
-        await E("U.mcGrp='etc';U.mcSel='';renderMain()");await pg.wait_for_timeout(200)
+        await E("U.tab='mix';U.mixSel='';refresh()");await pg.wait_for_timeout(200)
         await E("(()=>{const i=[...document.querySelectorAll('#mcbox .card')].findIndex(c=>shown[+c.dataset.i].name==='なしのコーデ');document.querySelectorAll('#mcbox .card')[i].click()})()");await pg.wait_for_timeout(400)
         await pg.click('#zmore');await pg.click('#zview');await pg.wait_for_timeout(400)   # 36a すぐ QR → ⋮ → くわしい画面
         ck('くわしい画面はマイコーデだけで左右',await E("$('view').classList.contains('open')&&!shown.some(x=>x._fc)"))
@@ -76,7 +78,7 @@ async def main():
         await pg.click('#nch .opt >> nth=0');await pg.click('#nms');await pg.wait_for_timeout(300)
         ck('テストAになった',await E("COORDS.find(c=>c.name==='なしのコーデ').chara")=='テストA')
         await E("closeView()");await pg.wait_for_timeout(300)
-        await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200);await pg.click('.chchip[data-k="c:テストA"]');await pg.wait_for_timeout(300)
+        ck('キャラが 1人だけなら チップは 出さない',await E("!$('mcchips')"))
         ck('テストAの中に出る','なしのコーデ' in await E("("+NMS+")('#mcbox .card')"))
         # 関連：同じアイテム
         await E("(()=>{const c=COORDS.find(c=>c.name==='Aのコーデ');shown=[c];openView(0)})()");await pg.wait_for_timeout(500)

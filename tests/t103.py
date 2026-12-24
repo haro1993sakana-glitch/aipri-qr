@@ -26,10 +26,9 @@ SETUP="""(()=>{S.added=[...S.added.filter(a=>!isCharaRow(a)&&a.series!=='マイ�
   {id:'t100f1',series:'マイキャラ',name:'テストA',coord:'グミの服',part:'フレコ',chara:'いのり',link:'',qr:btoa('FC-I1'),thumb:qrDataUrl('P100'),created:2},
   {id:'t100f2',series:'マイキャラ',name:'テストA',coord:'レモンの服',part:'フレコ',chara:'いのり',link:'',qr:btoa('FC-I2'),created:4},
   {id:'t100f3',series:'マイキャラ',name:'テストA',coord:'じぶんの服',part:'フレコ',chara:'テストA',link:'',qr:btoa('FC-A1'),created:5},
-  {id:'t100m1',series:'マイコーデ',name:'いのりのコーデ トップス',coord:'いのりのコーデ',part:'トップス',chara:'いのり',link:'',qr:btoa('MY-I'),created:6,group:'マイコーデ'},
-  {id:'t100m2',series:'マイコーデ',name:'みつきのコーデ トップス',coord:'みつきのコーデ',part:'トップス',chara:'みつき',link:'',qr:btoa('MY-M'),created:7,group:'マイコーデ'},
-  {id:'t100m3',series:'マイコーデ',name:'Aのコーデ トップス',coord:'Aのコーデ',part:'トップス',chara:'テストA',link:'',qr:btoa('MY-A'),created:8,group:'マイコーデ'},
-  {id:'t100m4',series:'マイコーデ',name:'なしのコーデ トップス',coord:'なしのコーデ',part:'トップス',chara:'',link:'',qr:btoa('MY-N'),created:9,group:'マイコーデ'},
+  {id:'t100m1',series:'マイキャラ',name:'テストA',coord:'いのりのコーデ',part:'フレコ',chara:'いのり',link:'',qr:btoa('MY-I'),created:6},
+  {id:'t100m2',series:'マイキャラ',name:'テストA',coord:'みつきのコーデ',part:'フレコ',chara:'みつき',link:'',qr:btoa('MY-M'),created:7},
+  {id:'t100m3',series:'マイキャラ',name:'テストA',coord:'Aのコーデ',part:'フレコ',chara:'テストA',link:'',qr:btoa('MY-A'),created:8},
   {id:'t100f5',series:'マイキャラ',name:'テストA',coord:'プリマジの服',part:'フレコ',chara:'まつり',link:'',qr:btoa('FC-P1'),created:10}];
   cacheAdded();build();U.tab='coords';U.ser='マイキャラ';U.mcGrp='mine';U.mcSel='';ls.set('aipri5-mcsel','');refresh()})()"""
 async def main():
@@ -75,14 +74,14 @@ async def main():
         r=await E("[...document.querySelectorAll('#mcseg button')].map(b=>{const x=b.getBoundingClientRect();return [Math.round(x.height),b.scrollWidth<=b.clientWidth+1,x.right<=390]})")
         ck('タブは 44px 以上・見切れない',all(x[0]>=44 and x[1] and x[2] for x in r),r)
         seen=[]
-        want={'mine':['なまえなし','じぶんの服','Aのコーデ'],'onegai':['グミの服','レモンの服','いのりのコーデ'],'himitsu':['みつきのコーデ'],'etc':['なしのコーデ','プリマジの服']}
+        want={'mine':['なまえなし','じぶんの服','Aのコーデ'],'onegai':['グミの服','レモンの服','いのりのコーデ'],'himitsu':['みつきのコーデ'],'etc':['プリマジの服']}
         for t,w in want.items():
             await tab(t);x=await E(NMS);seen+=x;ck(f'{t}：えらんでいないときは その タブの ぜんぶ',sorted(x)==sorted(w),x)
             await pg.screenshot(path=_os.path.join(TMP,f't103_{t}.png'))
-        ck('どの コード・コーデも どれか 1つの タブに 1回だけ',len(seen)==len(set(seen))==await E("(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').length+poolOf('マイコーデ').length"),len(seen))
+        ck('どの コード・コーデも どれか 1つの タブに 1回だけ',len(seen)==len(set(seen))==await E("(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').length"),len(seen))
         ck('顔のアイコン・タイルは ない・よこに はみ出ない',await E("!document.querySelector('#list .svic,.mctiles')&&document.documentElement.scrollWidth<=innerWidth"))
-        r=await E(CH);ck('その他の チップ：まつり・キャラなし',sorted(x[0] for x in r)==['e:','e:まつり'],r)
-        await chip('e:');ck('キャラなしで しぼれる',await E(NMS)==['なしのコーデ'] and await E("U.mcSel")=='e:')
+        r=await E(CH);ck('その他の チップ：まつり',[x[0] for x in r]==['e:まつり'],r)
+        await chip('e:まつり');ck('まつりで しぼれる',await E(NMS)==['プリマジの服'] and await E("U.mcSel")=='e:まつり')
         # ---- 3. チップ
         await tab('himitsu');r=await E(CH);nH=await E("offCharas().filter(o=>o.ser==='ひみつのアイプリ').length")
         ck('ひみつの チップ：公式の順のまま・みつき(1)・0件も ぜんぶ（数なし）',r[:3]==[['o:ひまり','','false'],['o:みつき','1','false'],['o:つむぎ','','false']] and len(r)==nH and all(x[1]=='' for x in r if x[0]!='o:みつき'),r)
@@ -95,7 +94,7 @@ async def main():
         r=await E("[document.querySelector('.mchead b').textContent,document.querySelector('.mchead small').textContent,$('fab').getAttribute('aria-label'),!!$('mcdex'),!$('mcsv'),!$('mced'),document.querySelector('#mcchips [aria-pressed=\"true\"]').dataset.k]")
         ck('いのり：3コーデ・いのりに追加・図鑑・セーブデータや えんぴつは ない',r==['いのり','3コーデ','いのりに追加',True,True,True,'o:いのり'],r)
         await pg.screenshot(path=_os.path.join(TMP,'t103_inori.png'))
-        await chip('o:いのり');ck('もう一度おすと 外れて おねがいの ぜんぶ',await E(ST)==['onegai','','onegai',''] and await E("$('fab').getAttribute('aria-label')")=='マイキャラに追加')
+        await chip('o:いのり');ck('もう一度おすと 外れて おねがいの ぜんぶ',await E(ST)==['onegai','','onegai',''] and await E("$('fab').getAttribute('aria-label')")=='Webに追加')
         z=(await E(CH))[-1];await chip(z[0])
         r=await E("[(document.querySelector('#list p.mcnone')||{}).textContent,!document.querySelector('.mchead small'),!!$('mcdex'),!$('mcbox')]")
         ck('0件の公式キャラ：案内1行だけ',z[1]=='' and r==['まだ登録がありません。右下の＋から追加できます',True,True,True],[z,r])
@@ -120,8 +119,8 @@ async def main():
         await chip('o:いのり');await pg.tap('.mchead .rbtn');await pg.wait_for_timeout(200)
         ck('ならべかえ中は チップ・図鑑を出さない',await E("U.reorder==='mc'&&!$('mcchips')&&!$('mcdex')"));await pg.tap('.mchead .rbtn');await pg.wait_for_timeout(200)
         # ---- 8. ちがう タブの ものを入れたら その タブへ
-        await tab('mine');await E("mcShow({series:'マイコーデ',chara:'みつき'});renderMain()");ck('みつきの コーデを入れたら ひみつの タブへ',(await E(ST))[:2]==['himitsu',''])
-        await tab('mine');await chip('c:テストA');await E("mcShow({series:'マイコーデ',chara:'テストA'});renderMain()");ck('見えているものなら うごかない',(await E(ST))[:2]==['mine','c:テストA'])
+        await tab('mine');await E("mcShow(fcCoords().find(x=>x.key==='FC:t100m2'));renderMain()");ck('みつきの コーデを入れたら ひみつの タブへ',(await E(ST))[:2]==['himitsu',''])
+        await tab('mine');await chip('c:テストA');await E("mcShow(fcCoords().find(x=>x.key==='FC:t100m3'));renderMain()");ck('見えているものなら うごかない',(await E(ST))[:2]==['mine','c:テストA'])
         # ---- 9. 下のメニュー・図鑑で見る・よみこみなおし
         await tab('himitsu');await chip('o:みつき');await pg.tap('#mcdex');await pg.wait_for_timeout(400)
         r=await E("[U.tab,U.ser,U.f.chara]");ck('［図鑑］で 図鑑の みつき',r==['coords','ひみつのアイプリ',['みつき']],r)
