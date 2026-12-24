@@ -45,24 +45,25 @@ function swipeGo(dir){
   const [k,g,lb]=nx;
   if(k!==U.ser){rememberSer();U.ser=k;ls.set('aipri4-ser',k);serChanged();U.f.attr=[];U.f.chara=[];U.q=''}
   U.grp=g;scrollTo(0,0);return lb}
+// 38b 一覧は 横に うごかさない（うすくするだけ）。前は 指に あわせて 一覧ごと 横へ ずらしていて、はしに すきまが できた
 (()=>{const L=$('list');let x0=null,y0=0,dx=0,mode='',busy=false;
   const tag=document.createElement('div');tag.className='swtag';document.body.appendChild(tag);let tagT=0;
   const show=t=>{tag.textContent=t;tag.classList.add('show');clearTimeout(tagT);tagT=setTimeout(()=>tag.classList.remove('show'),650)};
   const ok=()=>U.tab==='coords'&&topSer(U.ser)&&!busy&&!document.querySelector('.scrim.open')&&!$('view').classList.contains('open');
   L.addEventListener('touchstart',e=>{if(!ok()||e.touches.length>1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;mode=''},{passive:true});
   L.addEventListener('touchmove',e=>{if(x0==null)return;
-    if(e.touches.length>1||U._mt){x0=null;mode='';L.classList.remove('swiping');L.style.transform='';L.style.opacity='';return}
+    if(e.touches.length>1||U._mt){x0=null;mode='';L.classList.remove('swiping');L.style.opacity='';return}
     const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
     if(!mode){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;mode=Math.abs(dx)>Math.abs(dy)*1.4?'x':'y';if(mode==='x')L.classList.add('swiping')}
-    if(mode!=='x')return;L.style.transform=`translateX(${dx*.45}px)`;L.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600))},{passive:true});
+    if(mode!=='x')return;L.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600))},{passive:true});
   const end=()=>{if(x0==null)return;x0=null;L.classList.remove('swiping');if(mode!=='x')return;
     const dir=dx<0?1:-1;
-    if(Math.abs(dx)<70){L.classList.add('swin');L.style.transform='';L.style.opacity='';setTimeout(()=>L.classList.remove('swin'),170);return}
-    busy=true;L.classList.add('swout');L.style.transform=`translateX(${-dir*40}%)`;L.style.opacity='0';
+    if(Math.abs(dx)<70){L.classList.add('swin');L.style.opacity='';setTimeout(()=>L.classList.remove('swin'),170);return}
+    busy=true;L.classList.add('swout');L.style.opacity='0';
     setTimeout(()=>{const lb=swipeGo(dir);L.classList.remove('swout');
       if(lb){refresh();show(lb);if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}else show(dir>0?'ここがさいごです':'ここがさいしょです');
-      L.style.transform=`translateX(${dir*40}%)`;L.getBoundingClientRect();
-      L.classList.add('swin');L.style.transform='';L.style.opacity='';setTimeout(()=>{L.classList.remove('swin');busy=false},170)},150)};
+      L.getBoundingClientRect();
+      L.classList.add('swin');L.style.opacity='';setTimeout(()=>{L.classList.remove('swin');busy=false},170)},150)};
   L.addEventListener('touchend',end);L.addEventListener('touchcancel',end)})();
 // 下にスクロールしたら、上の部分を小さくする（タブだけのこす）。もどったら元にもどす
 (()=>{let mini=false,tick=false;const hd=document.querySelector('header');
@@ -70,7 +71,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-24e';
+const APP_VER='2026-12-25a';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
