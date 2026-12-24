@@ -85,7 +85,7 @@ async def main():
         await chip('e:');ck('キャラなしで しぼれる',await E(NMS)==['なしのコーデ'] and await E("U.mcSel")=='e:')
         # ---- 3. チップ
         await tab('himitsu');r=await E(CH);nH=await E("offCharas().filter(o=>o.ser==='ひみつのアイプリ').length")
-        ck('ひみつの チップ：登録のある みつき(1) が さき・0件も ぜんぶ（数なし）',r[0]==['o:みつき','1','false'] and len(r)==nH and all(x[1]=='' for x in r[1:]),r)
+        ck('ひみつの チップ：公式の順のまま・みつき(1)・0件も ぜんぶ（数なし）',r[:3]==[['o:ひまり','','false'],['o:みつき','1','false'],['o:つむぎ','','false']] and len(r)==nH and all(x[1]=='' for x in r if x[0]!='o:みつき'),r)
         r=await E("""(()=>{const b=[...document.querySelectorAll('#mcchips .chchip')],R=b.map(x=>x.getBoundingClientRect());
           return {ok:R.every(x=>x.left>=0&&x.right<=390),nocut:b.every(x=>x.scrollWidth<=x.clientWidth+1),
           hit:b.every((x,i)=>{const r=R[i],cx=r.left+r.width/2;return r.width>=44&&document.elementFromPoint(cx,r.top-3)===x&&document.elementFromPoint(cx,r.bottom+3)===x}),

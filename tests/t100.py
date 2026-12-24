@@ -51,7 +51,7 @@ async def main():
         tl={}
         for t in ('mine','onegai','himitsu'):
             await E("U.mcGrp='"+t+"';U.mcSel='';renderMain()");await pg.wait_for_timeout(200);tl[t]=await E(CHIPS)
-        ck('マイキャラは テストA(3) だけ・いのり(3) は おねがい・みつき(1) は ひみつ',tl['mine']==[['c:テストA','3']] and tl['onegai'][0]==['o:いのり','3'] and tl['himitsu'][0]==['o:みつき','1'] and all(x[1]=='' for x in tl['onegai'][1:]+tl['himitsu'][1:]),tl)
+        ck('マイキャラは テストA(3) だけ・いのり(3) は おねがい・みつき(1) は ひみつ',tl['mine']==[['c:テストA','3']] and tl['onegai'][0]==['o:いのり','3'] and ['o:みつき','1'] in tl['himitsu'] and all(x[1]=='' for x in tl['onegai'][1:]+tl['himitsu'] if x[0]!='o:みつき'),tl)
         await E("U.mcGrp='onegai';renderMain()");await pg.wait_for_timeout(200)
         # ---- 3. いのり をおす → マイキャラの画面のまま しぼる
         await pg.tap('.chchip[data-k="o:いのり"]');await pg.wait_for_timeout(300)

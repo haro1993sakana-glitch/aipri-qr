@@ -9,6 +9,8 @@ const CHARA_BY={
   'おねがいアイプリ':['いのり','あおい','ぐみ','おりびあ','ナナ','エマ','フォーチュ'],
   'ワッチャプリマジ':['まつり','ひな','れもん','みるき','あうる','あまね','ジェニファー','ひめめ','みゃむ','チムム','きゃろん']};
 CHARA_BY['アイプリバース']=CHARA_BY['ひみつのアイプリ'];
+// 39a 公式の カードには いるけれど、脇役の キャラ：おねがい・ひみつの 名前には 出さず「その他」に まとめる（使う人の 希望）
+const MOB_CHARAS=['アイナ','モモカ'];
 const CHARAS=[...new Set(Object.values(CHARA_BY).flat())];
 const PARTS=['フルコーデ','アウター','ワンピ','トップス','ボトムス','シューズ','アクセ'];
 const PART_ORDER=p=>{const i=PARTS.indexOf(p);return i<0?9:i};
@@ -27,7 +29,7 @@ const cvar=ch=>{const k=charaKey(ch);return EXTRA_COLOR[k]?`--c:${EXTRA_COLOR[k]
 const userCharas=()=>[...new Set((S.added||[]).filter(a=>!isCharaRow(a)&&a.chara).map(a=>baseChara(a.chara)))].filter(x=>x&&!Object.values(CHARA_BY).flat().includes(x));
 function learnCharas(){
   const n={};
-  COORDS.forEach(c=>{const b=baseChara(c.chara);if(!b||CHARAS.includes(b)||/[＆&・/／、,\s]/.test(b)||b.length>8)return;
+  COORDS.forEach(c=>{const b=baseChara(c.chara);if(!b||CHARAS.includes(b)||MOB_CHARAS.includes(b)||/[＆&・/／、,\s]/.test(b)||b.length>8)return;
     const mine=qrs(c).some(x=>x.addId)||String(c.key).startsWith('mine:');
     const k=c.series+'|'+b;n[k]=(n[k]||0)+(mine?2:1)});
   Object.entries(n).forEach(([k,v])=>{if(v<2)return;const [ser,b]=k.split('|');

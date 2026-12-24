@@ -101,7 +101,7 @@ function editFc(ch,row,preChara,lockChara){
   const fcRows=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(fcWho).filter(Boolean);
   const o={qr:row?row.qr:'',coord:row?(row.coord||''):'',chara:row?(fcWho(row)):(preChara||''),thumb:row?(row.thumb||''):'',
     crop:null,pick:null,src:null,qrSt:'',pickQ:null,got:[],ask:false,old:false,back:null,wait:null,done:null};let busy=false,reading=false;
-  const whoL=[...new Set([...accs.map(x=>x.name).filter(Boolean),...fcRows,...CHARAS.map(baseChara),...userCharas(),...(o.chara?[o.chara]:[])])];
+  const whoL=[...new Set([...accs.map(x=>x.name).filter(Boolean),...fcRows,...CHARAS.map(baseChara),...MOB_CHARAS,...userCharas(),...(o.chara?[o.chara]:[])])];
   const mine=()=>$('scrim').classList.contains('open')&&!!$('sheet').querySelector('[data-fcedit]');
   // 35a QR が1つなら 画像と いっしょに入れる（聞かない）。2つ以上 うつっているときだけ、このあと「どれ？」と きく
   const qrLine=()=>o.qrSt==='reading'?`${ic('qr')}QRをしらべています…（このまま切りぬいて だいじょうぶ）`

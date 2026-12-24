@@ -59,9 +59,9 @@ async def main():
         await E("document.activeElement.blur();drawBulk()");await pg.wait_for_timeout(200)
         ck('見てほしいものが 上',await E("[...document.querySelectorAll('.bli')].slice(0,2).map(x=>x.dataset.st).sort()")==['check','noqr'])
         ck('同じ スクショが 2まい → 知らせる',await E("bulkDup(BULK,BULK.items[10])")=='同じのが 2まい')
-        ck('キャラを えらぶまで 入れられない',await E("[$('blok').disabled,$('blok').textContent]")==[True,'だれの カードか えらんでね'])
-        await pg.tap(f'#blw [data-w="{who}"]');ck('1回 えらぶと ぜんぶに つく → 入れられる',await E("[$('blok').disabled,$('blok').textContent]")==[False,'10まい 入れる'],await E("$('blok').textContent"))
-        r=await E("""(()=>{const s=$('sheet').getBoundingClientRect(),o=$('blok').getBoundingClientRect(),bad=[...document.querySelectorAll('.blk button,.blk select,.blk .field')].filter(e=>{const r=e.getBoundingClientRect();return r.height<43.5||r.width<43.5||r.left<0||r.right>390.5}).map(e=>e.className+e.id);return [bad,o.bottom<=844,s.top>=0,document.querySelector('.bll').clientHeight]})()""")
+        ck('キャラが まだ：ボタンが「えらぶ」に なる',await E("[$('blok').disabled,$('blok').textContent]")==[False,'だれの カードか えらぶ（10まい）'],await E("$('blok').textContent"))
+        await pg.tap('#blall');await pg.wait_for_selector('.blpk');await pg.wait_for_timeout(350);await pg.screenshot(path=_os.path.join(TMP,'t112_pick.png'));await pg.tap(f'.blpg [data-w="{who}"]');ck('1回 えらぶと ぜんぶに つく → 入れられる',await E("[$('blok').disabled,$('blok').textContent]")==[False,'10まい 入れる'],await E("$('blok').textContent"))
+        r=await E("""(()=>{const s=$('sheet').getBoundingClientRect(),o=$('blok').getBoundingClientRect(),bad=[...document.querySelectorAll('.blk button,.blk .field')].filter(e=>{const r=e.getBoundingClientRect();return r.height<43.5||r.width<43.5||r.left<0||r.right>390.5}).map(e=>e.className+e.id);return [bad,o.bottom<=844,s.top>=0,document.querySelector('.bll').clientHeight]})()""")
         ck('ボタンは 44px 以上・［入れる］は いつも 見えている・一覧は 300px 以上',r[0]==[] and r[1] and r[2] and r[3]>=300,r);await pg.screenshot(path=_os.path.join(TMP,'t112_bulk.png'))
         # ---- 3. 名前の候補・1まいだけ べつのキャラ・はずす
         row=lambda i:'.bli[data-b="%s"]'%i
@@ -69,7 +69,9 @@ async def main():
         nm=await E("COORDS.find(c=>c.series==='おねがいアイプリ'&&c.name.length>4).name");await pg.fill(row(ids[0])+' .field',nm[:4]);await pg.wait_for_timeout(200)
         await pg.tap(row(ids[0])+' .citem >> nth=0');r=await E("BULK.items[0].name");ck('コーデ名の 候補から 1タップ',len(r)>=4 and await E("i=>document.querySelector(`.bli[data-b=\"${i}\"] .field`).value===BULK.items[0].name",ids[0]),r)
         await pg.fill(row(ids[2])+' .field','おそろい');await pg.fill(row(ids[1])+' .field','おそろい')
-        await pg.select_option(row(ids[1])+' select','いのり');await pg.tap(row(ids[10])+' .blx');await pg.tap(row(ids[9])+' .blx');ck('はずせる',await E("BULK.items.length")==9)
+        await pg.tap(row(ids[1])+' .blwho');await pg.wait_for_selector('.blpk')
+        r=await E("(()=>{const s=$('sheet').getBoundingClientRect(),b=[...document.querySelectorAll('.blpg .opt')].map(e=>e.getBoundingClientRect());return [b.length,Math.min(...b.map(x=>x.height)),Math.round(s.top),Math.round(Math.max(...b.map(x=>x.bottom))),$('sheet').scrollHeight-$('sheet').clientHeight]})()")
+        ck('キャラえらび：ぜんぶの 名前が スクロールなしで 1画面・44px',r[0]>=34 and r[1]>=43.5 and r[2]>=0 and r[3]<=844 and r[4]<=0,r);await pg.tap('.blpg [data-w="いのり"]');await pg.tap(row(ids[10])+' .blx');await pg.tap(row(ids[9])+' .blx');ck('はずせる',await E("BULK.items.length")==9)
         # ---- 4. 切りぬきを なおす・QR を おしえる
         await pg.tap(row(ids[7])+' .blp');await pg.wait_for_selector('#fccrop');await pg.tap('[data-r="0.643"]');await pg.wait_for_timeout(150)
         ck('切りぬき：よこ長に できる',await E("(()=>{const r=$('fccrop').getBoundingClientRect();return r.width/r.height>1.4})()"));await pg.screenshot(path=_os.path.join(TMP,'t112_crop.png'));await pg.tap('#blco');await pg.wait_for_selector('.blk')
@@ -102,6 +104,7 @@ async def main():
         # ---- 9. 前の GAS（addQrsV2 が ない）→ 1まいずつ
         await E("""()=>{__G.addQrsV2=()=>{throw new Error('その機能はありません: addQrsV2')};__v2calls.length=0;fetch('/__fc/w_yoko1.jpg').then(r=>r.blob()).then(x=>openBulk([new File([x],'a.jpg',{type:'image/jpeg'})],'いのり'))}""")
         await pg.wait_for_function("BULK&&BULK.items.length&&BULK.items[0].st==='ok'",timeout=30000);ck('もう入っている QR は 知らせる・えらんでいた キャラが はいっている',await E("[bulkDup(BULK,BULK.items[0]),BULK.who]")==['もう入っています','いのり'])
+        ck('前に えらんだ 名前を おぼえていて、じどうで 入る',await E("[BULK.items[0].who,BULK.items[0].auto]")==[who,True],await E('BULK.items[0].who'))
         await pg.tap('#blok');await pg.wait_for_function("!BULK",timeout=20000);ck('前の GAS でも 1まいずつ 入る',await E("__v2calls.filter(x=>x==='addQrV2').length")==1)
         # ---- 10. やめる → もとにもどす
         await E("fetch('/__fc/yu.png').then(r=>r.blob()).then(x=>openBulk([new File([x],'a.png',{type:'image/png'})],''))");await pg.wait_for_function("BULK&&BULK.items[0].st==='ok'",timeout=30000);await pg.tap('#blno');await pg.wait_for_timeout(200)

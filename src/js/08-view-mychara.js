@@ -84,7 +84,7 @@ const MC_SER_TAB={'おねがいアイプリ':'onegai','ひみつのアイプリ'
 function mcCx(){
   const accs=myCharas(),offL=offCharas(),offBy=new Map(offL.map(o=>[norm(o.name),o])),saveNames=new Set(accs.filter(ch=>ch.save).map(ch=>norm(ch.name)));
   const offOf=n=>{const o=offBy.get(norm(baseChara(n)));return o&&!saveNames.has(norm(n))?o:null};
-  const isPri=n=>!saveNames.has(norm(n))&&CHARA_BY['ワッチャプリマジ'].includes(baseChara(n));
+  const isPri=n=>!saveNames.has(norm(n))&&(CHARA_BY['ワッチャプリマジ'].includes(baseChara(n))||MOB_CHARAS.includes(baseChara(n)));   // 39a 脇役も その他
   const names=new Map();myCharaNames().forEach(n=>{const k=norm(n);if(!names.has(k)&&!offOf(n)&&!isPri(n))names.set(k,n)});
   const keyOfName=w=>{const o=offOf(w);return o?'o:'+o.name:isPri(w)?'e:'+baseChara(w):w&&names.has(norm(w))?'c:'+names.get(norm(w)):'e:'+w};
   const keyOf=x=>keyOfName(String((x._fc?fcWho(x._fc):x.chara)||'').trim());
@@ -104,11 +104,11 @@ function renderCharas(el){
   const cnt=count(all),hitN=fq.length?count(hits):cnt;
   // 右上のセーブデータのシート・コーデを作る の キャラえらびで使う アイコンの自動の絵
   const autoIc=new Map();all.forEach(x=>{const k=kOf.get(x),w=k.slice(2);if(k.startsWith('c:')&&!autoIc.has(w)){let u='';try{u=(x._fc&&x._fc.thumb)||coordImg(x)}catch(e){}if(u)autoIc.set(w,u)}});MC_AUTO=autoIc;
-  // チップ：多い順。マイキャラは セーブデータだけ（0件）の キャラも出す（なおす・消す の入口）。公式キャラの 0件は うしろに うすく（そこから 追加できる）
+  // チップ：多い順。マイキャラは セーブデータだけ（0件）の キャラも出す（なおす・消す の入口）。公式キャラの 0件は うすく（そこから 追加できる）
   const byCnt=(a,b)=>b.n-a.n,hasEtc=[...cnt.keys()].some(k=>tabOf(k)==='etc');
   const chipsOf=t=>(t==='mine'?[...names.values()].map(n=>({k:'c:'+n,name:n})).sort((a,b)=>a.name.localeCompare(b.name,'ja'))
     :t==='etc'?[...cnt.keys()].filter(k=>tabOf(k)==='etc').map(k=>({k,name:k.slice(2)||'キャラなし'}))
-    :offL.map(o=>({k:'o:'+o.name,name:o.name,ser:o.ser})).filter(o=>tabOf(o.k)===t)).map(o=>({...o,n:cnt.get(o.k)||0})).sort(byCnt);
+    :offL.map(o=>({k:'o:'+o.name,name:o.name,ser:o.ser})).filter(o=>tabOf(o.k)===t)).map(o=>({...o,n:cnt.get(o.k)||0})).sort(t==='onegai'||t==='himitsu'?()=>0:byCnt);   // 39a おねがい・ひみつは いつも 公式の順（エマ の つぎ が フォーチュ）。0件は うすいだけ
   // えらんでいる チップ。前の版の おぼえ：'__all'＝なし、マイキャラだった 公式キャラ 'c:いのり' → 'o:いのり'
   let sel=U.mcSel||'';if(sel==='__all')sel='';
   if(sel.startsWith('c:')&&!names.has(norm(sel.slice(2))))sel=cx.keyOfName(sel.slice(2));
