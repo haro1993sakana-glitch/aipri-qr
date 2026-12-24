@@ -24,7 +24,7 @@ BRIDGE="""(()=>{const {g,fake}=loadGas(window.__GAS_CODE);window.__G=g;window.__
   g.saveItem('OA1-002',{fav:true,tags:['順:fav:2']});
   g.saveItem('sys:trash',{tags:[]});
   window.__mig=g.migrateToV2();
-  const V2=['getState','getStateV2','saveItem','saveCardV2','saveList','saveCounts','saveCountsV2','addQr','addQrV2','deleteQr','deleteQrV2','trashV2','exportAll'];
+  const V2=['getState','getStateV2','getThumbs','addQrsV2','saveItem','saveCardV2','saveList','saveCounts','saveCountsV2','addQr','addQrV2','deleteQr','deleteQrV2','trashV2','exportAll'];
   const old=window.google.script.run;window.__v2calls=[];
   const mk=(ok,ng)=>new Proxy({},{get:(t,k)=>k==='withSuccessHandler'?f=>mk(f,ng):k==='withFailureHandler'?f=>mk(ok,f):(...a)=>{
     if(!V2.includes(k)){old.withSuccessHandler(r=>ok&&ok(r)).withFailureHandler(e=>ng&&ng(e))[k](...a);return}

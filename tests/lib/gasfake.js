@@ -9,7 +9,7 @@
       const sh = {
         _d: d, getName: () => name,
         getLastRow: () => { let n = d.length; while (n && d[n - 1].every(v => v === '' || v == null)) n--; return n; },
-        getLastColumn: () => width(),
+        getLastColumn: () => width(), _max: 1000, getMaxRows: () => Math.max(sh._max, d.length), insertRowsAfter: (at, k) => { sh._max = sh.getMaxRows() + k; return sh; }, _wrote: 0,
         appendRow: r => { d.splice(sh.getLastRow(), 0, r.slice()); return sh; },
         setFrozenRows: () => sh, setColumnWidth: () => sh,
         deleteRow: r => { d.splice(r - 1, 1); }, deleteRows: (s, n) => { d.splice(s - 1, n); },
@@ -19,7 +19,7 @@
       function Range(r, c, nr, nc) {
         const rg = {
           getValues: () => { const out = []; for (let i = 0; i < nr; i++) { const row = d[r - 1 + i] || []; const o = []; for (let j = 0; j < nc; j++) { const v = row[c - 1 + j]; o.push(v === undefined || v === null ? '' : v); } out.push(o); } return out; },
-          setValues: v => { for (let i = 0; i < nr; i++) { const row = cell(r + i, c + nc - 1); for (let j = 0; j < nc; j++) row[c - 1 + j] = v[i][j]; } return rg; },
+          setValues: v => { if (r + nr - 1 > sh.getMaxRows()) throw new Error('範囲の座標がシートの外です'); sh._wrote += nr; for (let i = 0; i < nr; i++) { const row = cell(r + i, c + nc - 1); for (let j = 0; j < nc; j++) row[c - 1 + j] = v[i][j]; } return rg; },
           getValue: () => rg.getValues()[0][0], setValue: x => rg.setValues([[x]]),
           setFontWeight: () => rg, setBackground: () => rg, insertCheckboxes: () => rg,
           clearContent: () => { for (let i = 0; i < nr; i++) { const row = cell(r + i, c + nc - 1); for (let j = 0; j < nc; j++) row[c - 1 + j] = ''; } return rg; },
@@ -47,7 +47,7 @@
     };
     return { env, sheets, props, files, log, ss };
   }
-  const FNS = ['getState', 'saveItem', 'saveList', 'saveCounts', 'addQr', 'deleteQr', 'migrateToV2', 'getStateV2', 'saveCardV2', 'addQrV2', 'trashV2', 'deleteQrV2', 'saveCountsV2', 'exportAll',
+  const FNS = ['getState', 'saveItem', 'saveList', 'saveCounts', 'addQr', 'deleteQr', 'migrateToV2', 'getStateV2', 'getThumbs', 'thVer_', 'addQrsV2', 'saveCardV2', 'addQrV2', 'trashV2', 'deleteQrV2', 'saveCountsV2', 'exportAll',
     'decodeLegacyItem_', 'sheet_', 'ITEM_SHEET', 'ITEM_HEAD', 'ADD_HEAD', 'ADD_SHEET', 'CARD_HEAD', 'CARD_SHEET', 'LIST_HEAD', 'LIST_SHEET', 'V2_HEAD'];
   function loadGas(code) {
     const fake = makeFake(), names = Object.keys(fake.env);

@@ -70,7 +70,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-24c';
+const APP_VER='2026-12-24d';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
@@ -114,7 +114,12 @@ function setupScreen(msg){
     if(!got)try{history.replaceState(null,'',location.pathname+'?s='+cfgCode())}catch(e){}
     if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').then(r=>{APP_SWREG=r}).catch(()=>{});
     checkVersion();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
-    const cs=ls.get('aipri5-state',null);if(cs)applyState(cs.fmt===2?cs:fromV1(cs));
+    const cs0=ls.get('aipri5-state',null);
+    if(cs0){const cs=cs0.fmt===2?cs0:fromV1(cs0);
+      // 37a 控えの画像はスマホの中（IndexedDB）から。おそいとき（iPhone でたまに返事がない）は待たずに出して、読めたら出しなおす
+      const th=idb.open().then(()=>localThumbs(cs.added)).catch(()=>0);let late=true;
+      await Promise.race([th.then(()=>{late=false}),new Promise(r=>setTimeout(r,1200))]);applyState(cs);
+      if(late)th.then(n=>{if(n&&cs.added.some(a=>S.added.includes(a)))refresh()})}
     if(U.tab==='coords'&&U.ser==='マイキャラ')refresh();
   }
   const cp=loadCards();

@@ -112,6 +112,26 @@ ck('deleteQrV2：完全に消す・写真はゴミ箱', !row('user_qrs', id2) &&
 ck('mix の中がなくなれば mix の行も消える', !row('my_coords', 'mix:M1'));
 g.saveCountsV2({ 'OA1-001': { n: 5 }, 'PM-1': { n: 1, series: 'プリマジ' } });
 ck('saveCountsV2：カードのシートと owned', row('user_cards', 'OA1-001').owned === 5 && row('user_cards', 'PM-1').owned === 1 && g.getStateV2().counts['OA1-001'] === 5);
+// 37a：画像は版だけ・足りない画像だけ・まとめて保存
+const st0 = g.getStateV2(), sl = g.getStateV2({ slim: 1 });
+ck('getStateV2()：前のアプリには画像ごと返す', !st0.slim && st0.added.some(a => a.thumb) && st0.added.every(a => a.th === undefined));
+ck('slim：画像のかわりに版。ほかは同じ', sl.slim && sl.added.every(a => a.thumb === '') && JSON.stringify(sl.added.map(a => [a.id, a.th])) === JSON.stringify(st0.added.map(a => [a.id, g.thVer_(a.thumb)])) && norm(sl.added) === norm(st0.added.map(a => Object.assign({}, a, { thumb: '' }))));
+const gt = g.getThumbs(['uS1', 'uF1', 'uE1', 'nai']);
+ck('getThumbs：頼んだ画像だけ（3つのシートから）', Object.keys(gt).sort().join() === 'uE1,uF1,uS1' && gt.uS1 === 'data:image/png;base64,ICON' && gt.uF1 === 'data:image/png;base64,FC' && gt.uE1 === 'data:image/png;base64,PIC', gt);
+const mk = (i, x) => Object.assign({ id: 'ub' + i, series: 'マイキャラ', name: 'ゆず', coord: 'まとめ' + i, part: 'フレコ', chara: 'ゆず', qr: 'Qg' + i, thumb: 'data:image/jpeg;base64,B' + i }, x || {});
+const n0 = sh('my_coords').getLastRow(), old0 = JSON.stringify(row('my_coords', 'uF1')), w0 = sh('my_coords')._wrote;
+const rb = g.addQrsV2([mk(1), mk(2, { qr: '', thumb: '' }), mk(3, { thumb: 'x'.repeat(46000) }), mk(4, { coord: '' }), mk(5, { id: '' }), mk(6, { id: '' })]);
+ck('addQrsV2：だめな行だけ { e }、ほかは保存', rb[0].id === 'ub1' && !!rb[1].e && !!rb[2].e && rb[3].id === 'ub4' && rb[4].id && rb[5].id && rb[4].id !== rb[5].id && sh('my_coords').getLastRow() === n0 + 4, rb);
+ck('かえた行だけ書く・ほかの行はそのまま', sh('my_coords')._wrote - w0 === 4 && JSON.stringify(row('my_coords', 'uF1')) === old0, sh('my_coords')._wrote - w0);
+g.addQrsV2([mk(1, { coord: 'なおした', thumb: '' })]);
+ck('同じ id を送りなおしても2重にならない・画像はのこる', sh('my_coords').getLastRow() === n0 + 4 && row('my_coords', 'ub1').title === 'なおした' && row('my_coords', 'ub1').image_url === 'data:image/jpeg;base64,B1');
+let over = ''; try { g.addQrsV2(Array.from({ length: 51 }, (_, i) => mk(i))); } catch (e) { over = e.message; } ck('51 こはことわる', /50/.test(over), over);
+g.saveCardV2('FC:ub1', { rel: ['FC:uF1', 'k-x'] });
+ck('手でつないだ関連（rel）を持てる', JSON.stringify(g.getStateV2().items['FC:ub1'].rel) === '["FC:uF1","k-x"]');
+sh('my_coords')._max = 0; sh('my_coords')._max = sh('my_coords')._d.length;
+ck('シートの行が足りなければふやす', g.addQrsV2([mk(7)])[0].id === 'ub7' && row('my_coords', 'ub7').title === 'まとめ7');
+g.deleteQrV2('ub4');
+ck('まん中の行を消しても ほかの行はそのまま', !row('my_coords', 'ub4') && JSON.stringify(row('my_coords', 'uF1')) === old0 && row('my_coords', 'ub7').title === 'まとめ7' && sh('my_coords')._d.filter(r => r[0] === 'ub7').length === 1);
 const ex = g.exportAll();
 ck('exportAll：前のシートと4シート', ex.v2 && ex.legacy.added.length === 8 && ex.tables.characters.length === 2 && ex.tables.user_cards.length >= 4);
 ck('前のシートは最後までかわらない（ついかしたQR）', snap(g.ADD_SHEET) === before.add);

@@ -34,7 +34,7 @@ async function loadData(given){
   // かるいデータがまだない（データが新しくなった）ときは、うしろで作っておく。次に開いたときから速くなる
   if(!useCore&&m.sig)setTimeout(()=>{gs('buildCore').catch(()=>{})},4000);
   // もう使わない古いキャッシュをけす
-  setTimeout(async()=>{const keep=new Set(all.map(f=>f.id+':'+f.v));(await idb.keys()).forEach(k=>{if(!keep.has(k))idb.del(k)})},8000);
+  setTimeout(async()=>{const keep=new Set(all.map(f=>f.id+':'+f.v));(await idb.keys()).forEach(k=>{if(!keep.has(k)&&!String(k).startsWith('th:'))idb.del(k)})},8000);
   return all;
 }
 async function loadCards(){

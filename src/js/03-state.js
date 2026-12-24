@@ -61,9 +61,10 @@ async function flushCounts(){
 }
 async function pull(){
   if(Object.keys(queue).length||Object.keys(pendingCounts).length||countSaving||bulkQ.length||bulkRun)return;
-  try{const s=await loadState();if(Object.keys(queue).length||Object.keys(pendingCounts).length||bulkQ.length||bulkRun)return;
-    if(!IS_GAS)ls.set('aipri5-state',s);
-    applyState(s);
+  const w0=WRITES;
+  try{const s=await loadState();if(w0!==WRITES||Object.keys(queue).length||Object.keys(pendingCounts).length||bulkQ.length||bulkRun)return;
+    if(!IS_GAS)ls.set('aipri5-state',packState(s));
+    applyState(s);keepThumbs();
     build();moveLoose();showNote('');refresh();
   }catch(e){showNote('記録を読みこめませんでした。電波のよい場所で開きなおしてください。')}
 }
@@ -91,12 +92,41 @@ function connect(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();else flushCounts()});
 }
 
-const idb={db:null,
-  open(){return new Promise(r=>{try{const q=indexedDB.open('aipriqr',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>r(null)}catch(e){r(null)}})},
+// 4秒 返事がなければ、なしで進む（iPhone でたまに返事がなく、読みこみが止まったままになる）
+const idb={db:null,p:null,
+  open(){if(this.db)return Promise.resolve(this.db);return this.p=this.p||new Promise(r=>{setTimeout(()=>r(null),4000);try{const q=indexedDB.open('aipriqr',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>{this.p=null;r(null)}}catch(e){this.p=null;r(null)}})},
   get(k){return new Promise(r=>{if(!this.db)return r(null);try{const q=this.db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
   put(k,v){try{if(this.db)this.db.transaction('f','readwrite').objectStore('f').put(v,k)}catch(e){}},
   keys(){return new Promise(r=>{if(!this.db)return r([]);try{const q=this.db.transaction('f').objectStore('f').getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})},
   del(k){try{if(this.db)this.db.transaction('f','readwrite').objectStore('f').delete(k)}catch(e){}}};
+// ---- 37a 自分で入れた行の画像（thumb）：同期では版（th）だけもらい、中身はスマホの中（IndexedDB の「th:<id>:<版>」）に置く。
+// アプリの中（S.added・S.trashRows）の行は、いままでどおり thumb に画像が入っている（ほかのコードは かえなくてよい）。
+// localStorage の控え（aipri5-state）は packState で画像をぬいておく（上限が 5MB くらいで、画像ごとだと 100 まいほどで書けなくなる）
+const thKey=(id,v)=>'th:'+id+':'+v;
+// 画像の版。GAS の thVer_ と同じ計算にすること
+function thVer(t){t=String(t||'');if(!t)return '';let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;return t.length.toString(36)+'-'+(h>>>0).toString(36)}
+const packState=s=>idb.db?{...s,added:(s.added||[]).map(a=>a.thumb?{...a,th:thVer(a.thumb),thumb:''}:a)}:s;   // スマホの中に置けないとき（idb.db がない）は、前のとおり画像ごと
+// スマホの中にある画像を入れる。返すのは入れた数
+async function localThumbs(rows){let n=0;await Promise.all((rows||[]).filter(a=>a.th&&!a.thumb).map(async a=>{const t=await idb.get(thKey(a.id,a.th));if(t){a.thumb=t;n++}}));return n}
+// 同期でもらった行に画像を入れる：いま出している行 → スマホの中 → サーバー（30 ずつ。とちゅうで切れても、取れた分はのこる）
+async function fillThumbs(rows){
+  const need=()=>rows.filter(a=>a.th&&!a.thumb);
+  const now=new Map([...(S.added||[]),...(S.trashRows||[])].filter(a=>a.thumb).map(a=>[a.id,a.thumb]));
+  need().forEach(a=>{const t=now.get(a.id);if(t&&thVer(t)===a.th)a.thumb=t});
+  if(need().length){await idb.open();await localThumbs(rows)}
+  const l=need();
+  for(let i=0;i<l.length;i+=30){const part=l.slice(i,i+30),r=await gs0('getThumbs',part.map(a=>a.id))||{};
+    part.forEach(a=>{const t=r[a.id];if(!t)return;a.thumb=t;a.th=thVer(t);idb.put(thKey(a.id,a.th),t)})}
+}
+// いまの画像をスマホの中に置き、もう使わない画像を消す（同期のあと・自分で入れた／なおしたあと）
+async function keepThumbs(){
+  if(!idb.db)return;
+  const all=[...(S.added||[]),...(S.trashRows||[])],want=new Map();
+  all.forEach(a=>{const v=a.thumb?thVer(a.thumb):a.th;if(v)want.set(thKey(a.id,v),a.thumb||'')});
+  const have=new Set((await idb.keys()).filter(k=>String(k).startsWith('th:')));
+  want.forEach((t,k)=>{if(t&&!have.has(k))idb.put(k,t)});
+  have.forEach(k=>{if(!want.has(k))idb.del(k)});
+}
 const CORE_SRC=['aipri','primagi','verse'];
 const SRC_NAME={aipri:'himitsu',primagi:'primagi',verse:'verse'};
 const srcOfFile=n=>n.startsWith('core_')?'core':n.startsWith('verse')?'verse':n.startsWith('aipri')?'himitsu':n.startsWith('primagi')?'primagi':n.startsWith('meta')?'meta':null;

@@ -72,7 +72,7 @@ const API_FNS = {
   saveCounts: m => saveCounts(m), saveMemo: (id, m, info) => saveMemo(id, m, info), addQr: o => addQr(o), deleteQr: id => deleteQr(id),
   importLooks: () => importLooks(), autoUpdate: () => autoUpdate(), ocrImages: l => ocrImages(l),
   // 13a v2（4シート）
-  getStateV2: () => getStateV2(), saveCardV2: (id, it) => saveCardV2(id, it), addQrV2: o => addQrV2(o), trashV2: (ids, on) => trashV2(ids, on),
+  getStateV2: o => getStateV2(o), getThumbs: ids => getThumbs(ids), addQrsV2: l => addQrsV2(l), saveCardV2: (id, it) => saveCardV2(id, it), addQrV2: o => addQrV2(o), trashV2: (ids, on) => trashV2(ids, on),
   deleteQrV2: id => deleteQrV2(id), saveCountsV2: m => saveCountsV2(m), exportAll: () => exportAll()
 };
 function apiKey_() { return PropertiesService.getScriptProperties().getProperty('API_KEY') || ''; }
@@ -709,7 +709,7 @@ function tbl_(name) {
     .map(r => { const o = {}; head.forEach((h, i) => { o[h] = r[i]; }); return o; })
     .filter(o => String(o[head[0]]) !== '');
   const t = {
-    name, head, rows, dirty: false,
+    name, head, rows, dirty: false, full: rows.length !== n0, touched: {},   // touched＝かえた行の id。full＝ぜんぶ書きなおす（行を消した・空の行があった）
     idx() { const m = {}; this.rows.forEach((r, i) => { m[String(r[head[0]])] = i; }); return m; },
     get(id) { const i = this.idx()[String(id)]; return i == null ? null : this.rows[i]; },
     put(o) {
@@ -717,16 +717,27 @@ function tbl_(name) {
       const row = Object.assign({}, cur || {}, o, { updated_at: new Date() });
       head.forEach(h => { if (row[h] === undefined || row[h] === null) row[h] = ''; });
       if (cur) this.rows[this.idx()[id]] = row; else this.rows.push(row);
-      this.dirty = true; return row;
+      this.dirty = true; this.touched[id] = true; return row;
     },
-    del(id) { const i = this.idx()[String(id)]; if (i == null) return null; const r = this.rows.splice(i, 1)[0]; this.dirty = true; return r; },
+    del(id) { const i = this.idx()[String(id)]; if (i == null) return null; const r = this.rows.splice(i, 1)[0]; this.dirty = this.full = true; return r; },
     flush() {
       if (!this.dirty) return;
       const n = this.rows.length;
-      if (n) sh.getRange(2, 1, n, head.length).setValues(this.rows.map(r => head.map(h => r[h])));
-      const last = sh.getLastRow() - 1;
-      if (last > n) sh.deleteRows(n + 2, last - n);
-      this.dirty = false;
+      const max = sh.getMaxRows(); if (max < n + 1) sh.insertRowsAfter(max, n + 1 - max);
+      const put = (from, l) => sh.getRange(from + 2, 1, l.length, head.length).setValues(l.map(r => head.map(h => r[h])));
+      if (this.full) {
+        if (n) put(0, this.rows);
+        const last = sh.getLastRow() - 1;
+        if (last > n) sh.deleteRows(n + 2, last - n);
+      } else {
+        // 37a かえた行だけ書く（画像が何百まいもあると、毎回ぜんぶ書くのは重い）。つづいている行は1回で
+        for (let i = 0; i < n; i++) {
+          if (!this.touched[String(this.rows[i][head[0]])]) continue;
+          let j = i; while (j + 1 < n && this.touched[String(this.rows[j + 1][head[0]])]) j++;
+          put(i, this.rows.slice(i, j + 1)); i = j;
+        }
+      }
+      this.dirty = this.full = false; this.touched = {};
     }
   };
   return t;
@@ -752,6 +763,7 @@ function decodeLegacyItem_(o) {
 function itemToCardRow_(id, it, cur) {
   const ord = Object.assign({}, it.ord || {}); const fo = ord.fav; delete ord.fav;
   const ex = {}; if (Object.keys(ord).length) ex.ord = ord; if (it.ch) ex.ch = true; if (it.chara) ex.chara = it.chara;
+  if ((it.rel || []).length) ex.rel = it.rel;   // 37a 手でつないだ関連カード（カードのキーの配列）
   return {
     card_id: id, owned: cur ? cur.owned : '', favorite: !!it.fav, fav_order: fo == null ? '' : fo,
     custom_image_url: cur ? cur.custom_image_url : '', tags_json: JSON.stringify(it.tags || []), event_name: it.ev || '',
@@ -761,12 +773,12 @@ function itemToCardRow_(id, it, cur) {
 function cardRowToItem_(r) {
   const ex = json_(r.extra_json, {});
   const it = { name: String(r.custom_name || ''), fav: truthy_(r.favorite), done: truthy_(r.done), tags: json_(r.tags_json, []),
-    ord: Object.assign({}, ex.ord || {}), ev: String(r.event_name || ''), songs: splitTags_(r.song_name), ng: {}, ch: !!ex.ch, chara: ex.chara || '' };
+    ord: Object.assign({}, ex.ord || {}), ev: String(r.event_name || ''), songs: splitTags_(r.song_name), ng: {}, ch: !!ex.ch, chara: ex.chara || '', rel: ex.rel || [] };
   if (r.fav_order !== '' && isFinite(Number(r.fav_order))) it.ord.fav = Number(r.fav_order);
   return it;
 }
 const itemEmpty_ = it => !it.name && !it.fav && !it.done && !(it.tags || []).length && !Object.keys(it.ord || {}).length && !it.ev &&
-  !(it.songs || []).length && !it.ch && !it.chara;
+  !(it.songs || []).length && !it.ch && !it.chara && !(it.rel || []).length;
 
 /** 「ついかしたQR」の1行（アプリの中の形）→ どのシートのどの行か */
 function rowToV2_(a, T, deletedAt) {
@@ -862,7 +874,11 @@ function migrateToV2() {
 }
 
 /** アプリ：4シートから読む。まだ写していなければ { v: 0 }（アプリは前の getState を使う） */
-function getStateV2() {
+/** 画像の「版」：長さと中身から作る短い文字。アプリの thVer（src/js/03-state.js）と同じ計算にすること */
+function thVer_(t) { t = String(t || ''); if (!t) return ''; let h = 0; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0; return t.length.toString(36) + '-' + (h >>> 0).toString(36); }
+/** 記録をぜんぶ返す。o.slim のとき、画像（thumb）は中身のかわりに版（th）だけ（37a。中身は getThumbs で足りない分だけ）。前のアプリは o なし＝前のまま */
+function getStateV2(o) {
+  const slim = !!(o && o.slim);
   if (!v2Done_()) return { v: 0 };
   const T = v2All_(), items = {}, added = [], trash = {};
   T.user_cards.rows.forEach(r => { if (r.deleted_at) return; const it = cardRowToItem_(r); if (!itemEmpty_(it)) items[String(r.card_id)] = it; });
@@ -877,9 +893,16 @@ function getStateV2() {
     if (k === 'user_qrs' && ngOnly_(r)) return;
     const a = v2ToRow_(k, r); if (!a.qr && !a.thumb) return;
     if (r.deleted_at) trash[a.id] = ms_(r.deleted_at);
+    if (slim) { a.th = thVer_(a.thumb); a.thumb = ''; }
     added.push(a);
   }));
-  return Object.assign({ v: 2, items, added, trash }, readListsCounts_());
+  return Object.assign({ v: 2, slim, items, added, trash }, readListsCounts_());
+}
+/** アプリ：画像の中身を { id: 画像 } で（1回 60 まで。37a） */
+function getThumbs(ids) {
+  const want = {}, out = {}; (ids || []).slice(0, 60).forEach(id => { want[String(id)] = true; });
+  V2_TABLES.forEach(k => tbl_(k).rows.forEach(r => { if (want[String(r.id)]) { const t = v2ToRow_(k, r).thumb; if (t) out[String(r.id)] = t; } }));
+  return out;
 }
 /** アプリ：カード1つの記録（お気に入り・ならび・タグ・イベント・曲・使えない）を保存 */
 function saveCardV2(id, it) {
@@ -907,21 +930,41 @@ function saveCardV2(id, it) {
   } finally { lock.releaseLock(); }
   return true;
 }
+/** 1行を T に入れる（まだシートには書かない）。返すのは id */
+function addOne_(o, T) {
+  let id = String(o.id || '');
+  while (!id) { const x = 'u' + new Date().getTime().toString(36) + Math.floor(Math.random() * 1e6).toString(36); if (!V2_TABLES.some(k => T[k].get(x))) id = x; }
+  let photoId = '';
+  const m = o.photo && String(o.photo).match(/^data:([^;]+);base64,(.*)$/);
+  if (m) photoId = subFolder_(PHOTO_FOLDER).createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], (o.name || 'QR') + '.jpg')).getId();
+  const old = V2_TABLES.map(k => T[k].get(id) && v2ToRow_(k, T[k].get(id))).filter(Boolean)[0] || {};
+  const thumb = String(o.thumb || '').length < 45000 ? String(o.thumb || '') : '';
+  const a = Object.assign({}, o, { id, photo: photoId || old.photo || '', thumb: thumb || old.thumb || '', created: old.created || Date.now() });
+  putRow_(a, T, null);
+  return id;
+}
 /** アプリ：自分で入れた QR・カード・セーブデータ・Webフレンドコードを保存（写真はドライブ）。返すのは id */
 function addQrV2(o) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = v2All_(), id = addOne_(o, T); T.flush(); return id; } finally { lock.releaseLock(); }
+}
+/**
+ * アプリ：まとめて保存（1回 50 まで。37a）。返すのは同じ順の [{ id } か { e: わけ }]。だめな行があっても、ほかの行は保存する。
+ * id はアプリでつけて送る（返事がとどかず送りなおしても、同じ id なので2重にならない）
+ */
+function addQrsV2(list) {
+  list = list || [];
+  if (list.length > 50) throw new Error('1回に保存できるのは 50 までです');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const T = v2All_();
-    const id = o.id || ('u' + new Date().getTime().toString(36) + Math.floor(Math.random() * 1e4).toString(36));
-    let photoId = '';
-    const m = o.photo && String(o.photo).match(/^data:([^;]+);base64,(.*)$/);
-    if (m) photoId = subFolder_(PHOTO_FOLDER).createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], (o.name || 'QR') + '.jpg')).getId();
-    const old = V2_TABLES.map(k => T[k].get(id) && v2ToRow_(k, T[k].get(id))).filter(Boolean)[0] || {};
-    const thumb = String(o.thumb || '').length < 45000 ? String(o.thumb || '') : '';
-    const a = Object.assign({}, o, { id, photo: photoId || old.photo || '', thumb: thumb || old.thumb || '', created: old.created || Date.now() });
-    putRow_(a, T, null);
+    const out = list.map(o => { try {
+      if (!o || (!o.qr && !o.thumb)) throw new Error('QR も画像もありません');
+      if (String(o.qr || '').length > 49000 || String(o.thumb || '').length >= 45000) throw new Error('画像が大きすぎます');
+      return { id: addOne_(o, T) };
+    } catch (e) { return { e: String((e && e.message) || e) }; } });
     T.flush();
-    return id;
+    return out;
   } finally { lock.releaseLock(); }
 }
 /** アプリ：ごみ箱へ入れる（on=true）／もとにもどす（on=false） */

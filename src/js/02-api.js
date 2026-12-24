@@ -34,7 +34,9 @@ const gs0=(fn,...a)=>IS_GAS?new Promise((res,rej)=>google.script.run.withSuccess
 // 13b：記録のしくみ。DB.v＝1：前のシート（見えないタグ）／2：4シート（v2）。サーバーが v2 なら同じ名前の v2 の関数をよぶ
 const DB={v:0};
 const V2FN={addQr:'addQrV2',deleteQr:'deleteQrV2',saveCounts:'saveCountsV2'};
-const gs=(fn,...a)=>gs0(DB.v===2&&V2FN[fn]||fn,...a);
+// 37a WRITES＝自分で入れた行（S.added）をかえる通信の数。同期のとちゅうで かわったら、その回の返事は使わない（入れたばかりの行が消えて見えるので）
+let WRITES=0;const ROW_FN=/^(addQr|deleteQr|trashV2)/;
+const gs=(fn,...a)=>{const p=gs0(DB.v===2&&V2FN[fn]||fn,...a);if(!ROW_FN.test(fn))return p;WRITES++;const end=()=>{WRITES++};p.then(end,end);return p};
 // カードの記録は項目で持つ：name・fav・done・tags（ユーザーのタグだけ）・ord（ならび {場所:数}）・ev（イベント）・songs（曲）・ng（{QRのid:'商標'|'読めない'}）・ch（チャンス）・chara（キャラをなおした）
 // 前のしくみ（v1）とは、読むときに legacyDecode、書くときに legacyEncode で見えないタグに変える。ここ以外では見えないタグを使わない
 function legacyDecode(o){const it={};if(!o)return it;if(o.name)it.name=o.name;if(o.fav)it.fav=true;if(o.done)it.done=true;
@@ -60,8 +62,9 @@ function fromV1(s){const items={};Object.entries(s.items||{}).forEach(([k,o])=>{
 function pruneItem(o){const it={};Object.entries(o||{}).forEach(([k,v])=>{if(v===undefined||v===null||v===''||v===false||(Array.isArray(v)&&!v.length)||(v&&typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length))return;it[k]=v});return it}
 function fromV2(s){const items={};Object.entries(s.items||{}).forEach(([k,o])=>{const it=pruneItem(o);if(Object.keys(it).length)items[k]=it});return {items,lists:s.lists||{},counts:s.counts||{},memos:s.memos||{},added:s.added||[],trash:s.trash||{},fmt:2}}
 async function loadState(){
+  // 37a {slim:1}＝画像は版（th）だけもらい、足りない画像だけ取る（fillThumbs）。前の GAS は {slim:1} を見ないで画像ごと返す（そのまま使える）
   // サーバーに v2 の関数がないときだけ、この回はもう聞かない。まだ移していない（{v:0}）ときは、つぎの読みこみでまた聞く（移したらすぐ v2 に）
-  if(DB.v!==1){try{const s=await gs0('getStateV2');if(s&&s.v===2){DB.v=2;return fromV2(s)}DB.v=0}
+  if(DB.v!==1){try{const s=await gs0('getStateV2',{slim:1});if(s&&s.v===2){DB.v=2;if(s.slim)await fillThumbs(s.added);return fromV2(s)}DB.v=0}
     catch(e){if(/その機能はありません|is not a function|getStateV2/.test(String(e&&e.message||e)))DB.v=1;else throw e}}
   return fromV1(await gs0('getState'))}
 function applyState(x){S.items=x.items||{};S.lists=x.lists||{};S.counts=x.counts||{};S.memos=x.memos||{};S.added=[...(x.added||[])];S.trash={...(x.trash||{})};S.trashRows=[];splitTrash()}

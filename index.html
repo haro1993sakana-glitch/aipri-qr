@@ -1496,7 +1496,9 @@ const gs0=(fn,...a)=>IS_GAS?new Promise((res,rej)=>google.script.run.withSuccess
 // 13b：記録のしくみ。DB.v＝1：前のシート（見えないタグ）／2：4シート（v2）。サーバーが v2 なら同じ名前の v2 の関数をよぶ
 const DB={v:0};
 const V2FN={addQr:'addQrV2',deleteQr:'deleteQrV2',saveCounts:'saveCountsV2'};
-const gs=(fn,...a)=>gs0(DB.v===2&&V2FN[fn]||fn,...a);
+// 37a WRITES＝自分で入れた行（S.added）をかえる通信の数。同期のとちゅうで かわったら、その回の返事は使わない（入れたばかりの行が消えて見えるので）
+let WRITES=0;const ROW_FN=/^(addQr|deleteQr|trashV2)/;
+const gs=(fn,...a)=>{const p=gs0(DB.v===2&&V2FN[fn]||fn,...a);if(!ROW_FN.test(fn))return p;WRITES++;const end=()=>{WRITES++};p.then(end,end);return p};
 // カードの記録は項目で持つ：name・fav・done・tags（ユーザーのタグだけ）・ord（ならび {場所:数}）・ev（イベント）・songs（曲）・ng（{QRのid:'商標'|'読めない'}）・ch（チャンス）・chara（キャラをなおした）
 // 前のしくみ（v1）とは、読むときに legacyDecode、書くときに legacyEncode で見えないタグに変える。ここ以外では見えないタグを使わない
 function legacyDecode(o){const it={};if(!o)return it;if(o.name)it.name=o.name;if(o.fav)it.fav=true;if(o.done)it.done=true;
@@ -1522,8 +1524,9 @@ function fromV1(s){const items={};Object.entries(s.items||{}).forEach(([k,o])=>{
 function pruneItem(o){const it={};Object.entries(o||{}).forEach(([k,v])=>{if(v===undefined||v===null||v===''||v===false||(Array.isArray(v)&&!v.length)||(v&&typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length))return;it[k]=v});return it}
 function fromV2(s){const items={};Object.entries(s.items||{}).forEach(([k,o])=>{const it=pruneItem(o);if(Object.keys(it).length)items[k]=it});return {items,lists:s.lists||{},counts:s.counts||{},memos:s.memos||{},added:s.added||[],trash:s.trash||{},fmt:2}}
 async function loadState(){
+  // 37a {slim:1}＝画像は版（th）だけもらい、足りない画像だけ取る（fillThumbs）。前の GAS は {slim:1} を見ないで画像ごと返す（そのまま使える）
   // サーバーに v2 の関数がないときだけ、この回はもう聞かない。まだ移していない（{v:0}）ときは、つぎの読みこみでまた聞く（移したらすぐ v2 に）
-  if(DB.v!==1){try{const s=await gs0('getStateV2');if(s&&s.v===2){DB.v=2;return fromV2(s)}DB.v=0}
+  if(DB.v!==1){try{const s=await gs0('getStateV2',{slim:1});if(s&&s.v===2){DB.v=2;if(s.slim)await fillThumbs(s.added);return fromV2(s)}DB.v=0}
     catch(e){if(/その機能はありません|is not a function|getStateV2/.test(String(e&&e.message||e)))DB.v=1;else throw e}}
   return fromV1(await gs0('getState'))}
 function applyState(x){S.items=x.items||{};S.lists=x.lists||{};S.counts=x.counts||{};S.memos=x.memos||{};S.added=[...(x.added||[])];S.trash={...(x.trash||{})};S.trashRows=[];splitTrash()}
@@ -1614,9 +1617,10 @@ async function flushCounts(){
 }
 async function pull(){
   if(Object.keys(queue).length||Object.keys(pendingCounts).length||countSaving||bulkQ.length||bulkRun)return;
-  try{const s=await loadState();if(Object.keys(queue).length||Object.keys(pendingCounts).length||bulkQ.length||bulkRun)return;
-    if(!IS_GAS)ls.set('aipri5-state',s);
-    applyState(s);
+  const w0=WRITES;
+  try{const s=await loadState();if(w0!==WRITES||Object.keys(queue).length||Object.keys(pendingCounts).length||bulkQ.length||bulkRun)return;
+    if(!IS_GAS)ls.set('aipri5-state',packState(s));
+    applyState(s);keepThumbs();
     build();moveLoose();showNote('');refresh();
   }catch(e){showNote('記録を読みこめませんでした。電波のよい場所で開きなおしてください。')}
 }
@@ -1644,12 +1648,41 @@ function connect(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();else flushCounts()});
 }
 
-const idb={db:null,
-  open(){return new Promise(r=>{try{const q=indexedDB.open('aipriqr',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>r(null)}catch(e){r(null)}})},
+// 4秒 返事がなければ、なしで進む（iPhone でたまに返事がなく、読みこみが止まったままになる）
+const idb={db:null,p:null,
+  open(){if(this.db)return Promise.resolve(this.db);return this.p=this.p||new Promise(r=>{setTimeout(()=>r(null),4000);try{const q=indexedDB.open('aipriqr',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>{this.p=null;r(null)}}catch(e){this.p=null;r(null)}})},
   get(k){return new Promise(r=>{if(!this.db)return r(null);try{const q=this.db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
   put(k,v){try{if(this.db)this.db.transaction('f','readwrite').objectStore('f').put(v,k)}catch(e){}},
   keys(){return new Promise(r=>{if(!this.db)return r([]);try{const q=this.db.transaction('f').objectStore('f').getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})},
   del(k){try{if(this.db)this.db.transaction('f','readwrite').objectStore('f').delete(k)}catch(e){}}};
+// ---- 37a 自分で入れた行の画像（thumb）：同期では版（th）だけもらい、中身はスマホの中（IndexedDB の「th:<id>:<版>」）に置く。
+// アプリの中（S.added・S.trashRows）の行は、いままでどおり thumb に画像が入っている（ほかのコードは かえなくてよい）。
+// localStorage の控え（aipri5-state）は packState で画像をぬいておく（上限が 5MB くらいで、画像ごとだと 100 まいほどで書けなくなる）
+const thKey=(id,v)=>'th:'+id+':'+v;
+// 画像の版。GAS の thVer_ と同じ計算にすること
+function thVer(t){t=String(t||'');if(!t)return '';let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;return t.length.toString(36)+'-'+(h>>>0).toString(36)}
+const packState=s=>idb.db?{...s,added:(s.added||[]).map(a=>a.thumb?{...a,th:thVer(a.thumb),thumb:''}:a)}:s;   // スマホの中に置けないとき（idb.db がない）は、前のとおり画像ごと
+// スマホの中にある画像を入れる。返すのは入れた数
+async function localThumbs(rows){let n=0;await Promise.all((rows||[]).filter(a=>a.th&&!a.thumb).map(async a=>{const t=await idb.get(thKey(a.id,a.th));if(t){a.thumb=t;n++}}));return n}
+// 同期でもらった行に画像を入れる：いま出している行 → スマホの中 → サーバー（30 ずつ。とちゅうで切れても、取れた分はのこる）
+async function fillThumbs(rows){
+  const need=()=>rows.filter(a=>a.th&&!a.thumb);
+  const now=new Map([...(S.added||[]),...(S.trashRows||[])].filter(a=>a.thumb).map(a=>[a.id,a.thumb]));
+  need().forEach(a=>{const t=now.get(a.id);if(t&&thVer(t)===a.th)a.thumb=t});
+  if(need().length){await idb.open();await localThumbs(rows)}
+  const l=need();
+  for(let i=0;i<l.length;i+=30){const part=l.slice(i,i+30),r=await gs0('getThumbs',part.map(a=>a.id))||{};
+    part.forEach(a=>{const t=r[a.id];if(!t)return;a.thumb=t;a.th=thVer(t);idb.put(thKey(a.id,a.th),t)})}
+}
+// いまの画像をスマホの中に置き、もう使わない画像を消す（同期のあと・自分で入れた／なおしたあと）
+async function keepThumbs(){
+  if(!idb.db)return;
+  const all=[...(S.added||[]),...(S.trashRows||[])],want=new Map();
+  all.forEach(a=>{const v=a.thumb?thVer(a.thumb):a.th;if(v)want.set(thKey(a.id,v),a.thumb||'')});
+  const have=new Set((await idb.keys()).filter(k=>String(k).startsWith('th:')));
+  want.forEach((t,k)=>{if(t&&!have.has(k))idb.put(k,t)});
+  have.forEach(k=>{if(!want.has(k))idb.del(k)});
+}
 const CORE_SRC=['aipri','primagi','verse'];
 const SRC_NAME={aipri:'himitsu',primagi:'primagi',verse:'verse'};
 const srcOfFile=n=>n.startsWith('core_')?'core':n.startsWith('verse')?'verse':n.startsWith('aipri')?'himitsu':n.startsWith('primagi')?'primagi':n.startsWith('meta')?'meta':null;
@@ -1755,7 +1788,7 @@ async function loadData(given){
   // かるいデータがまだない（データが新しくなった）ときは、うしろで作っておく。次に開いたときから速くなる
   if(!useCore&&m.sig)setTimeout(()=>{gs('buildCore').catch(()=>{})},4000);
   // もう使わない古いキャッシュをけす
-  setTimeout(async()=>{const keep=new Set(all.map(f=>f.id+':'+f.v));(await idb.keys()).forEach(k=>{if(!keep.has(k))idb.del(k)})},8000);
+  setTimeout(async()=>{const keep=new Set(all.map(f=>f.id+':'+f.v));(await idb.keys()).forEach(k=>{if(!keep.has(k)&&!String(k).startsWith('th:'))idb.del(k)})},8000);
   return all;
 }
 async function loadCards(){
@@ -2478,7 +2511,7 @@ function myCharas(){
   });
   return [...m.values()];
 }
-function cacheAdded(){if(IS_GAS)return;const c0=ls.get('aipri5-state',null);const cs=c0&&c0.fmt===2?c0:fromV1(c0||{});cs.added=[...(S.added||[]),...(S.trashRows||[])];cs.trash={...(S.trash||{})};ls.set('aipri5-state',cs)}
+function cacheAdded(){if(IS_GAS)return;const c0=ls.get('aipri5-state',null);const cs=c0&&c0.fmt===2?c0:fromV1(c0||{});cs.added=[...(S.added||[]),...(S.trashRows||[])];cs.trash={...(S.trash||{})};ls.set('aipri5-state',packState(cs));keepThumbs()}
 const SV_COL=['#FF9CCB,#E8338B','#C9AEFF,#8B62E6','#9ADBFF,#4A9FE8','#FFD681,#FF8FB1','#A4E8CB,#38B58E'];
 function svIcon(a,i){return `<span class="svic" style="background:linear-gradient(135deg,${SV_COL[(i||0)%SV_COL.length]})">${a&&a.thumb?`<img src="${esc(a.thumb)}" alt="">`:esc([...((a&&a.name)||'？').trim()||'？'][0])}</span>`}
 // マイキャラのQR：作った絵はスマホにも残して、電波がなくても出せるようにする
@@ -4306,7 +4339,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-24c';
+const APP_VER='2026-12-24d';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
@@ -4350,7 +4383,12 @@ function setupScreen(msg){
     if(!got)try{history.replaceState(null,'',location.pathname+'?s='+cfgCode())}catch(e){}
     if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').then(r=>{APP_SWREG=r}).catch(()=>{});
     checkVersion();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
-    const cs=ls.get('aipri5-state',null);if(cs)applyState(cs.fmt===2?cs:fromV1(cs));
+    const cs0=ls.get('aipri5-state',null);
+    if(cs0){const cs=cs0.fmt===2?cs0:fromV1(cs0);
+      // 37a 控えの画像はスマホの中（IndexedDB）から。おそいとき（iPhone でたまに返事がない）は待たずに出して、読めたら出しなおす
+      const th=idb.open().then(()=>localThumbs(cs.added)).catch(()=>0);let late=true;
+      await Promise.race([th.then(()=>{late=false}),new Promise(r=>setTimeout(r,1200))]);applyState(cs);
+      if(late)th.then(n=>{if(n&&cs.added.some(a=>S.added.includes(a)))refresh()})}
     if(U.tab==='coords'&&U.ser==='マイキャラ')refresh();
   }
   const cp=loadCards();
