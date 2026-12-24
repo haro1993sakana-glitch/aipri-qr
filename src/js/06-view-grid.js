@@ -8,14 +8,16 @@ function ownBadge(c,n){
   if(!c.ownIds.length||c.series!=='おねがいアイプリ')return '';
   if(c.ownIds.length===1)return n?`<span class="own">${ic('check')}</span>`:'';
   const o=ownN(c),t=c.ownIds.length;return `<span class="own ${o===t?'':o?'part':'none'}">${o===t?ic('check'):''}${o}/${t}</span>`}
+// 35a Webフレンドコードの 印：QR が 入っているときだけ 角に 小さな QR
+const fcMark=c=>c._fc.qr?`<span class="qrn fcb" title="おすと QR">${ic('qr')}</span>`:'';
 function tile(c,i){
   const s=cstate(c),nm=nameOf(c),img=coordImg(c),pend=!img&&pendingArt(c),n=c.ownIds.length===1?cnt(c.ownIds[0]):0,qn=qrCount(c);
   const off=c.series==='おねがいアイプリ'&&c.ownIds.length&&!owned(c)&&!qrMode(c);
   const pk=U.picking&&U.tab==='coords',pok=pk,pon=pok&&U.pick.has(c.key);
   return `<button class="card ${off?'off':''} ${pk?(pok?(pon?'picked':''):'nopick'):''}" data-i="${i}" style="${cvar(c.chara)}" aria-label="${esc(nm||'名前なし')}"${pok?` aria-pressed="${pon}"`:''}>
-    <div class="sleeve ${isLookImg(c)?'look':isItemImg(c)&&(img||pend)?'':'card59'}">${pok?`<span class="pk">${ic('check')}</span>`:''}${img||pend?picTag(c,''):''}${img?'':`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(phName(c))}</span>`}
+    <div class="sleeve ${c._fc?'card59 fcs':isLookImg(c)?'look':isItemImg(c)&&(img||pend)?'':'card59'}">${pok?`<span class="pk">${ic('check')}</span>`:''}${img||pend?picTag(c,''):''}${img?'':`<span class="ph" style="font-size:11px;padding:8px;text-align:center;line-height:1.4">${esc(phName(c))}</span>`}
       ${s.fav?`<span class="heart"><svg><use href="#i-heart"/></svg></span>`:''}
-      ${c._fc?`<span class="qrn fcb" title="Webフレンドコード">${ic('me')}</span>`:qrMode(c)&&!U.editing?qrBadge(c):`<span class="qrn ${qn?'':'none'}">QR ${qn}/${qrs(c).length}</span>${U.editing&&U.tab==='coords'||c.ownIds.length>1?ownBadge(c,n):''}`}${badges(c,true)}</div>
+      ${c._fc?fcMark(c):qrMode(c)&&!U.editing?qrBadge(c):`<span class="qrn ${qn?'':'none'}">QR ${qn}/${qrs(c).length}</span>${U.editing&&U.tab==='coords'||c.ownIds.length>1?ownBadge(c,n):''}`}${badges(c,true)}</div>
     <div class="nm ${nm?'':'none'}">${nm?esc(nm):'名前なし'}</div>${chgPill(c)}</button>`;
 }
 // 16a「ついか」の中だけ：名前の下に、なにをしたか（新規・QR追加(n)・画像変更…）。1こ＋のこりの数。CHG は renderMain が ついか のときだけ作る

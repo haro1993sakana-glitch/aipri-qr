@@ -34,7 +34,7 @@ const MANUAL=`<div class="manual">
 <li>おねがいアイプリのカードは、下に<b>カードのうら</b>が出ます。うらの写真やスクショを読ませると、QRのところが本物になります。</li>
 </ol></div></details>
 <details><summary>QRの種類と使えるところ</summary><div class="body"><ul>
-<li><b>Webフレンドコード</b><span class="use both">アイプリ・バース どっちでも使える</span><br>マイキャラをよびだせます。</li>
+<li><b>Webフレンドコード</b><span class="use both">アイプリ・バース どっちでも使える</span><br>マイキャラをよびだせます。マイキャラの画面で、右上に小さなQRの印があるカードをおすと、QRが大きく出ます。</li>
 <li><b>フレンドカード</b><span class="use verse">バースだけで使える</span><br>カードのうらのハートのQRなど。カードのキャラをバースでよびだせます。チャンスのカードなら、チャンスコードにも使えます。</li>
 <li><b>コーデのQR（アクセ・トップスなど）</b><span class="use verse">バースだけで使える</span><br>バースできがえるときに使います。</li>
 <li><b>セーブカード</b><span class="use game">ゲーム機でログイン</span><br>マイキャラでゲームをあそぶときに、アイプリのゲーム機に読ませます。</li>

@@ -75,7 +75,6 @@ async def main():
         m=await E("(document.querySelector('.svmsg')||{}).textContent||''");ck('同じQRはべつのキャラに入れられない','もう入っています' in m,m);await pg.click('#svx')
         # QRを出す（Webフレンドコード）：大きいQRを読むと、入れたものと同じ
         await E("U.mcGrp='mine';U.mcSel='';renderMain()");await pg.wait_for_timeout(200);await pg.click('#mcbox .card:has(.fcb) >> nth=0');await pg.wait_for_timeout(400);await shot(pg,'05zoomfc')
-        if await E("!!$('fczsw')"):await pg.click('#fczsw');await pg.wait_for_timeout(300)   # 30b 画像のある Webフレンドコードは まず 画像 → QR に 切りかえ
         res=await E("""(async()=>{const im=document.querySelector('#zoom.open .holo img');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
           const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return {same:!!q&&myCharas().some(ch=>ch.fc&&btoa(String.fromCharCode(...q.binaryData))===ch.fc.qr),n:document.querySelectorAll('#zoom img[alt=QR]').length}})()""")
         ck('Webフレンドコードの大きいQRは読める・QRは1つだけ',res['same'] and res['n']==1,res)

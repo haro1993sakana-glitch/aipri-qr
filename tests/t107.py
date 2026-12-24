@@ -8,7 +8,7 @@ CHROME={'executable_path':'/usr/bin/google-chrome'} if _os.path.exists('/usr/bin
 #     → どのコーデのQR？の 検索欄は 候補だけ 入れかえる（入力欄を 作りなおさない）。placeholder に「カード番号」を書かない。文字の欄は ぜんぶ autocomplete="off"
 #  ② マイキャラは タブがないと えらびづらい → 34a で 名前の チップに（t103）
 #  ③ Webフレンドコードは 画像1まいで入れたい → 画像をえらぶ → 切りぬき → 画像のまま保存（QR は 同じ画像から うらで読む・読めなくても 保存できる）。
-#     おすと 画像＋QR（QR なしなら 画像だけ 大きく）
+#     おすと QR（35a。QR なしなら 画像だけ 大きく）
 #  390×844・タッチあり
 import asyncio,json
 from playwright.async_api import async_playwright
@@ -120,18 +120,18 @@ async def main():
         ck('画像は 画面に おさまる',zb and zb[3]<=844 and zb[2]<=390 and zb[3]-zb[1]>200,zb)
         await pg.screenshot(path=_os.path.join(TMP,'t107_imgonly.png'))
         await E("closeZoom()");await pg.wait_for_timeout(200)
-        # 30b QR が 1つの画像（フォーチュ など）→ 聞かずに 画像のまま（QR は べつに 保存しない）
+        # 35a QR が 1つの画像 → 聞かずに 画像と QR を いっしょに保存
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T107-ONE'),x:.5,y:.62,w:.3,h:.18}]")
         await pg.click('#fab');await pg.click('#fcadd');await pg.wait_for_timeout(300)
         await pg.set_input_files('#fcp3',FIX+'/mycoord.jpg')
-        await pg.wait_for_function("$('fcqrst')&&$('fcqrst').textContent.includes('画像のまま')",timeout=30000)
+        await pg.wait_for_function("$('fcqrst')&&$('fcqrst').textContent.includes('画像と QR')",timeout=30000)
         z=await E("$('fczoom').value")
         ck('QR が 1つなら、そのまわり（カード）に 合わせて 切りぬきを はじめる',float(z)>1,z)
         await pg.click('#fccok');await pg.wait_for_timeout(300)
-        ck('QR が 1つなら 聞かない・画像だけ',await E("!document.querySelector('#sheet .fcqp')&&!!document.querySelector('#sheet .fcph img')&&document.querySelector('#sheet .fcqr').textContent.includes('QRなし')"))
+        ck('35a QR が 1つなら 聞かない・QR も 入る',await E("!document.querySelector('#sheet .fcqp')&&!!document.querySelector('#sheet .fcph img')&&!!document.querySelector('#sheet .fcqr img')"))
         await pg.fill('#fcn','ひとつの服');await pg.click('#fcok')
         await pg.wait_for_function("S.added.some(a=>a.coord==='ひとつの服')&&!$('scrim').classList.contains('open')",timeout=30000);await pg.wait_for_timeout(300)
-        ck('保存：画像だけ（QR は空）',await E("(a=>a.qr===''&&!!a.thumb)(S.added.find(a=>a.coord==='ひとつの服'))"))
+        ck('35a 保存：画像と QR',await E("(a=>a.qr===btoa('T107-ONE')&&!!a.thumb)(S.added.find(a=>a.coord==='ひとつの服'))"))
         # 30b QR が いくつも うつった画像（ゆずり など）→「フレンドコードの QR だけ すぐ出せるようにする？」
         await E("window.decodeAllPlus=async im=>[{qr:btoa('T107-A'),x:.3,y:.2,w:.15,h:.12},{qr:btoa('T107-FC'),x:.3,y:.8,w:.2,h:.15},{qr:btoa('T107-C'),x:.7,y:.5,w:.15,h:.12}]")
         await pg.click('#fab');await pg.click('#fcadd');await pg.wait_for_timeout(300)
@@ -155,18 +155,17 @@ async def main():
         ck('保存：画像＋えらんだ フレンドコードの QR',a==['QRつきの服',True],a)
         i=await E("shown.findIndex(x=>x.name==='QRつきの服')")
         await pg.tap(f'#mcbox .card[data-i="{i}"]');await pg.wait_for_timeout(400)
-        r=await E("[!!document.querySelector('#zoom .fczimg.only'),!document.querySelector('#zoom .holo'),($('fczsw')||{}).textContent]")
-        ck('おすと まず 画像だけ・下に［フレンドコードの QR だけ出す］',r[0] and r[1] and 'QR' in (r[2] or ''),r)
+        r=[await E(BOX+"(document.querySelector('#zoom .holo'))"),await E("!document.querySelector('#zoom .fczimg')"),await E("($('fczsw')||{}).textContent")]
+        ck('35a おすと すぐ QR・下に［画像を見る］',r[0] and r[1] and '画像を見る' in (r[2] or ''),r)
+        ck('QR は スクロールしなくても ぜんぶ見える',r[0] and r[0][3]<=844 and r[0][2]-r[0][0]>=300,r[0])
         sw=await E(BOX+"($('fczsw'))")
         ck('切りかえボタンは 44px 以上・画面に入る（スクロールなし）',sw and sw[3]-sw[1]>=44 and sw[3]<=844,sw)
-        await pg.screenshot(path=_os.path.join(TMP,'t107_img.png'))
-        await pg.tap('#fczsw');await pg.wait_for_timeout(300)
-        r=[await E(BOX+"(document.querySelector('#zoom .holo'))"),await E("!document.querySelector('#zoom .fczimg')"),await E("$('fczsw').textContent")]
-        ck('1タップで フレンドコードの QR だけ 大きく',r[0] and r[1] and '画像' in r[2],r)
-        ck('QR は スクロールしなくても ぜんぶ見える',r[0] and r[0][3]<=844 and r[0][2]-r[0][0]>=300,r[0])
         await pg.screenshot(path=_os.path.join(TMP,'t107_qr.png'))
         await pg.tap('#fczsw');await pg.wait_for_timeout(300)
-        ck('［画像にもどる］',await E("!!document.querySelector('#zoom .fczimg.only')"))
+        ck('［画像を見る］→ 画像だけ・［QRにもどる］',await E("!!document.querySelector('#zoom .fczimg.only')&&!document.querySelector('#zoom .holo')&&$('fczsw').textContent.includes('QRにもどる')"))
+        await pg.screenshot(path=_os.path.join(TMP,'t107_img.png'))
+        await pg.tap('#fczsw');await pg.wait_for_timeout(300)
+        ck('［QRにもどる］',await E("!!document.querySelector('#zoom .holo')"))
         # なおす：前の 画像の行（QR なし）を ひらくと［QRだけ べつの画像から］
         await E("closeZoom()");await pg.wait_for_timeout(200)
         await E("editFc(null,S.added.find(a=>a.coord==='がぞうの服'),'',false)");await pg.wait_for_timeout(300)
