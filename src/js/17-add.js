@@ -4,6 +4,9 @@ function uniqueMineName(nm0,series){const k=serKey(series);
   const taken=new Set([...COORDS.filter(x=>isNewCard(x)&&x.series===k).map(x=>norm(x.name)),...(S.trashRows||[]).filter(a=>serKey(a.series)===k).map(a=>norm(a.coord||a.name))]);
   let nm=nm0,n=2;while(taken.has(norm(nm)))nm=nm0+' '+(n++);return nm}
 const cardLabel=it=>'フレンドカード'+(it.who?'（'+it.who+'）':'')+(it.no&&/-\d$/.test(it.no)?' '+('①②③④⑤⑥⑦⑧⑨'[+it.no.slice(-1)-1]||it.no.slice(-1)):'');
+// カード t の どこに つなぐか：QR の まだない 同じパーツが あれば そこ、なければ カードぜんたい（used＝この回で もう使った所）
+function linkFor(t,part,used){const isC=partBase(part)==='カード',hit=(isC?t.cardQrs:t.parts).find(p=>!hasQr(p)&&(isC||p.part===pRoot(part))&&!used.has(p.id));
+  if(hit){used.add(hit.id);return hit.id}return t.loose?qrs(t)[0].id:t.key}
 function openAdd(ctx){
   ctx=ctx||{};
   const c=ctx.coord||null,item=ctx.item||null;
@@ -70,7 +73,7 @@ function openAdd(ctx){
           <button class="wide pink" id="atphoto">${ic('camera')}写真のまま入れる</button>`:''}
         <button class="x" id="atx" style="margin-top:6px">${o.qrs.length?'タップをやめる':'やめて、ほかの画像をえらぶ'}</button></div>`:''}
       ${o.qrs.length||tap?'':`<button class="wide pink pick">${ic('camera')}${reading?'読みとり中…<span id="areadstep"></span>':'スクショからQRを読む'}<input type="file" accept="image/&#42;" id="afile" ${reading?'disabled':''}></button>
-        <button class="wide pick ghostpick">${ic('cards')}画像のまま入れる<input type="file" accept="image/&#42;" id="afileimg"></button>`}
+        <button class="wide pick ghostpick">${ic('cards')}画像のまま入れる<input type="file" accept="image/&#42;" id="afileimg"></button>${c||item||isMy()?'':zbEntry()}`}
       ${o.qrs.length&&!item?`<h4>どのQR？</h4>`:''}
       ${o.qrs.map((q,i)=>`<div class="qpick">
         <div class="qloc">${q.loc?`<img src="${q.loc}" alt="画像の${esc(q.pos||'')}のQR">`:''}<span class="qno">${i+1}</span></div>
@@ -157,6 +160,7 @@ ${ctx.chara?charaLock(ctx.chara):''}`:''}
         if(!tap||!alive())return;keep();tap.busy=false;
         if(got.length){tap=null;if(item){o.qrs=[];got=got.slice(0,1)}if(addFound(used,got))toast('クリーニングして読めました',2400);return}
         draw();toast('クリーニングしても読めませんでした。QRのところをタップするか、写真のまま入れてください',3600)};
+      zbBindEntry();
       if($('afileimg'))$('afileimg').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();
         try{const im=await readImage(f),u=smallPic(im);if(!alive())return;if(!u){toast('この画像は大きすぎて入れられませんでした');return}
           if(item)o.qrs=[];o.qrs.push({qr:'IMG:'+u,part:item?(item.part||''):'',auto:false,lab:'',loc:u,pos:'画像のまま',photo:true});
@@ -198,7 +202,7 @@ ${ctx.chara?charaLock(ctx.chara):''}`:''}
           for(let k=0;k<recs.length;k++){const r=recs[k];
             let link=o.link;
             if(item)link=item.id;
-            else if(t){const isC=partBase(r.part)==='カード',pool=isC?t.cardQrs:t.parts;const hit=pool.find(p=>!hasQr(p)&&(isC||p.part===pRoot(r.part))&&!usedLinks.has(p.id));link=hit?hit.id:t.key;if(hit)usedLinks.add(hit.id);if(!hit&&t.loose)link=qrs(t)[0].id}   // 17a 番号なしのコーデは、キー（HX:）ではなく中のアイテムにつなぐ（番号の表で公式カードにつないでも、足した QR がついてくる）
+            else if(t)link=linkFor(t,r.part,usedLinks);   // 17a 番号なしのコーデは、キー（HX:）ではなく中のアイテムにつなぐ（番号の表で公式カードにつないでも、足した QR がついてくる）
             const nm=recs.length>1?(base?base+' ':'')+partLabel(r.part):(base||partLabel(r.part));
             const pay={series:o.series,name:nm,coord:coordName,part:r.part,chara:o.chara,link,qr:r.qr,photo:k===0?o.photo:'',thumb:k===0?o.thumb:'',
               group:c||o.link?'':o.group,ch:o.ch&&r.part==='カード'};
@@ -210,6 +214,8 @@ ${ctx.chara?charaLock(ctx.chara):''}`:''}
             const mc=myCharas().find(x=>x.key===norm(who));if(mc&&mc.fc)continue;
             const pay={series:CHARA_SER,name:mc?mc.name:who,coord:'',part:'フレコ',chara:'',link:'',qr:r.qr,photo:'',thumb:mc?mc.thumb:'',group:'',ch:false};
             try{const id=await gs('addQr',pay);S.added=[...(S.added||[]),{...pay,id,created:Date.now()}];toChara.push(pay.name)}catch(e){}}
+          if(ctx.replaceId&&saved){const pr=(S.added||[]).find(a=>itemPicOf(a)===ctx.replaceId);   // 43a アイテムの絵は 新しい QR に つけかえる
+            if(pr)try{const link='mine:'+S.added[S.added.length-1].id;await gs('addQr',{...pr,link});pr.link=link}catch(e){}}
           if(ctx.replaceId&&saved)setTrash([ctx.replaceId],[]);   // 18a QR変更・撮り直し：前の QR はごみ箱へ（もどせる）
           cacheAdded();build();closeSheet();
           if(!c&&!item){const lastId=S.added[S.added.length-1].id;const at=COORDS.find(x=>qrs(x).some(q=>q.addId===lastId)||x.addCard===lastId);

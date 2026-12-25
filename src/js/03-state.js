@@ -158,10 +158,13 @@ async function pumpThumbs(){
     try{const d=JSON.parse(await partText(f));d.forEach(it=>{if(it.t&&!THUMB[it.id])THUMB[it.id]=b64Url(it.t,'image/webp')});patchThumbs()}catch(e){TQ.done.delete(fname);TQ.retry=TQ.retry||{};if((TQ.retry[fname]=(TQ.retry[fname]||0)+1)<=3)setTimeout(()=>needThumbs(fname),5000*TQ.retry[fname])}
   }}finally{TQ.busy=false}
 }
-function art(it){if(!it)return '';if(THUMB[it.id])return THUMB[it.id];
+// 43a 自分で入れた QR の アイテムの絵：part＝絵・link＝'mine:'＋QR の 行の id の 行（サーバーの かたちは「画像変更」の絵と 同じ）。{QR の 行の id: 絵}
+const itemPicOf=a=>a&&a.part==='絵'&&/^mine:/.test(a.link||'')?a.link.slice(5):'';
+function itemPics(){const m={};(S.added||[]).forEach(a=>{const k=itemPicOf(a);if(k&&a.thumb)m[k]=a.thumb});return m}
+function art(it){if(!it)return '';if(it.pic)return it.pic;if(THUMB[it.id])return THUMB[it.id];
   if(it.t){THUMB[it.id]=b64Url(it.t,'image/webp');delete it.t;return THUMB[it.id]}
   if(it.ht&&it.ht!==1)needThumbs(it.ht);return ''}
-const hasArt=it=>!!(it&&(it.t||it.ht||THUMB[it.id]));
+const hasArt=it=>!!(it&&(it.pic||it.t||it.ht||THUMB[it.id]));
 function patchThumbs(){
   document.querySelectorAll('img[data-ai]').forEach(im=>{const u=THUMB[im.dataset.ai];if(!u||im.getAttribute('src'))return;im.src=u;im.style.display='';const ph=im.parentNode&&im.parentNode.querySelector(':scope>.ph');if(ph)ph.remove()});
 }

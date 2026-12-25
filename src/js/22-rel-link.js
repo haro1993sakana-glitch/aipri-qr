@@ -6,6 +6,12 @@ function relLinks(k){const out=new Set(),put=x=>{x=linkKey(x);if(x&&x!==k)out.ad
 function saveRel(k,add,del){const gone=new Set(del);
   Object.entries(S.items).forEach(([o,it])=>{if(!it.rel)return;const me=linkKey(o)===k,l=it.rel.filter(x=>me?!gone.has(linkKey(x)):!(gone.has(linkKey(o))&&linkKey(x)===k));if(l.length!==it.rel.length)setState(o,{rel:l})});
   const now=relLinks(k),nw=add.filter(x=>!now.has(x));if(nw.length)setState(k,{rel:[...(st(k).rel||[]),...nw]})}
+// カードの 絵の 一覧（すこしずつ 足す）。返すのは 見はり（stop する）
+function pickFill(box,l,cell){const k=mixCols();let n=Math.min(Math.max(48,k*12),l.length),io=null;
+  box.style.setProperty('--mc',k);box.classList.toggle('dense',k>=6);box.scrollTop=0;box.innerHTML=l.slice(0,n).map(cell).join('')||'<p class="hint mpnone">見つかりませんでした</p>';
+  if(n<l.length){box.insertAdjacentHTML('beforeend','<i class="mpmore"></i>');const mk=box.querySelector('.mpmore');
+    io=lazyMore(mk,box,'600px 0px',()=>{const to=Math.min(n+60,l.length);mk.insertAdjacentHTML('beforebegin',l.slice(n,to).map((x,i)=>cell(x,n+i)).join(''));n=to;return n<l.length})}
+  return io}
 const REL_KINDS=[['','ぜんぶ'],['web','Web'],['mix','コーデ'],['dex','図鑑']];
 // えらぶシート：つないであるもの → Web → コーデ → 図鑑 の順。おすと 印（もう一度で 外れる）、［つなぐ］で まとめて 保存。自動で 出ているカードは うすく（えらばなくて よい）
 function openRelPick(c){
@@ -15,10 +21,7 @@ function openRelPick(c){
   let q='',seg='',l=[],io=null;const stop=()=>{if(io){io.stop();io=null}};
   const cell=(x,i)=>{const on=want.has(x.key),au=auto.has(x.key),nm=nameOf(x)||x.name||'名前なし',sub=au?'もう出ています':x._fc?(x.chara||'Web'):x.chara||grpTag(x);
     return `<button class="mpi rpi${on?' on':''}${au?' auto':''}" data-i="${i}" aria-pressed="${on}" aria-label="${esc(nm+'・'+sub)}" style="${cvar(x.chara)}"><i class="rpck">${ic('check')}</i>${relPic(x)}<b>${esc(nm)}</b><small>${esc(sub)}</small></button>`};
-  const fill=()=>{stop();const box=$('rplist'),k=mixCols();l=pool.filter(x=>(!seg||kind(x)===seg)&&fcHit(x,q));let n=Math.min(Math.max(48,k*12),l.length);
-    box.style.setProperty('--mc',k);box.classList.toggle('dense',k>=6);box.scrollTop=0;box.innerHTML=l.slice(0,n).map(cell).join('')||'<p class="hint mpnone">見つかりませんでした</p>';
-    if(n<l.length){box.insertAdjacentHTML('beforeend','<i class="mpmore"></i>');const mk=box.querySelector('.mpmore');
-      io=lazyMore(mk,box,'600px 0px',()=>{const to=Math.min(n+60,l.length);mk.insertAdjacentHTML('beforebegin',l.slice(n,to).map((x,i)=>cell(x,n+i)).join(''));n=to;return n<l.length})}};
+  const fill=()=>{stop();l=pool.filter(x=>(!seg||kind(x)===seg)&&fcHit(x,q));io=pickFill($('rplist'),l,cell)};
   const diff=()=>[[...want].filter(k=>!was.has(k)),[...was].filter(k=>!want.has(k))];
   const btn=()=>{const [a,d]=diff(),b=$('rpok');b.disabled=!a.length&&!d.length;b.textContent=a.length&&d.length?'保存':d.length?d.length+'まい 外す':a.length?a.length+'まい つなぐ':'つなぐ'};
   sheet(`<div class="blk rpk"><h3>つなぐカードをえらぶ</h3><p class="hint">「${esc(c._fc&&!String(c._fc.coord||'').trim()&&c.chara||nameOf(c)||'名前なし')}」の下に出すカード。もう一度おすと外れます。</p>

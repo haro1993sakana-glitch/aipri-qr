@@ -61,7 +61,7 @@ function itemByQr(q){if(!q)return null;if(QR_ITEM_OF!==ITEMS){QR_ITEM=new Map();
 function build(){
   MC_AUTO=null;OFF_PIC=null;   // マイキャラのアイコンの自動の絵・24a 公式キャラのアイコンの絵は作りなおす
   COORDS=[];Object.keys(COORD_BY).forEach(k=>delete COORD_BY[k]);Object.keys(COORD_OF_ITEM).forEach(k=>delete COORD_OF_ITEM[k]);FAM=null;FAM_N=-1;
-  ITEMS.forEach(it=>{delete it.qa;delete it.qp;delete it.addId;delete it.look;delete it.ch});
+  ITEMS.forEach(it=>{delete it.qa;delete it.qp;delete it.addId;delete it.look;delete it.ch;delete it.pic});
   // 追加したQRをコーデに入れる。同じQRを2回入れたときは1つだけ見せる
   const mergeAdded=(c,ad)=>{const seen=new Set([...c.cardQrs,...c.parts].map(x=>x.q||x.qa).filter(Boolean));
     ad.forEach(x=>{const k=x.qa||x.qp;if(k&&seen.has(k))return;if(k)seen.add(k);(x.isCard?c.cardQrs:c.parts).push(x)})};
@@ -72,16 +72,16 @@ function build(){
   LOOSE_TO={};ITEMS.forEach(it=>{if(it.fixNo&&it.cardId)LOOSE_TO['HX:'+it.id]=it.cardId});
   // 追加したQR
   const addedFor={},addedFree=[];
-  const cardOnly=[];
+  const cardOnly=[],picFor=itemPics();   // 43a アイテムの絵（part＝絵・link＝mine:行の id）
   (S.added||[]).forEach(a=>{
     if(isCharaRow(a)||a.part==='絵')return;
     if(!a.qr){if(a.thumb)cardOnly.push(a);return}
     const tgt=a.link&&ITEM_BY[a.link];
     const ph=isPhotoQr(a.qr);
-    if(tgt&&!tgt.q&&!tgt.qa&&!tgt.qp){if(ph)tgt.qp=a.qr.slice(4);else tgt.qa=a.qr;tgt.addId=a.id;if(a.thumb)tgt.look=a.thumb;if(a.ch)tgt.ch=true;return}
+    if(tgt&&!tgt.q&&!tgt.qa&&!tgt.qp){if(ph)tgt.qp=a.qr.slice(4);else tgt.qa=a.qr;tgt.addId=a.id;tgt.pic=picFor[a.id];if(a.thumb)tgt.look=a.thumb;if(a.ch)tgt.ch=true;return}
     const isC=partBase(a.part)==='カード';
     const it={id:'mine:'+a.id,addId:a.id,src:'mine',sec:a.series||'そのほか',name:a.name,coord:a.coord,part:isC?'':a.part,who:isC?partWho(a.part):'',chara:a.chara,qa:ph?'':a.qr,qp:ph?a.qr.slice(4):'',isCard:isC,
-      look:a.thumb||'',ch:!!a.ch,grp:a.group||''};
+      look:a.thumb||'',ch:!!a.ch,grp:a.group||'',pic:picFor[a.id]};
     ITEM_BY[it.id]=it;
     if(a.link){const lk=linkKey(a.link);(addedFor[lk]=addedFor[lk]||[]).push(it)}else addedFree.push(it);
   });

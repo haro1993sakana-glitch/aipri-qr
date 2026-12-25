@@ -169,7 +169,7 @@ function renderMain(){
   }else if(U.tab==='coords'){
     const searching=!!(U.q.trim()||nFilters());
     const list=filteredSorted();
-    const nt=(S.trashRows||[]).length,mp=U.ser==='ついか'?poolOf('ついか'):[];
+    const nt=trashList().length,mp=U.ser==='ついか'?poolOf('ついか'):[];
     CHG=U.ser==='ついか'?chgMap(mp):null;
     const nNew=mp.filter(isNewCard).length,mk=U.mineKind,mkN={'':mp.length,new:nNew,edit:mp.length-nNew}[mk]||0;
     const mineBar=()=>`<div class="favbar minebar"><div class="mctabs mk" id="mktabs">${[['','すべて',mp.length],['new','新規',nNew],['edit','編集した公式',mp.length-nNew]].map(([k,l,n])=>`<button data-mk="${k}" aria-pressed="${mk===k}"><span>${l}</span><small>${n}</small></button>`).join('')}</div>

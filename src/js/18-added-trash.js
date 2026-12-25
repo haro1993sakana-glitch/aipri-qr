@@ -56,7 +56,10 @@ const addedIdsOf=l=>[...new Set(l.flatMap(c=>qrs(c).filter(x=>x.addId).map(x=>x.
 const trashMap=()=>S.trash||(S.trash={});
 function splitTrash(){const m=trashMap(),seen=new Set(),all=[...(S.added||[]),...(S.trashRows||[])].filter(a=>a&&a.id&&!seen.has(a.id)&&seen.add(a.id));
   S.added=all.filter(a=>!(a.id in m));S.trashRows=all.filter(a=>a.id in m).sort((a,b)=>(m[b.id]||0)-(m[a.id]||0))}
-function setTrash(add,remove){const now=Date.now(),m=trashMap();remove.forEach(id=>delete m[id]);add.forEach(id=>m[id]=now);
+// 43a アイテムの絵は QR の行と いつも いっしょに うごく（入れる・もどす・完全に消す）
+const withPics=ids=>[...new Set([...ids,...[...(S.added||[]),...(S.trashRows||[])].filter(a=>ids.includes(itemPicOf(a))).map(a=>a.id)])];
+const trashList=()=>{const l=S.trashRows||[],has=new Set(l.map(a=>a.id));return l.filter(a=>!has.has(itemPicOf(a)))};
+function setTrash(add,remove){add=withPics(add);remove=withPics(remove);const now=Date.now(),m=trashMap();remove.forEach(id=>delete m[id]);add.forEach(id=>m[id]=now);
   if(DB.v===2){if(add.length)write('trash','trashV2',add,true).catch(()=>{});if(remove.length)write('trash','trashV2',remove,false).catch(()=>{})}else saveTrashV1();
   splitTrash();cacheAdded();build();refresh()}
 // 15c：入れたあと6秒、「もとにもどす」つきのお知らせ（まちがえて入れても1タップで もどせる）。続けて入れたら、もどせるのは あとのほうだけ
@@ -67,8 +70,9 @@ function deleteAdded(ids,back){ids=[...new Set(ids)].filter(Boolean);if(!ids.len
     if(reopen&&COORD_BY[back]&&!$('view').classList.contains('open'))openRelKey(back)}})}
 function restoreTrash(ids){setTrash([],ids);toast(ids.length>1?ids.length+'こ もとにもどしました':'もとにもどしました')}
 async function purgeAdded(ids){
+  const n0=ids.length;ids=withPics(ids);
   const back=(S.trashRows||[]).filter(x=>ids.includes(x.id));S.trashRows=(S.trashRows||[]).filter(x=>!ids.includes(x.id));cacheAdded();renderTrTop();
-  toast(ids.length>1?ids.length+'こ完全に消しています…':'完全に消しています…');let ng=[];
+  toast(n0>1?n0+'こ完全に消しています…':'完全に消しています…');let ng=[];
   for(let i=0;i<ids.length;i+=4){const part=ids.slice(i,i+4);const r=await Promise.allSettled(part.map(id=>gs('deleteQr',id)));r.forEach((x,j)=>{if(x.status!=='fulfilled')ng.push(part[j])})}
   const ok=ids.filter(id=>!ng.includes(id));
   if(ok.length){const m=trashMap();ok.forEach(id=>delete m[id]);if(DB.v!==2)saveTrashV1();cacheAdded()}
@@ -76,7 +80,7 @@ async function purgeAdded(ids){
   else toast('完全に消しました');
   refresh();if($('trashbox')||$('dy'))openTrash()}   // 22a「完全に消しますか？」のシートが のこらないように、ごみ箱を開きなおす（とじていたら そのまま）
 // 22a 右上のごみ箱：どの画面からでも openTrash。入れる・もどす・完全に消す のたびに数をかきなおす（refresh と purgeAdded から）
-function renderTrTop(){const b=$('trtop');if(!b)return;const n=(S.trashRows||[]).length;
+function renderTrTop(){const b=$('trtop');if(!b)return;const n=trashList().length;
   if(b.dataset.n===String(n))return;b.dataset.n=n;   // 数がかわったときだけ（おしている さいちゅうに 中身を作りなおさない）
   b.setAttribute('aria-label',n?'ごみ箱（'+n+'こ）':'ごみ箱');
   b.innerHTML=ic('trash')+(n?`<span class="n">${n>99?'99+':n}</span>`:'')}
@@ -135,7 +139,7 @@ function trashNote(ids){const rows=ids.map(trRow).filter(Boolean);if(!rows.lengt
   if(k==='new')return (whole?'自分で追加したこのカードを':'自分で追加したこのQRを')+' ごみ箱に入れます。（ごみ箱から もどせます）';
   return ''}
 // 25a ごみ箱：行は ［○ えらぶ］＋［サムネ・名前・種類・日時・所属 ＝ タップで なかみ（openTrashItem）］。えらんで まとめて もどす・完全に消す
-function openTrash(){const rows=S.trashRows||[],m=trashMap(),sel=new Set();
+function openTrash(){const rows=trashList(),m=trashMap(),sel=new Set();
   sheet(`<h3>ごみ箱 <small style="color:var(--mute);font-size:13px">${rows.length}こ</small></h3>
     ${rows.length?`<p class="hint" style="margin:0 0 8px">○ で えらんで まとめて もどす・消す。タップで なかみを見る。</p>
     <div class="trashbox" id="trashbox">${rows.map(a=>{const f=trInfo(a),sub=[f.ser,f.part,f.chara].filter(Boolean).join('・');

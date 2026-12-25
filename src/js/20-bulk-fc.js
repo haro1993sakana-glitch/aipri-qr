@@ -46,10 +46,13 @@ function fcCardBox(im,q){
 const SIG_W=64,SIG_H=16;
 function fcNameSig(im,b,q){
   if(!b||!/^w/.test(b.kind||''))return null;const W=im.naturalWidth,qw=q.w*W,x0=Math.max(0,Math.round(q.x*W-qw*1.15)),y0=Math.max(0,Math.round(b.y-qw*.4)),w=Math.min(W-x0,Math.round(qw*2.3)),h=Math.round(b.y-qw*.04)-y0;if(w<40||h<12)return null;
+  return inkSig(im,x0,y0,w,h,60,(R,G,B)=>G<165&&B-G>55&&R-G>12&&B>R)}
+// 画像の 一部の 文字（ink＝文字の色か）を 64×16 の 点の「形」に。43a 図鑑の パーツの ラベルでも 使う
+function inkSig(im,x0,y0,w,h,least,ink){
   const k=Math.min(1,460/w),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x0,y0,w,h,0,0,c.width,c.height);
   const d=g.getImageData(0,0,c.width,c.height).data,m=new Uint8Array(c.width*c.height);let l=1e9,r=-1,t=1e9,e=-1,n=0;
-  for(let i=0,p=0;i<m.length;i++,p+=4){const R=d[p],G=d[p+1],B=d[p+2];if(G<165&&B-G>55&&R-G>12&&B>R){m[i]=1;n++;const x=i%c.width,y=i/c.width|0;if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>e)e=y}}
-  const bw=r-l+1,bh=e-t+1;if(n<60||bh<8||bw<8||l<2||r>c.width-3)return null;   // はしに かかる＝名前では ない
+  for(let i=0,p=0;i<m.length;i++,p+=4){const R=d[p],G=d[p+1],B=d[p+2];if(ink(R,G,B)){m[i]=1;n++;const x=i%c.width,y=i/c.width|0;if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>e)e=y}}
+  const bw=r-l+1,bh=e-t+1;if(n<least||bh<8||bw<8||l<2||r>c.width-3)return null;   // はしに かかる＝名前では ない
   const s=[];for(let v=0;v<SIG_H;v++)for(let u=0;u<SIG_W;u++){const xa=l+u*bw/SIG_W,xb=l+(u+1)*bw/SIG_W,ya=t+v*bh/SIG_H,yb=t+(v+1)*bh/SIG_H;let a=0,z=0;
     for(let y=Math.floor(ya);y<Math.max(Math.floor(ya)+1,yb);y++)for(let x=Math.floor(xa);x<Math.max(Math.floor(xa)+1,xb);x++){a+=m[y*c.width+x]||0;z++}s.push(Math.round(a/z*9))}
   return {a:+(bw/bh).toFixed(2),s:s.join('')}}
@@ -58,8 +61,8 @@ function sigLike(a,b){if(!a||!b||Math.abs(Math.log(a.a/b.a))>.12)return 0;let x=
   return (n*xy-x*y)/Math.sqrt((n*xx-x*x)*(n*yy-y*y)||1)}
 // おぼえた 名前（この端末だけ：aipri5-fcnames＝[{n,a,s}]）。保存したときに おぼえる。0.93：実物の 同じ名前は 0.96 以上、にた名前（ゆずり／ゆすり）は 0.88 まで
 const SIG_OK=.93;
-const sigName=g=>{if(!g)return '';let b=null,v=SIG_OK;ls.get('aipri5-fcnames',[]).forEach(x=>{const k=sigLike(g,x);if(k>=v){v=k;b=x}});return b?b.n:''};
-function sigLearn(g,n){if(!g||!n)return;ls.set('aipri5-fcnames',[{n,a:g.a,s:g.s},...ls.get('aipri5-fcnames',[]).filter(x=>sigLike(g,x)<SIG_OK)].slice(0,60))}
+const sigName=(g,key,more,min)=>{if(!g)return '';let b=null,v=min||SIG_OK;[...ls.get(key||'aipri5-fcnames',[]),...(more||[])].forEach(x=>{const k=sigLike(g,x);if(k>=v){v=k;b=x}});return b?b.n:''};
+function sigLearn(g,n,key){key=key||'aipri5-fcnames';if(!g||!n)return;ls.set(key,[{n,a:g.a,s:g.s},...ls.get(key,[]).filter(x=>sigLike(g,x)<SIG_OK)].slice(0,60))}
 // 切りぬき（bindCrop・cropOut の形）を カードの場所から 作る。R＝たて÷よこ（なければ 場所の 形のまま）
 function fcBoxCrop(im,b,R){const S0=280,W=im.naturalWidth,H=im.naturalHeight,r=R||b.h/b.w,base=Math.max(S0/W,S0*r/H),z=Math.max(1,S0/b.w/base),s=base*z;
   return {im,S:S0,R:r,base,z,x:(W/2-(b.x+b.w/2))*s,y:(H/2-(b.y+b.h/2))*s}}
@@ -70,7 +73,7 @@ const fcPicOut=cr=>cropOut(cr,{w:cr.R<1?520:360,max:40000});
 // st：wait（まだ）・ok（カードも QR も わかった）・check（切りぬきを 見てほしい）・noqr（QR が 読めない）・bad（画像を 開けない）
 let BULK=null;
 const BULK_MAX=100;
-const bulkMine=()=>$('scrim').classList.contains('open')&&!!$('sheet').querySelector('.blk');
+const bulkMine=()=>$('scrim').classList.contains('open')&&!!$('bll');
 // スクショ1まいを しらべる。QR は まず 全体を1回（公式の画面なら これで読める）→ だめなら いつもの つよい読みとり
 async function fcAnalyze(im){
   await ensureJsQR();let got=[];
@@ -191,16 +194,21 @@ async function bulkTapQr(it){let im;try{im=await readImage(it.file)}catch(e){toa
           crop=photoQrCrop(im,pt[0],pt[1],f);draw()}});
   draw()}
 // 保存：10 まいずつ まとめて（addQrsV2）。前の GAS なら 1まいずつ。だめだった分は のこして もう一度できる（id が 同じなので 2重に ならない）
+// ps＝行（id つき）。one(何番め, id か '', わけ)・step＝すこし すすんだ とき（43a 図鑑の まとめて入れる と 共用）
+async function addRows(ps,one,step){let single=DB.v!==2;
+  for(let i=0;i<ps.length;i+=10){const l=ps.slice(i,i+10);let r=null;
+    if(!single)try{r=await gs('addQrsV2',l)}catch(e){if(/その機能はありません|is not a function|addQrsV2/.test(String(e&&e.message||e)))single=true;else throw e}
+    if(!single)l.forEach((p,j)=>{const x=r&&r[j];one(i+j,x&&x.id||'',x&&x.e||'保存できませんでした')});
+    else for(let j=0;j<l.length;j++){let id='';try{id=await gs('addQr',l[j])}catch(e){}one(i+j,id,'保存できませんでした');step()}
+    step()}}
 async function bulkSave(B){
   if(B.busy)return;const accs=myCharas(),todo=B.items.filter(x=>x.st!=='bad'&&x.thumb);if(!todo.length||todo.some(x=>!bulkWho(B,x)))return;
-  B.busy=true;B.total=todo.length;B.done=0;let last=null,one=DB.v!==2,ok=0;todo.forEach(x=>{x.err=''});
+  B.busy=true;B.total=todo.length;B.done=0;let last=null,ok=0;todo.forEach(x=>{x.err=''});
   const pay=it=>{const who=bulkWho(B,it);return {id:it.id,series:CHARA_SER,name:fcSaveName(accs,who),coord:it.name.trim(),part:'フレコ',chara:who,link:'',qr:it.qr,photo:'',thumb:it.thumb,group:'',ch:false}};
   const done=(it,p)=>{ok++;sigLearn(it.sig,p.chara);B.items=B.items.filter(x=>x!==it);last={...p,created:Date.now()};S.added=[...(S.added||[]).filter(a=>a.id!==p.id),last]};
   const say=()=>{B.msg=`入れています… ${B.done} / ${B.total}`;bulkFoot()};say();
-  try{for(let i=0;i<todo.length;i+=10){const part=todo.slice(i,i+10),ps=part.map(pay);let r=null;
-      if(!one)try{r=await gs('addQrsV2',ps)}catch(e){if(/その機能はありません|is not a function|addQrsV2/.test(String(e&&e.message||e)))one=true;else throw e}
-      if(one){r=[];for(const p of ps){try{r.push({id:await gs('addQr',p)})}catch(e){r.push({e:'保存できませんでした'})}B.done++;say()}}else B.done+=part.length;
-      part.forEach((it,j)=>{const x=r&&r[j];if(x&&x.id)done(it,ps[j]);else it.err=x&&x.e||'保存できませんでした'});cacheAdded();say()}
+  const ps=todo.map(pay);
+  try{await addRows(ps,(k,id,e)=>{B.done++;if(id)done(todo[k],ps[k]);else todo[k].err=e},()=>{cacheAdded();say()});
     B.msg=''}
   catch(e){B.msg='電波を たしかめて、もう一度 おしてください'}
   B.busy=false;if(ok)build();const left=B.items.length,open=bulkMine();
