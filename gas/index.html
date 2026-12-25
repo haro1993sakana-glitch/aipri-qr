@@ -224,7 +224,7 @@
   body.cols-5 .grid .badges{left:4px;bottom:4px}
   body.cols-5 .grid .qrn{right:3px;top:3px}
   body.notitle .grid .card>.nm{display:none}
-  body.notitle #mcbox .grid .card>.nm{display:-webkit-box}   /* 27a マイキャラの コーデは 絵が にていても 名前で 見分ける（⚙️ の「カードの名前」に かかわらず 出す） */
+  .setnm{border-bottom:1px solid var(--rule);padding-bottom:8px}.setnm .setrow{border:0;padding:3px 2px}.setnm .setrow:first-child{padding-top:12px}.setnm .setrow>span{font-size:14px;font-weight:700;padding-left:10px}.setnm .segs button{min-width:72px}
   body.cols-6 .grid{grid-template-columns:repeat(6,minmax(0,1fr))}body.cols-7 .grid{grid-template-columns:repeat(7,minmax(0,1fr))}
   body.cols-8 .grid{grid-template-columns:repeat(8,minmax(0,1fr))}body.cols-9 .grid{grid-template-columns:repeat(9,minmax(0,1fr))}
   body.cols-10 .grid{grid-template-columns:repeat(10,minmax(0,1fr))}
@@ -2160,7 +2160,7 @@ const MANUAL=`<div class="manual">
 <li>虫めがねの欄に、コーデ名の一部・キャラ・色・タグを入れると探せます。お気に入り・マイキャラにも、それぞれ虫めがねがあります。フレンドカードは「しぼる」の「フレンドカードだけ」で出ます。</li>
 <li>「しぼる」でもってる・キャラ・属性などを組み合わせ、「ならべかえ」で順番をかえられます。</li>
 <li>一覧を<b>左右にスワイプ</b>すると、となりのだん・シリーズへ進みます。</li>
-<li>右上の ⚙️ で、よこにならべる数（3・4・5）と、カードの名前を出すかをえらべます。</li>
+<li>右上の ⚙️ で、よこにならべる数（3・4・5）をえらべます。カードの名前は、お気に入り・図鑑・Web のそれぞれで 表示・非表示をえらべます。</li>
 </ol></div></details>
 <details><summary>QRを読ませる</summary><div class="body"><ol>
 <li>コーデをおすと、そのコーデのQRがならびます。QRをおすと大きくなり、左右にスワイプでとなりのQRへ。</li>
@@ -2413,7 +2413,7 @@ function bindTodayRow(){const tb=$('tdbox');
   else bindLongReorder(tb,'today')}
 function renderMain(){
   // 一覧が空のときは grid を通らないので、ここで shown を空にする（消えたコーデを開きつづけないように）
-  const el=$('list');el.className='';shown=[];CHG=null;   // 16a 内訳のピルは ついか の中だけ（下で作る）
+  applyNm();const el=$('list');el.className='';shown=[];CHG=null;   // 16a 内訳のピルは ついか の中だけ（下で作る）
   if(U.tab==='coords'&&U.ser==='マイキャラ'){
     renderCharas(el);
   }else if(U.tab==='coords'){
@@ -2726,22 +2726,27 @@ function openMcAdd(){const m=MC_ADD;if(!m)return;
     $('sheet').querySelectorAll('.bact[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeSheet();m[k]()});$('mac').onclick=closeSheet;
     if($('fcgo'))$('fcgo').onclick=()=>{drawBulk();if(BULK)bulkRead(BULK)};if($('fcbulk'))$('fcbulk').onchange=e=>openBulk(e.target.files,m.who)})}
 // ==== src/js/09-settings.js：ひょうじの設定（よこの数・名前）・書き出し ====
-// 11c ひょうじの設定（この端末だけ）：よこの数 3・4・5（きめていないときは 4、広い画面は 5）、カードの名前（さいしょは かくす）
+// 11c ひょうじの設定（この端末だけ）：よこの数 3・4・5（きめていないときは 4、広い画面は 5）、カードの名前（さいしょは 非表示）
+// 42a カードの名前は 場所ごと（お気に入り・図鑑・Web）に aipri5-nm-場所。まだ えらんでいない場所は 前の 1つだけの設定（aipri5-title）のまま。コーデのタブは いつも出す（27a）
 const COLS_ALL=[3,4,5,6,7,8,9,10];
 function viewCols(){const c=+ls.get('aipri5-cols',0);return COLS_ALL.includes(c)?c:0}
 const curCols=()=>viewCols()||(innerWidth>=640?5:4);
-function applyView(){const b=document.body,c=viewCols();COLS_ALL.forEach(n=>b.classList.remove('cols-'+n));if(c)b.classList.add('cols-'+c);b.classList.toggle('dense',curCols()>=6);b.classList.toggle('notitle',!ls.get('aipri5-title',false))}
+const NM_PLACES=[['fav','お気に入り'],['dex','図鑑'],['web','Web']];
+const nmOn=p=>p==='mix'||!!ls.get('aipri5-nm-'+p,ls.get('aipri5-title',false));
+const nmPlace=()=>U.tab==='fav'?'fav':U.tab==='mix'?'mix':U.tab==='coords'&&U.ser==='マイキャラ'?'web':'dex';
+function applyNm(){document.body.classList.toggle('notitle',!nmOn(nmPlace()))}   // renderMain からも よぶ（タブを かえたとき）
+function applyView(){const b=document.body,c=viewCols();COLS_ALL.forEach(n=>b.classList.remove('cols-'+n));if(c)b.classList.add('cols-'+c);b.classList.toggle('dense',curCols()>=6);applyNm()}
 function openSettings(){
-  const draw=()=>{const c=curCols(),t=!!ls.get('aipri5-title',false);
+  const draw=()=>{const c=curCols();
     sheet(`<h3>ひょうじの設定</h3>
       <div class="setrow wrap"><div><b>よこにならべる数</b><small>一覧・お気に入り・マイコーデ</small></div><div class="segs" id="setcols">${COLS_ALL.map(n=>`<button data-n="${n}" aria-pressed="${n===c}">${n}</button>`).join('')}</div></div>
-      <div class="setrow"><div><b>カードの名前</b><small>絵の下にコーデ名を出す（マイキャラの コーデは いつも出す）</small></div><div class="segs" id="settitle"><button data-v="0" aria-pressed="${!t}">かくす</button><button data-v="1" aria-pressed="${t}">出す</button></div></div>
+      <div class="setnm" id="settitle"><div class="setrow"><div><b>カードの名前</b><small>絵の下の名前。コーデのタブは いつも表示</small></div></div>${NM_PLACES.map(([p,l])=>{const t=nmOn(p);return `<div class="setrow"><span>${l}</span><div class="segs" data-p="${p}" role="group" aria-label="${l}の カードの名前"><button data-v="1" aria-pressed="${t}">表示</button><button data-v="0" aria-pressed="${!t}">非表示</button></div></div>`}).join('')}</div>
       <p class="hint" style="margin:10px 2px">この端末だけの設定です。</p>
       <div class="setrow"><div><b>記録のバックアップ</b><small>お気に入り・タグ・自分で入れたQR・ごみ箱などを JSON でほぞん${DB.v===2?'（4シート）':''}</small></div><button class="fbtn" id="setexp">${ic('down')}ほぞん</button></div>
       <div class="row"><button id="setc">とじる</button></div>`,()=>{
       $('setexp').onclick=exportJson;
       $('setcols').onclick=e=>{const b=e.target.closest('button');if(!b)return;ls.set('aipri5-cols',+b.dataset.n);applyView();draw()};
-      $('settitle').onclick=e=>{const b=e.target.closest('button');if(!b)return;ls.set('aipri5-title',b.dataset.v==='1');applyView();draw()};
+      $('settitle').onclick=e=>{const b=e.target.closest('button');if(!b)return;ls.set('aipri5-nm-'+b.parentNode.dataset.p,b.dataset.v==='1');applyNm();draw()};
       $('setc').onclick=closeSheet})};
   draw()}
 // 13a：記録をまるごと JSON でこの端末にほぞん（v2 のときはサーバーの4シートもいっしょに）
@@ -4414,7 +4419,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-25d';
+const APP_VER='2026-12-25e';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;

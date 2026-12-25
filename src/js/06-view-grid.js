@@ -163,7 +163,7 @@ function bindTodayRow(){const tb=$('tdbox');
   else bindLongReorder(tb,'today')}
 function renderMain(){
   // 一覧が空のときは grid を通らないので、ここで shown を空にする（消えたコーデを開きつづけないように）
-  const el=$('list');el.className='';shown=[];CHG=null;   // 16a 内訳のピルは ついか の中だけ（下で作る）
+  applyNm();const el=$('list');el.className='';shown=[];CHG=null;   // 16a 内訳のピルは ついか の中だけ（下で作る）
   if(U.tab==='coords'&&U.ser==='マイキャラ'){
     renderCharas(el);
   }else if(U.tab==='coords'){

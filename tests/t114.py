@@ -47,7 +47,11 @@ async def main():
           COORDS.push(...['アイナ','アイナ','モモカ','モモカ'].map((c,i)=>({...COORDS.find(x=>x.series==='おねがいアイプリ'),key:'T:'+i,chara:c})));learnCharas();U.tab='coords';U.ser='マイキャラ';mcGo('onegai','');refresh()})()""");await pg.wait_for_timeout(300)
         CH="[...document.querySelectorAll('#mcchips [data-k]')].map(b=>b.dataset.k.slice(2))"
         r=await E(CH);ck('おねがい：いつも 公式の順（エマ の つぎ が フォーチュ）・脇役は いない',r==['いのり','あおい','ぐみ','おりびあ','ナナ','エマ','フォーチュ'],r)
-        await pg.tap('#mcseg [data-g="etc"]');await pg.wait_for_timeout(200);r=await E(CH);ck('その他に アイナ・モモカ',set(r)>={'アイナ','モモカ'},r)
+        await pg.tap('.mchead small');await pg.wait_for_timeout(100)   # CDP の 指の動きの あとの 1タップめは ブラウザが すてることがある（アプリの touch 処理を ぜんぶ外しても おきる）。なにもない所を 1回
+        await pg.tap('#mcseg [data-g="etc"]')
+        try: await pg.wait_for_function("document.querySelector('#mcseg [data-g=etc]').getAttribute('aria-selected')==='true'",timeout=10000)   # こんでいると おそいので 時間で またない
+        except Exception: pass
+        r=await E(CH);ck('その他に アイナ・モモカ',set(r)>={'アイナ','モモカ'},r)
         ck('図鑑の しぼりこみは「そのほか」',await E("[charaKey('アイナ'),charaKey('モモカ')]")==['そのほか']*2)
         # ---- 3. 1まいずつ えらぶ・同じ名前は まとめて
         await E("""async()=>{localStorage.removeItem('aipri5-fcnames');const l=[];for(const f of ['w_tate1.jpg','d_yoko1.jpg','w_yoko1.jpg','d_tate2.jpg'])l.push(new File([await (await fetch('/__fc/'+f)).blob()],f,{type:'image/jpeg'}));openBulk(l,'')}""")

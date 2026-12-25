@@ -219,7 +219,7 @@ async def main():
         ck('40a いのりで 別名保存 → コーデのタブで 見える',await E("[U.tab,U.mixSel,shown.some(x=>nameOf(x)==='ボードテスト いのり')]")==['mix','',True])
         await E("U.mcSel='c:テストA';renderMain()");await pg.wait_for_timeout(200)
         # 27a マイキャラの コーデの タイルは ⚙️ で 名前を かくしていても 名前を出す
-        r=await E("[document.body.classList.contains('notitle'),U.mcSel,[...document.querySelectorAll('#mcbox .card>.nm')].filter(x=>getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().height>8).map(x=>x.textContent)]")
+        r=await E("[!nmOn('dex')&&!nmOn('web'),U.mcSel,[...document.querySelectorAll('#mcbox .card>.nm')].filter(x=>getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().height>8).map(x=>x.textContent)]")
         ck('マイキャラの コーデの タイルに 名前（⚙️ は かくす のまま）',r[0] and r[1]=='c:テストA' and 'ボードテスト2' in r[2],r)
         await pg.screenshot(path=_os.path.join(TMP,'t105_mcnames.png'))
         # ---- 9b. 保存が とちゅうで 失敗 → もう一度 で つづきから（同じ行が 2つに ならない）
