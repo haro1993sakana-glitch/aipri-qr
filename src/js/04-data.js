@@ -201,7 +201,7 @@ let LOOSE_TO={};
 const linkKey=k=>LOOSE_TO[k]||k;
 function moveLoose(){let mv=false;
   Object.entries(LOOSE_TO).forEach(([o,k])=>{if(!COORD_BY[k])return;
-    const a=S.items[o];if(a){const b=st(k),m={...a,...b};['tags','songs'].forEach(f=>{if(a[f]||b[f])m[f]=[...new Set([...(b[f]||[]),...(a[f]||[])])]});
+    const a=S.items[o];if(a){const b=st(k),m={...a,...b};['tags','songs','rel'].forEach(f=>{if(a[f]||b[f])m[f]=[...new Set([...(b[f]||[]),...(a[f]||[])])]});
       S.items[k]=m;write('i'+k,...(DB.v===2?['saveCardV2',k,m]:['saveItem',k,legacyEncode(m)])).then(()=>setState(o,Object.fromEntries(Object.keys(a).map(f=>[f,undefined])))).catch(()=>{});mv=true}
     if(S.counts[o]){const n=Math.max(cnt(k),S.counts[o]),i=ownInfo(COORD_BY[k])[k]||{};S.counts[k]=n;delete S.counts[o];
       pendingCounts[k]={n,series:i.series||'',name:i.name||'',group:i.group||''};pendingCounts[o]={n:0,series:'',name:'',group:''};mv=true}});

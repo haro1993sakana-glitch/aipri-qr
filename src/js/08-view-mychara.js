@@ -94,13 +94,15 @@ function mcGo(tab,sel){U.mcGrp=tab;U.mcSel=sel;ls.set('aipri5-mcgrp',tab);ls.set
 // 入れた・なおした コード・コーデが いまの タブ・チップで 見えないときは、見える タブへ うつる（34a：［すべて］がないので）
 function mcShow(x){if(x&&!x._fc&&U.tab==='mix'){if(U.mixSel&&U.mixSel!==mcCx().keyOf(x))U.mixSel='';return}
   if(!x||!x._fc||U.tab!=='coords'||U.ser!=='マイキャラ')return;const cx=mcCx(),k=cx.keyOf(x),t=cx.tabOf(k);if(U.mcGrp!==t||(U.mcSel&&U.mcSel!==k))mcGo(t,'')}
+// さがす：Webフレンドコードは コーデ名・着ているキャラ・マイキャラの名前だけ、ほかは 図鑑と同じ
+const fcHit=(x,q)=>x._fc?qWords(q).every(w=>[x._fc.coord,x._fc.chara,x._fc.name].join(' ').includes(w)):qHit(x,q);
 function renderCharas(el){
   const cx=mcCx(),{accs,offL,names,keyOf,tabOf}=cx;accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
   const fcs=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(a=>
     ({a,ch:accs.find(x=>x.rows.includes(a))||accs[0]||{name:a.name||fcWho(a)||'マイキャラ',thumb:a.thumb||'',rows:[a]}}));
   const all=mcOrdered(fcs.map(x=>fcPseudo(x.a,x.ch))),kOf=new Map(all.map(x=>[x,keyOf(x)]));
   const fq=qWords(U.qs.chara);
-  const hit=x=>x._fc?fq.every(w=>[x._fc.coord,x._fc.chara,x._fc.name].join(' ').includes(w)):qHit(x,U.qs.chara);
+  const hit=x=>fcHit(x,U.qs.chara);
   const hits=fq.length?all.filter(hit):all,count=l=>{const m=new Map();l.forEach(x=>{const k=kOf.get(x);m.set(k,(m.get(k)||0)+1)});return m};
   const cnt=count(all),hitN=fq.length?count(hits):cnt;
   // 右上のセーブデータのシート・コーデを作る の キャラえらびで使う アイコンの自動の絵

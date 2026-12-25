@@ -1375,3 +1375,10 @@
     #zoom.svmode.scan.run{--qs:min(calc(var(--h) - 90px - var(--sf)),46vw)}
     .run .scfv{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto}.run .schd{grid-area:1/1/2/3}.runc{grid-area:2/1}.runrow{grid-area:3/1}.runn{grid-area:4/1;min-height:52px}.run .holo{grid-area:2/2/5/3}.run.pic .holo{display:none}
   }
+  /* 41a 手でつなぐ 関連カード */
+  .reladd{min-height:48px;margin:4px 0 14px;padding:10px}
+  .rpk h3{flex:none}.rpk .hint{margin:0 0 8px;flex:none}.rpk .opts{flex:none;display:flex;gap:6px;margin:8px 0 0}.rpk .opts .opt{flex:1;min-height:44px;min-width:0;margin:0;padding:4px 6px;font-size:13px;text-align:center;justify-content:center}
+  .rpk .mplist{flex:1 1 auto;min-height:0;max-height:none;align-content:start}
+  .rpi{position:relative}.rpi .sleeve{width:100%}.rpi small{font-size:9.5px;font-weight:700;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mplist.dense .rpi small{display:none}
+  .rpi .rpck{position:absolute;left:8px;top:8px;z-index:3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 0 0 2px #fff}.rpi .rpck svg.i{width:15px;height:15px;stroke-width:3}.rpi:not(.on) .rpck{display:none}
+  .rpi.auto .sleeve{opacity:.45}

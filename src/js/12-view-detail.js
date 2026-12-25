@@ -58,7 +58,7 @@ function backCard(c,it,big){
 // ⑦ 関連＝正規化カード名が完全一致（キャラ違い・別弾・パラレル等）＋色ちがい等でベース名が一致（自分自身は key で除外）
 const FAM_COL=/(ピンク|ブルー|イエロー|グリーン|パープル|オレンジ|レッド|ホワイト|ブラック|ネイビー|ゴールド|シルバー|ミント|ラベンダー|アクア|スカイ|ベージュ|ブラウン|グレー|レインボー|ローズ|ライム|ターコイズ|クリーム|チェリー|サックス|ルビー|サファイア|エメラルド|アメジスト|ワイン|ボルドー|コーラル|ピーチ|スノー|ノワール|ブラン|ルージュ|シアン|マゼンタ|モノクロ)$/;
 const famName=c=>String(c&&c.name||'').replace(/\s*[（(](パラレル|サイン)[）)]$/,'').trim();
-const relName=c=>norm(famName(c));
+const relName=c=>c&&c._fc&&!String(c._fc.coord||'').trim()?'':norm(famName(c));   // コーデ名のない Webフレンドコード（「なまえなし」）どうしは 同じコーデに しない
 
 let FAM=null,FAM_N=-1;
 function famIndex(){if(FAM&&FAM_N===COORDS.length)return FAM;const byBase=new Map();
@@ -71,15 +71,16 @@ function famBase(c){const n=relName(c);if(!n)return '';
 // 17a 公式のカード（カードうらの QR なし）と同じ名前の「番号なし」のカード（QR あり）。公式のコーデ画面から1タップで開く
 const looseTwins=c=>{if(c.loose||c.series!=='ひみつのアイプリ'||c.cardQrs.some(hasQr))return [];const k=norm(c.name);return k?COORDS.filter(x=>x.loose&&x.series===c.series&&norm(x.name)===k):[]};
 const picIdOf=c=>{const r=(S.added||[]).find(a=>a.part==='絵'&&linkKey(a.link)===c.key);return r?r.id:(c.addCard||'')};
-function fcCoords(){
+// all＝コーデ名の ないものも（手で つなぐ 関連カードは 名前が なくても よい）
+function fcCoords(all){
   const l=myCharas();
-  return (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc'&&String(a.coord||'').trim()).map(a=>{
+  return (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc'&&(all||String(a.coord||'').trim())).map(a=>{
     const who=fcWho(a);
     const ch=l.find(x=>x.rows.includes(a))||l[0]||{name:a.name||who||'マイキャラ',thumb:a.thumb||'',rows:[a]};
-    return {key:'FC:'+a.id,series:CHARA_SER,group:'マイキャラ',name:a.coord.trim(),chara:who,img:'',cardImg:a.thumb||'',myPic:'',look:'',mylook:'',cardArt:null,itemArt:null,ownIds:[],cardQrs:[],parts:[],_fc:a,_ch:ch};
+    return {key:'FC:'+a.id,series:CHARA_SER,group:'マイキャラ',name:String(a.coord||'').trim()||'なまえなし',chara:who,img:'',cardImg:a.thumb||'',myPic:'',look:'',mylook:'',cardArt:null,itemArt:null,ownIds:[],cardQrs:[],parts:[],_fc:a,_ch:ch};
   });
 }
-const allRelPool=()=>COORDS.filter(x=>x&&x.key&&x.series!==CHARA_SER).concat(fcCoords());
+const allRelPool=all=>COORDS.filter(x=>x&&x.key&&x.series!==CHARA_SER).concat(fcCoords(all));
 // 11g：同じアイテム（同じ QR）を使っているカード。マイコーデ（コーデを作る・画像から追加）は公式のアイテムと同じ QR になる
 const itemKeyOf=it=>{const v=it&&(it.qa||(it.q?'Q:'+it.q:'')||(it.qp?'P:'+it.qp:''));return v?String(v).replace(/^IMG:/,''):''};
 let ITX=null,ITX_N='';
@@ -107,12 +108,16 @@ function relMeta(c,x){
   else parts.push(grpTag(x));
   return parts.join('・');
 }
+const relPic=x=>`<div class="sleeve ${x._fc?'card59 fcs':isLookImg(x)?'look':isItemImg(x)&&coordImg(x)?'':'card59'}">${picTag(x,'')||`<span class="ph">${esc(x.name)}</span>`}${x._fc?fcMark(x):''}</div>`;
+// 上から：手でつないだカード（22-rel-link.js）→ 同じコーデの 関連キャラ → 色ちがい など → ［＋関連カードを追加］
 function relSectionHtml(c){
-  const r=relatedOf(c);if(!r.length)return '';
-  const one=(x,fc)=>{const m=fc?(x.chara||''):relMeta(c,x);return `<button class="relc" data-rel="${esc(x.key)}" style="${cvar(x.chara)}"><div class="sleeve ${x._fc?'card59 fcs':isLookImg(x)?'look':isItemImg(x)&&coordImg(x)?'':'card59'}">${picTag(x,'')||`<span class="ph">${esc(x.name)}</span>`}${x._fc?fcMark(x):''}</div><span>${esc(nameOf(x)||x.name)}</span>${m?`<small class="relm">${x.chara?`<i class="dot" style="${cvar(x.chara)}"></i>`:''}<em>${esc(m)}</em></small>`:''}</button>`};
-  const fc=r.filter(x=>sameFc(c,x)),rest=r.filter(x=>!sameFc(c,x)),sec=(t,l,f)=>l.length?`<div class="rel ${f?'relfc':''}"><b>${t}</b><div class="relrow">${l.map(x=>one(x,f)).join('')}</div></div>`:'';
-  return sec('関連キャラ（同じコーデ）',fc,true)+sec('関連',rest,false);
+  const links=relLinks(c.key),man=links.size?allRelPool(true).filter(x=>links.has(x.key)):[],r=relatedOf(c).filter(x=>!links.has(x.key));
+  const one=(x,fc)=>{const m=fc?(x.chara||''):relMeta(c,x);return `<button class="relc" data-rel="${esc(x.key)}" style="${cvar(x.chara)}">${relPic(x)}<span>${esc(nameOf(x)||x.name)}</span>${m?`<small class="relm">${x.chara?`<i class="dot" style="${cvar(x.chara)}"></i>`:''}<em>${esc(m)}</em></small>`:''}</button>`};
+  const fc=r.filter(x=>sameFc(c,x)),rest=r.filter(x=>!sameFc(c,x)),sec=(t,l,k)=>l.length?`<div class="rel ${k}"><b>${t}</b><div class="relrow">${l.map(x=>one(x,k==='relfc')).join('')}</div></div>`:'';
+  return sec('つないだカード',man,'relman')+sec('関連キャラ（同じコーデ）',fc,'relfc')+sec('関連',rest,'')+`<button class="ghost reladd" data-reladd>${ic('plus')}関連カードを追加</button>`;
 }
+function bindRel(root,c,open){root.querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>open(b.dataset.rel));
+  const a=root.querySelector('[data-reladd]');if(a)a.onclick=()=>openRelPick(c)}
 function openRelKey(k){
   if(String(k).startsWith('FC:')){
     const a=(S.added||[]).find(x=>isCharaRow(x)&&kindOf(x)==='fc'&&('FC:'+x.id)===k);if(!a)return;
@@ -178,7 +183,7 @@ function renderView(){
   // ㉗ カードをおすと大きく。真ん中の絵は「画像変更」でかえられる。14a：自分で入れた絵は、ここから そのまま ごみ箱へ
   $('view').querySelectorAll('.cimg,.bimg').forEach(b=>b.onclick=()=>{const im=b.querySelector('img[src]');if(im)openBigPic(c,im.src,b.classList.contains('cimg'))});
   // ⑦ 関連のコーデ（公式×マイキャラ、同名・色ちがい）を横スワイプで
-  $('view').querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
+  bindRel($('view'),c,openRelKey);
   if($('vpen'))$('vpen').onclick=e=>{e.stopPropagation();picMenu(c)};
   $('view').querySelectorAll('[data-qe]').forEach(b=>b.onclick=e=>{e.stopPropagation();qrMenu(c,qrs(c)[+b.dataset.qe])});
   $('vadd').onclick=()=>openAdd({coord:c});

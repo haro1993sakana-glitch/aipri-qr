@@ -98,7 +98,7 @@ async def main():
         # ---- 5. 画像を おすと 大きく・もどる／名前なし・QR なし
         await tap('FC:a');await pg.wait_for_timeout(200);h0=await E(Z+"('#scpic')");await pg.tap('#scpic');await pg.wait_for_timeout(200);h1=await E(Z+"('#scpic')")
         ck('画像を おすと 大きく（もう一度で QR）',h1[3]-h1[1]>h0[3]-h0[1]+200 and await E(Z+"('#zoom .holo')") is None,[h0,h1]);await pg.tap('#scpic');ck('もどる',await E(Z+"('#zoom .holo')") is not None);await E("closeZoom()")
-        await tap('FC:d');await pg.wait_for_timeout(200);ck('コーデ名なし：キャラ名だけ・関連は 出さない',await E("[document.querySelector('.scnm b').textContent,!document.querySelector('.scnm small'),$('screl').innerHTML]")==['テストA',True,'']);await E("closeZoom()")
+        await tap('FC:d');await pg.wait_for_timeout(200);ck('コーデ名なし：キャラ名だけ・関連は 出さない（41a ＋ボタンだけ）',await E("[document.querySelector('.scnm b').textContent,!document.querySelector('.scnm small'),$('screl').children.length,!!$('screl').querySelector('[data-reladd]')]")==['テストA',True,1,True]);await E("closeZoom()")
         await tap('FC:e');await pg.wait_for_timeout(200);ck('QR も 画像も ない行でも こわれない',await E("$('fczst').textContent.includes('まだありません')"));await E("closeZoom()")
         # ---- 6. ほかの 画面サイズ
         for w,h,q in ((375,667,280),(360,740,300),(430,932,370)):

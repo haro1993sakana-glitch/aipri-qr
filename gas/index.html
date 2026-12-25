@@ -1393,6 +1393,13 @@
     #zoom.svmode.scan.run{--qs:min(calc(var(--h) - 90px - var(--sf)),46vw)}
     .run .scfv{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto}.run .schd{grid-area:1/1/2/3}.runc{grid-area:2/1}.runrow{grid-area:3/1}.runn{grid-area:4/1;min-height:52px}.run .holo{grid-area:2/2/5/3}.run.pic .holo{display:none}
   }
+  /* 41a 手でつなぐ 関連カード */
+  .reladd{min-height:48px;margin:4px 0 14px;padding:10px}
+  .rpk h3{flex:none}.rpk .hint{margin:0 0 8px;flex:none}.rpk .opts{flex:none;display:flex;gap:6px;margin:8px 0 0}.rpk .opts .opt{flex:1;min-height:44px;min-width:0;margin:0;padding:4px 6px;font-size:13px;text-align:center;justify-content:center}
+  .rpk .mplist{flex:1 1 auto;min-height:0;max-height:none;align-content:start}
+  .rpi{position:relative}.rpi .sleeve{width:100%}.rpi small{font-size:9.5px;font-weight:700;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mplist.dense .rpi small{display:none}
+  .rpi .rpck{position:absolute;left:8px;top:8px;z-index:3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 0 0 2px #fff}.rpi .rpck svg.i{width:15px;height:15px;stroke-width:3}.rpi:not(.on) .rpck{display:none}
+  .rpi.auto .sleeve{opacity:.45}
 </style>
 </head>
 <body>
@@ -1547,10 +1554,10 @@ const V2FN={addQr:'addQrV2',deleteQr:'deleteQrV2',saveCounts:'saveCountsV2'};
 // 37a WRITES＝自分で入れた行（S.added）をかえる通信の数。同期のとちゅうで かわったら、その回の返事は使わない（入れたばかりの行が消えて見えるので）
 let WRITES=0;const ROW_FN=/^(addQr|deleteQr|trashV2)/;
 const gs=(fn,...a)=>{const p=gs0(DB.v===2&&V2FN[fn]||fn,...a);if(!ROW_FN.test(fn))return p;WRITES++;const end=()=>{WRITES++};p.then(end,end);return p};
-// カードの記録は項目で持つ：name・fav・done・tags（ユーザーのタグだけ）・ord（ならび {場所:数}）・ev（イベント）・songs（曲）・ng（{QRのid:'商標'|'読めない'}）・ch（チャンス）・chara（キャラをなおした）
+// カードの記録は項目で持つ：name・fav・done・tags（ユーザーのタグだけ）・ord（ならび {場所:数}）・ev（イベント）・songs（曲）・ng（{QRのid:'商標'|'読めない'}）・ch（チャンス）・chara（キャラをなおした）・rel（手でつないだ関連カード＝カードのキーの配列。片方のカードだけに持つ）
 // 前のしくみ（v1）とは、読むときに legacyDecode、書くときに legacyEncode で見えないタグに変える。ここ以外では見えないタグを使わない
 function legacyDecode(o){const it={};if(!o)return it;if(o.name)it.name=o.name;if(o.fav)it.fav=true;if(o.done)it.done=true;
-  const tags=[],ord={},songs=[],ng={};
+  const tags=[],ord={},songs=[],ng={},rel=[];
   (o.tags||[]).forEach(t=>{let m;
     if((m=t.match(/^順:([^:]+):(.+)$/))){const v=parseFloat(m[2]);if(isFinite(v))ord[m[1]]=v}
     else if(t.startsWith('イベント:'))it.ev=t.slice(5);
@@ -1558,10 +1565,11 @@ function legacyDecode(o){const it={};if(!o)return it;if(o.name)it.name=o.name;if
     else if((m=t.match(/^NG(商標|読めない):(.+)$/)))ng[m[2]]=m[1];
     else if(t==='チャンス')it.ch=true;
     else if(t.startsWith('キャラ:'))it.chara=t.slice(4);
+    else if((m=t.match(/^関連カード:(.+)$/)))rel.push(decodeURIComponent(m[1]));
     else if(!/^ごみ:/.test(t))tags.push(t)});
-  if(tags.length)it.tags=tags;if(Object.keys(ord).length)it.ord=ord;if(songs.length)it.songs=songs;if(Object.keys(ng).length)it.ng=ng;return it}
+  if(tags.length)it.tags=tags;if(Object.keys(ord).length)it.ord=ord;if(songs.length)it.songs=songs;if(Object.keys(ng).length)it.ng=ng;if(rel.length)it.rel=rel;return it}
 function legacyEncode(it){const tags=[...(it.tags||[]),...Object.entries(it.ord||{}).map(([k,v])=>'順:'+k+':'+v),...(it.ev?['イベント:'+it.ev]:[]),
-    ...(it.songs||[]).map(x=>'曲:'+x),...Object.entries(it.ng||{}).map(([q,k])=>'NG'+k+':'+q),...(it.ch?['チャンス']:[]),...(it.chara?['キャラ:'+it.chara]:[])];
+    ...(it.songs||[]).map(x=>'曲:'+x),...Object.entries(it.ng||{}).map(([q,k])=>'NG'+k+':'+q),...(it.ch?['チャンス']:[]),...(it.chara?['キャラ:'+it.chara]:[]),...(it.rel||[]).map(k=>'関連カード:'+encodeURIComponent(k))];
   const o={};if(it.name)o.name=it.name;if(tags.length)o.tags=tags;if(it.fav)o.fav=true;if(it.done)o.done=true;return o}
 const TRASH_KEY='sys:trash';
 // サーバーの返事 → アプリの中の形 { items, lists, counts, memos, added, trash, fmt:2 }
@@ -2003,7 +2011,7 @@ let LOOSE_TO={};
 const linkKey=k=>LOOSE_TO[k]||k;
 function moveLoose(){let mv=false;
   Object.entries(LOOSE_TO).forEach(([o,k])=>{if(!COORD_BY[k])return;
-    const a=S.items[o];if(a){const b=st(k),m={...a,...b};['tags','songs'].forEach(f=>{if(a[f]||b[f])m[f]=[...new Set([...(b[f]||[]),...(a[f]||[])])]});
+    const a=S.items[o];if(a){const b=st(k),m={...a,...b};['tags','songs','rel'].forEach(f=>{if(a[f]||b[f])m[f]=[...new Set([...(b[f]||[]),...(a[f]||[])])]});
       S.items[k]=m;write('i'+k,...(DB.v===2?['saveCardV2',k,m]:['saveItem',k,legacyEncode(m)])).then(()=>setState(o,Object.fromEntries(Object.keys(a).map(f=>[f,undefined])))).catch(()=>{});mv=true}
     if(S.counts[o]){const n=Math.max(cnt(k),S.counts[o]),i=ownInfo(COORD_BY[k])[k]||{};S.counts[k]=n;delete S.counts[o];
       pendingCounts[k]={n,series:i.series||'',name:i.name||'',group:i.group||''};pendingCounts[o]={n:0,series:'',name:'',group:''};mv=true}});
@@ -2172,6 +2180,7 @@ const MANUAL=`<div class="manual">
 <li>上の「マイキャラ・おねがい・ひみつ」と、その下のキャラの名前で しぼれます。名前をもう一度おすと、ぜんぶにもどります。</li>
 <li>マイコーデ（じぶんで組み合わせたコーデ）は、下の「コーデ」にあります。右下の＋の「コーデを作る」「画像から追加」で入れます。</li>
 <li>マイコーデをおすと、QRが1つずつ大きく出ます。「つぎへ」か 左右のスワイプで、つぎのパーツに進みます。</li>
+<li>コーデ名がちがうカードも、カードを開いて下の「関連カードを追加」で つなげます。つないだカードは、どちらを開いても出ます。もう一度おして えらびを外すと、つながりも外れます。</li>
 </ol><div class="note">セーブカードはログインに使う大事なコードです。じぶんのGoogleドライブの中にだけ保存され、スクショそのものは保存しません。</div></div></details>
 <details><summary>もってるカードを記録する</summary><div class="body"><ol>
 <li>カードを開いて「もってる／もってない」をおします。おねがいアイプリは、パラレル・シークレットまでぜんぶ記録できます。</li>
@@ -2635,13 +2644,15 @@ function mcGo(tab,sel){U.mcGrp=tab;U.mcSel=sel;ls.set('aipri5-mcgrp',tab);ls.set
 // 入れた・なおした コード・コーデが いまの タブ・チップで 見えないときは、見える タブへ うつる（34a：［すべて］がないので）
 function mcShow(x){if(x&&!x._fc&&U.tab==='mix'){if(U.mixSel&&U.mixSel!==mcCx().keyOf(x))U.mixSel='';return}
   if(!x||!x._fc||U.tab!=='coords'||U.ser!=='マイキャラ')return;const cx=mcCx(),k=cx.keyOf(x),t=cx.tabOf(k);if(U.mcGrp!==t||(U.mcSel&&U.mcSel!==k))mcGo(t,'')}
+// さがす：Webフレンドコードは コーデ名・着ているキャラ・マイキャラの名前だけ、ほかは 図鑑と同じ
+const fcHit=(x,q)=>x._fc?qWords(q).every(w=>[x._fc.coord,x._fc.chara,x._fc.name].join(' ').includes(w)):qHit(x,q);
 function renderCharas(el){
   const cx=mcCx(),{accs,offL,names,keyOf,tabOf}=cx;accs.forEach(ch=>ch.rows.forEach(a=>charaQrUrl(a.qr)));
   const fcs=(S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc').map(a=>
     ({a,ch:accs.find(x=>x.rows.includes(a))||accs[0]||{name:a.name||fcWho(a)||'マイキャラ',thumb:a.thumb||'',rows:[a]}}));
   const all=mcOrdered(fcs.map(x=>fcPseudo(x.a,x.ch))),kOf=new Map(all.map(x=>[x,keyOf(x)]));
   const fq=qWords(U.qs.chara);
-  const hit=x=>x._fc?fq.every(w=>[x._fc.coord,x._fc.chara,x._fc.name].join(' ').includes(w)):qHit(x,U.qs.chara);
+  const hit=x=>fcHit(x,U.qs.chara);
   const hits=fq.length?all.filter(hit):all,count=l=>{const m=new Map();l.forEach(x=>{const k=kOf.get(x);m.set(k,(m.get(k)||0)+1)});return m};
   const cnt=count(all),hitN=fq.length?count(hits):cnt;
   // 右上のセーブデータのシート・コーデを作る の キャラえらびで使う アイコンの自動の絵
@@ -2830,10 +2841,11 @@ function openScan(x){
   if(run)bindRun(l,show);
   if(look)fcReadThumb(x._ch,0,fc);
   // 関連は QR を出したあとで（さがす時間のぶん QR が おくれないように）
-  setTimeout(()=>{if(SCAN!==x||!$('screl'))return;$('screl').innerHTML=fc&&!nm?'':relSectionHtml(x);
-    $('screl').querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{const y=scanOf(b.dataset.rel);if(y)openScan(y)})},0);
+  setTimeout(()=>drawScanRel(x),0);
 }
-const scanOf=k=>String(k).startsWith('FC:')?fcCoords().find(x=>x.key===k):COORD_BY[k];
+function drawScanRel(x){if(!SCAN||SCAN.key!==x.key||!$('screl'))return;
+  $('screl').innerHTML=relSectionHtml(x);bindRel($('screl'),x,k=>{const y=scanOf(k);if(y)openScan(y)})}
+const scanOf=k=>String(k).startsWith('FC:')?fcCoords(true).find(x=>x.key===k):COORD_BY[k];
 // ⋮：QR を見せるのに いらないものは ぜんぶ ここ
 function scanMenu(x){const fc=x._fc||null,my=!fc&&x.series==='マイコーデ',ids=fc?[fc.id]:my?addedIdsOf([x]):[],b=(id,icon,t,more)=>`<button class="bact" id="${id}" ${more||''}>${ic(icon)}<span>${t}</span></button>`;
   const favIn=on=>`${ic('heart')}<span>${on?'お気に入りから外す':'お気に入りに入れる'}</span>`,pinIn=on=>`${ic(on?'check':'pin')}<span>${on?'「きょう使う」から外す':'「きょう使う」に入れる'}</span>`;
@@ -3176,7 +3188,7 @@ function backCard(c,it,big){
 // ⑦ 関連＝正規化カード名が完全一致（キャラ違い・別弾・パラレル等）＋色ちがい等でベース名が一致（自分自身は key で除外）
 const FAM_COL=/(ピンク|ブルー|イエロー|グリーン|パープル|オレンジ|レッド|ホワイト|ブラック|ネイビー|ゴールド|シルバー|ミント|ラベンダー|アクア|スカイ|ベージュ|ブラウン|グレー|レインボー|ローズ|ライム|ターコイズ|クリーム|チェリー|サックス|ルビー|サファイア|エメラルド|アメジスト|ワイン|ボルドー|コーラル|ピーチ|スノー|ノワール|ブラン|ルージュ|シアン|マゼンタ|モノクロ)$/;
 const famName=c=>String(c&&c.name||'').replace(/\s*[（(](パラレル|サイン)[）)]$/,'').trim();
-const relName=c=>norm(famName(c));
+const relName=c=>c&&c._fc&&!String(c._fc.coord||'').trim()?'':norm(famName(c));   // コーデ名のない Webフレンドコード（「なまえなし」）どうしは 同じコーデに しない
 
 let FAM=null,FAM_N=-1;
 function famIndex(){if(FAM&&FAM_N===COORDS.length)return FAM;const byBase=new Map();
@@ -3189,15 +3201,16 @@ function famBase(c){const n=relName(c);if(!n)return '';
 // 17a 公式のカード（カードうらの QR なし）と同じ名前の「番号なし」のカード（QR あり）。公式のコーデ画面から1タップで開く
 const looseTwins=c=>{if(c.loose||c.series!=='ひみつのアイプリ'||c.cardQrs.some(hasQr))return [];const k=norm(c.name);return k?COORDS.filter(x=>x.loose&&x.series===c.series&&norm(x.name)===k):[]};
 const picIdOf=c=>{const r=(S.added||[]).find(a=>a.part==='絵'&&linkKey(a.link)===c.key);return r?r.id:(c.addCard||'')};
-function fcCoords(){
+// all＝コーデ名の ないものも（手で つなぐ 関連カードは 名前が なくても よい）
+function fcCoords(all){
   const l=myCharas();
-  return (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc'&&String(a.coord||'').trim()).map(a=>{
+  return (S.added||[]).filter(a=>isCharaRow(a)&&kindOf(a)==='fc'&&(all||String(a.coord||'').trim())).map(a=>{
     const who=fcWho(a);
     const ch=l.find(x=>x.rows.includes(a))||l[0]||{name:a.name||who||'マイキャラ',thumb:a.thumb||'',rows:[a]};
-    return {key:'FC:'+a.id,series:CHARA_SER,group:'マイキャラ',name:a.coord.trim(),chara:who,img:'',cardImg:a.thumb||'',myPic:'',look:'',mylook:'',cardArt:null,itemArt:null,ownIds:[],cardQrs:[],parts:[],_fc:a,_ch:ch};
+    return {key:'FC:'+a.id,series:CHARA_SER,group:'マイキャラ',name:String(a.coord||'').trim()||'なまえなし',chara:who,img:'',cardImg:a.thumb||'',myPic:'',look:'',mylook:'',cardArt:null,itemArt:null,ownIds:[],cardQrs:[],parts:[],_fc:a,_ch:ch};
   });
 }
-const allRelPool=()=>COORDS.filter(x=>x&&x.key&&x.series!==CHARA_SER).concat(fcCoords());
+const allRelPool=all=>COORDS.filter(x=>x&&x.key&&x.series!==CHARA_SER).concat(fcCoords(all));
 // 11g：同じアイテム（同じ QR）を使っているカード。マイコーデ（コーデを作る・画像から追加）は公式のアイテムと同じ QR になる
 const itemKeyOf=it=>{const v=it&&(it.qa||(it.q?'Q:'+it.q:'')||(it.qp?'P:'+it.qp:''));return v?String(v).replace(/^IMG:/,''):''};
 let ITX=null,ITX_N='';
@@ -3225,12 +3238,16 @@ function relMeta(c,x){
   else parts.push(grpTag(x));
   return parts.join('・');
 }
+const relPic=x=>`<div class="sleeve ${x._fc?'card59 fcs':isLookImg(x)?'look':isItemImg(x)&&coordImg(x)?'':'card59'}">${picTag(x,'')||`<span class="ph">${esc(x.name)}</span>`}${x._fc?fcMark(x):''}</div>`;
+// 上から：手でつないだカード（22-rel-link.js）→ 同じコーデの 関連キャラ → 色ちがい など → ［＋関連カードを追加］
 function relSectionHtml(c){
-  const r=relatedOf(c);if(!r.length)return '';
-  const one=(x,fc)=>{const m=fc?(x.chara||''):relMeta(c,x);return `<button class="relc" data-rel="${esc(x.key)}" style="${cvar(x.chara)}"><div class="sleeve ${x._fc?'card59 fcs':isLookImg(x)?'look':isItemImg(x)&&coordImg(x)?'':'card59'}">${picTag(x,'')||`<span class="ph">${esc(x.name)}</span>`}${x._fc?fcMark(x):''}</div><span>${esc(nameOf(x)||x.name)}</span>${m?`<small class="relm">${x.chara?`<i class="dot" style="${cvar(x.chara)}"></i>`:''}<em>${esc(m)}</em></small>`:''}</button>`};
-  const fc=r.filter(x=>sameFc(c,x)),rest=r.filter(x=>!sameFc(c,x)),sec=(t,l,f)=>l.length?`<div class="rel ${f?'relfc':''}"><b>${t}</b><div class="relrow">${l.map(x=>one(x,f)).join('')}</div></div>`:'';
-  return sec('関連キャラ（同じコーデ）',fc,true)+sec('関連',rest,false);
+  const links=relLinks(c.key),man=links.size?allRelPool(true).filter(x=>links.has(x.key)):[],r=relatedOf(c).filter(x=>!links.has(x.key));
+  const one=(x,fc)=>{const m=fc?(x.chara||''):relMeta(c,x);return `<button class="relc" data-rel="${esc(x.key)}" style="${cvar(x.chara)}">${relPic(x)}<span>${esc(nameOf(x)||x.name)}</span>${m?`<small class="relm">${x.chara?`<i class="dot" style="${cvar(x.chara)}"></i>`:''}<em>${esc(m)}</em></small>`:''}</button>`};
+  const fc=r.filter(x=>sameFc(c,x)),rest=r.filter(x=>!sameFc(c,x)),sec=(t,l,k)=>l.length?`<div class="rel ${k}"><b>${t}</b><div class="relrow">${l.map(x=>one(x,k==='relfc')).join('')}</div></div>`:'';
+  return sec('つないだカード',man,'relman')+sec('関連キャラ（同じコーデ）',fc,'relfc')+sec('関連',rest,'')+`<button class="ghost reladd" data-reladd>${ic('plus')}関連カードを追加</button>`;
 }
+function bindRel(root,c,open){root.querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>open(b.dataset.rel));
+  const a=root.querySelector('[data-reladd]');if(a)a.onclick=()=>openRelPick(c)}
 function openRelKey(k){
   if(String(k).startsWith('FC:')){
     const a=(S.added||[]).find(x=>isCharaRow(x)&&kindOf(x)==='fc'&&('FC:'+x.id)===k);if(!a)return;
@@ -3296,7 +3313,7 @@ function renderView(){
   // ㉗ カードをおすと大きく。真ん中の絵は「画像変更」でかえられる。14a：自分で入れた絵は、ここから そのまま ごみ箱へ
   $('view').querySelectorAll('.cimg,.bimg').forEach(b=>b.onclick=()=>{const im=b.querySelector('img[src]');if(im)openBigPic(c,im.src,b.classList.contains('cimg'))});
   // ⑦ 関連のコーデ（公式×マイキャラ、同名・色ちがい）を横スワイプで
-  $('view').querySelectorAll('.rel [data-rel]').forEach(b=>b.onclick=()=>openRelKey(b.dataset.rel));
+  bindRel($('view'),c,openRelKey);
   if($('vpen'))$('vpen').onclick=e=>{e.stopPropagation();picMenu(c)};
   $('view').querySelectorAll('[data-qe]').forEach(b=>b.onclick=e=>{e.stopPropagation();qrMenu(c,qrs(c)[+b.dataset.qe])});
   $('vadd').onclick=()=>openAdd({coord:c});
@@ -4397,7 +4414,7 @@ function swipeGo(dir){
     if(!mini&&y>260&&U.tab==='coords'){const h0=hd.offsetHeight;mini=true;document.body.classList.add('mini');const d=h0-hd.offsetHeight;if(d>0)scrollBy(0,-d)}
     else if(mini&&(y<30||U.tab!=='coords')){mini=false;const h0=hd.offsetHeight;document.body.classList.remove('mini');const d=hd.offsetHeight-h0;if(d>0&&y>=30)scrollBy(0,d)}})},{passive:true})})();
 // 新しい版が出ていたら、自動で入れかえる（ホーム画面のアプリは開きなおしても読みこみなおさないため）
-const APP_VER='2026-12-25c';
+const APP_VER='2026-12-25d';
 let APP_SWREG=null,verBusy=false;
 async function checkVersion(){
   if(IS_GAS||verBusy)return;verBusy=true;
@@ -4724,6 +4741,43 @@ function bindClear(inp){if(!inp)return;let box=inp.parentNode;
   const sync=()=>{b.hidden=!inp.value};sync();inp.addEventListener('input',sync);
   b.addEventListener('mousedown',e=>e.preventDefault());   // 入力欄から はなれない（キーボードが とじない）
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus()})}
+// ==== src/js/22-rel-link.js：手でつなぐ 関連カード（relLinks・saveRel・えらぶシート openRelPick） ====
+// ---------- 41a 記録は 片方のカードの S.items[キー].rel（あいての キーの 配列）だけ。出すときは 両方から さがす（片方だけ つながった 形に ならない） ----------
+// キー：図鑑・マイコーデは c.key、Webフレンドコードは 'FC:'＋行の id。ごみ箱に ある あいては 出ないだけで、もどすと また 出る
+function relLinks(k){const out=new Set(),put=x=>{x=linkKey(x);if(x&&x!==k)out.add(x)};
+  Object.entries(S.items).forEach(([o,it])=>{if(!it.rel)return;if(linkKey(o)===k)it.rel.forEach(put);else if(it.rel.some(x=>linkKey(x)===k))put(o)});return out}
+function saveRel(k,add,del){const gone=new Set(del);
+  Object.entries(S.items).forEach(([o,it])=>{if(!it.rel)return;const me=linkKey(o)===k,l=it.rel.filter(x=>me?!gone.has(linkKey(x)):!(gone.has(linkKey(o))&&linkKey(x)===k));if(l.length!==it.rel.length)setState(o,{rel:l})});
+  const now=relLinks(k),nw=add.filter(x=>!now.has(x));if(nw.length)setState(k,{rel:[...(st(k).rel||[]),...nw]})}
+const REL_KINDS=[['','ぜんぶ'],['web','Web'],['mix','コーデ'],['dex','図鑑']];
+// えらぶシート：つないであるもの → Web → コーデ → 図鑑 の順。おすと 印（もう一度で 外れる）、［つなぐ］で まとめて 保存。自動で 出ているカードは うすく（えらばなくて よい）
+function openRelPick(c){
+  const was=relLinks(c.key),want=new Set(was),auto=new Set(relatedOf(c).map(x=>x.key).filter(k=>!was.has(k))),kind=x=>x._fc?'web':x.series==='マイコーデ'?'mix':'dex';
+  const src=allRelPool(true).filter(x=>x.key!==c.key&&(!x.loose||was.has(x.key))),of=k=>src.filter(x=>kind(x)===k&&!was.has(x.key));
+  const pool=[...src.filter(x=>was.has(x.key)),...mcOrdered(of('web')),...mcOrdered(of('mix')),...of('dex')],kinds=REL_KINDS.filter(([k])=>!k||pool.some(x=>kind(x)===k));
+  let q='',seg='',l=[],io=null;const stop=()=>{if(io){io.stop();io=null}};
+  const cell=(x,i)=>{const on=want.has(x.key),au=auto.has(x.key),nm=nameOf(x)||x.name||'名前なし',sub=au?'もう出ています':x._fc?(x.chara||'Web'):x.chara||grpTag(x);
+    return `<button class="mpi rpi${on?' on':''}${au?' auto':''}" data-i="${i}" aria-pressed="${on}" aria-label="${esc(nm+'・'+sub)}" style="${cvar(x.chara)}"><i class="rpck">${ic('check')}</i>${relPic(x)}<b>${esc(nm)}</b><small>${esc(sub)}</small></button>`};
+  const fill=()=>{stop();const box=$('rplist'),k=mixCols();l=pool.filter(x=>(!seg||kind(x)===seg)&&fcHit(x,q));let n=Math.min(Math.max(48,k*12),l.length);
+    box.style.setProperty('--mc',k);box.classList.toggle('dense',k>=6);box.scrollTop=0;box.innerHTML=l.slice(0,n).map(cell).join('')||'<p class="hint mpnone">見つかりませんでした</p>';
+    if(n<l.length){box.insertAdjacentHTML('beforeend','<i class="mpmore"></i>');const mk=box.querySelector('.mpmore');
+      io=lazyMore(mk,box,'600px 0px',()=>{const to=Math.min(n+60,l.length);mk.insertAdjacentHTML('beforebegin',l.slice(n,to).map((x,i)=>cell(x,n+i)).join(''));n=to;return n<l.length})}};
+  const diff=()=>[[...want].filter(k=>!was.has(k)),[...was].filter(k=>!want.has(k))];
+  const btn=()=>{const [a,d]=diff(),b=$('rpok');b.disabled=!a.length&&!d.length;b.textContent=a.length&&d.length?'保存':d.length?d.length+'まい 外す':a.length?a.length+'まい つなぐ':'つなぐ'};
+  sheet(`<div class="blk rpk"><h3>つなぐカードをえらぶ</h3><p class="hint">「${esc(c._fc&&!String(c._fc.coord||'').trim()&&c.chara||nameOf(c)||'名前なし')}」の下に出すカード。もう一度おすと外れます。</p>
+    <div><input class="field" type="search" id="rpq" placeholder="名前・キャラでさがす" autocomplete="off" aria-label="つなぐカードをさがす"></div>
+    <div class="opts" id="rpseg" role="group" aria-label="出すもの">${kinds.map(([k,t])=>`<button class="opt" data-k="${k}" aria-pressed="${!k}">${t}</button>`).join('')}</div>
+    <div class="mplist" id="rplist"></div>
+    <div class="row"><button id="rpc">やめる</button><button class="ok" id="rpok"></button></div></div>`,()=>{
+    fill();btn();
+    $('rpq').oninput=e=>{q=e.target.value;fill()};bindClear($('rpq'));
+    $('rpseg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;seg=b.dataset.k;$('rpseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fill()};
+    $('rplist').onclick=e=>{const b=e.target.closest('.rpi');if(!b||Date.now()-(U._noClick||0)<400)return;const k=l[+b.dataset.i].key;
+      if(auto.has(k)){toast('つながなくても、もう関連に出ています');return}
+      const on=!want.has(k);if(on)want.add(k);else want.delete(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);btn()};
+    $('rpc').onclick=()=>{stop();closeSheet()};
+    $('rpok').onclick=()=>{const [a,d]=diff();stop();closeSheet();saveRel(c.key,a,d);refresh();if(SCAN&&SCAN.key===c.key)drawScanRel(SCAN);
+      toast(a.length&&d.length?'関連カードを変えました':a.length?a.length+'まい つなぎました':d.length+'まい 外しました')}})}
 </script>
 </body>
 </html>

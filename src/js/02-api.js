@@ -37,10 +37,10 @@ const V2FN={addQr:'addQrV2',deleteQr:'deleteQrV2',saveCounts:'saveCountsV2'};
 // 37a WRITES＝自分で入れた行（S.added）をかえる通信の数。同期のとちゅうで かわったら、その回の返事は使わない（入れたばかりの行が消えて見えるので）
 let WRITES=0;const ROW_FN=/^(addQr|deleteQr|trashV2)/;
 const gs=(fn,...a)=>{const p=gs0(DB.v===2&&V2FN[fn]||fn,...a);if(!ROW_FN.test(fn))return p;WRITES++;const end=()=>{WRITES++};p.then(end,end);return p};
-// カードの記録は項目で持つ：name・fav・done・tags（ユーザーのタグだけ）・ord（ならび {場所:数}）・ev（イベント）・songs（曲）・ng（{QRのid:'商標'|'読めない'}）・ch（チャンス）・chara（キャラをなおした）
+// カードの記録は項目で持つ：name・fav・done・tags（ユーザーのタグだけ）・ord（ならび {場所:数}）・ev（イベント）・songs（曲）・ng（{QRのid:'商標'|'読めない'}）・ch（チャンス）・chara（キャラをなおした）・rel（手でつないだ関連カード＝カードのキーの配列。片方のカードだけに持つ）
 // 前のしくみ（v1）とは、読むときに legacyDecode、書くときに legacyEncode で見えないタグに変える。ここ以外では見えないタグを使わない
 function legacyDecode(o){const it={};if(!o)return it;if(o.name)it.name=o.name;if(o.fav)it.fav=true;if(o.done)it.done=true;
-  const tags=[],ord={},songs=[],ng={};
+  const tags=[],ord={},songs=[],ng={},rel=[];
   (o.tags||[]).forEach(t=>{let m;
     if((m=t.match(/^順:([^:]+):(.+)$/))){const v=parseFloat(m[2]);if(isFinite(v))ord[m[1]]=v}
     else if(t.startsWith('イベント:'))it.ev=t.slice(5);
@@ -48,10 +48,11 @@ function legacyDecode(o){const it={};if(!o)return it;if(o.name)it.name=o.name;if
     else if((m=t.match(/^NG(商標|読めない):(.+)$/)))ng[m[2]]=m[1];
     else if(t==='チャンス')it.ch=true;
     else if(t.startsWith('キャラ:'))it.chara=t.slice(4);
+    else if((m=t.match(/^関連カード:(.+)$/)))rel.push(decodeURIComponent(m[1]));
     else if(!/^ごみ:/.test(t))tags.push(t)});
-  if(tags.length)it.tags=tags;if(Object.keys(ord).length)it.ord=ord;if(songs.length)it.songs=songs;if(Object.keys(ng).length)it.ng=ng;return it}
+  if(tags.length)it.tags=tags;if(Object.keys(ord).length)it.ord=ord;if(songs.length)it.songs=songs;if(Object.keys(ng).length)it.ng=ng;if(rel.length)it.rel=rel;return it}
 function legacyEncode(it){const tags=[...(it.tags||[]),...Object.entries(it.ord||{}).map(([k,v])=>'順:'+k+':'+v),...(it.ev?['イベント:'+it.ev]:[]),
-    ...(it.songs||[]).map(x=>'曲:'+x),...Object.entries(it.ng||{}).map(([q,k])=>'NG'+k+':'+q),...(it.ch?['チャンス']:[]),...(it.chara?['キャラ:'+it.chara]:[])];
+    ...(it.songs||[]).map(x=>'曲:'+x),...Object.entries(it.ng||{}).map(([q,k])=>'NG'+k+':'+q),...(it.ch?['チャンス']:[]),...(it.chara?['キャラ:'+it.chara]:[]),...(it.rel||[]).map(k=>'関連カード:'+encodeURIComponent(k))];
   const o={};if(it.name)o.name=it.name;if(tags.length)o.tags=tags;if(it.fav)o.fav=true;if(it.done)o.done=true;return o}
 const TRASH_KEY='sys:trash';
 // サーバーの返事 → アプリの中の形 { items, lists, counts, memos, added, trash, fmt:2 }

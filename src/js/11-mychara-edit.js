@@ -42,10 +42,11 @@ function openScan(x){
   if(run)bindRun(l,show);
   if(look)fcReadThumb(x._ch,0,fc);
   // 関連は QR を出したあとで（さがす時間のぶん QR が おくれないように）
-  setTimeout(()=>{if(SCAN!==x||!$('screl'))return;$('screl').innerHTML=fc&&!nm?'':relSectionHtml(x);
-    $('screl').querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{const y=scanOf(b.dataset.rel);if(y)openScan(y)})},0);
+  setTimeout(()=>drawScanRel(x),0);
 }
-const scanOf=k=>String(k).startsWith('FC:')?fcCoords().find(x=>x.key===k):COORD_BY[k];
+function drawScanRel(x){if(!SCAN||SCAN.key!==x.key||!$('screl'))return;
+  $('screl').innerHTML=relSectionHtml(x);bindRel($('screl'),x,k=>{const y=scanOf(k);if(y)openScan(y)})}
+const scanOf=k=>String(k).startsWith('FC:')?fcCoords(true).find(x=>x.key===k):COORD_BY[k];
 // ⋮：QR を見せるのに いらないものは ぜんぶ ここ
 function scanMenu(x){const fc=x._fc||null,my=!fc&&x.series==='マイコーデ',ids=fc?[fc.id]:my?addedIdsOf([x]):[],b=(id,icon,t,more)=>`<button class="bact" id="${id}" ${more||''}>${ic(icon)}<span>${t}</span></button>`;
   const favIn=on=>`${ic('heart')}<span>${on?'お気に入りから外す':'お気に入りに入れる'}</span>`,pinIn=on=>`${ic(on?'check':'pin')}<span>${on?'「きょう使う」から外す':'「きょう使う」に入れる'}</span>`;
